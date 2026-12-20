@@ -1,0 +1,143 @@
+{
+  "PROJECTS": [
+    {
+      "title": "Smile Dental, Kothrud",
+      "vert": "Clinic",
+      "cat": "Clinics",
+      "tag": "CONCEPT PROJECT",
+      "name": "Smile Dental",
+      "nav": "Doctors · Services · Visit",
+      "hero": "Gentle dental care in Kothrud.",
+      "cta": "Book on WhatsApp",
+      "bg": "#F5F3EE",
+      "fg": "#0B0B0A",
+      "tile": "#ECE9E2",
+      "line": "#D9D5CC",
+      "band": "Book a check-up in under a minute.",
+      "rows": [
+        {
+          "a": "Dr. Mehta · Orthodontics",
+          "b": "Mon–Sat"
+        },
+        {
+          "a": "Dr. Kulkarni · General",
+          "b": "Mon–Fri"
+        },
+        {
+          "a": "Consultation",
+          "b": "₹[500]"
+        },
+        {
+          "a": "OPD hours",
+          "b": "10–2 · 5–9"
+        }
+      ]
+    },
+    {
+      "title": "[Name] Classes, Karve Nagar",
+      "vert": "Coaching",
+      "cat": "Coaching",
+      "tag": "CONCEPT PROJECT",
+      "name": "[Name] Classes",
+      "nav": "Courses · Batches · Results",
+      "hero": "JEE and NEET batches that fit school hours.",
+      "cta": "Book a demo class",
+      "bg": "#0B0B0A",
+      "fg": "#F2EFE8",
+      "tile": "#1A1C21",
+      "line": "#24272D",
+      "band": "Free demo class every Saturday.",
+      "rows": [
+        {
+          "a": "JEE 2028 · Morning",
+          "b": "7:00"
+        },
+        {
+          "a": "NEET 2028 · Evening",
+          "b": "5:30"
+        },
+        {
+          "a": "Foundation · Class 9–10",
+          "b": "4:00"
+        },
+        {
+          "a": "Fees",
+          "b": "₹[amount]/yr"
+        }
+      ]
+    },
+    {
+      "title": "Align Physio, Baner",
+      "vert": "Physiotherapy",
+      "cat": "Clinics",
+      "tag": "CONCEPT PROJECT",
+      "name": "Align Physio",
+      "nav": "Treatments · Team · Visit",
+      "hero": "Back on your feet, one session at a time.",
+      "cta": "Book an assessment",
+      "bg": "#E2DED4",
+      "fg": "#0B0B0A",
+      "tile": "#F5F3EE",
+      "line": "#CFCABF",
+      "band": "First assessment within 48 hours.",
+      "rows": [
+        {
+          "a": "Sports injuries",
+          "b": "45 min"
+        },
+        {
+          "a": "Back and neck pain",
+          "b": "45 min"
+        },
+        {
+          "a": "Post-surgery rehab",
+          "b": "60 min"
+        },
+        {
+          "a": "Home visits",
+          "b": "On request"
+        }
+      ]
+    },
+    {
+      "title": "Smile Dental assistant",
+      "vert": "WhatsApp automation",
+      "cat": "Automation",
+      "tag": "CONCEPT PROJECT",
+      "name": "WhatsApp · Smile Dental",
+      "nav": "Booking · Reminders · Reviews",
+      "hero": "Booked at 11:04 pm, reminded the day before.",
+      "cta": "Try the demo",
+      "bg": "#EFEAE2",
+      "fg": "#0B0B0A",
+      "tile": "#FFFFFF",
+      "line": "#D9D5CC",
+      "band": "Hands over to staff when a human is needed.",
+      "rows": [
+        {
+          "a": "Booking flow",
+          "b": "4 steps"
+        },
+        {
+          "a": "Reminder",
+          "b": "Day before"
+        },
+        {
+          "a": "Review request",
+          "b": "After visit"
+        },
+        {
+          "a": "Languages",
+          "b": "EN · MR · HI"
+        }
+      ]
+    }
+  ],
+  "FILTERS": [
+    "All",
+    "Clinics",
+    "Coaching",
+    "Restaurants",
+    "Automation"
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "INR": "[fn] (n) => \"₹\" + n.toLocaleString(\"en-IN\")",
+  "NAMES": {
+    "clinic": [
+      "Starter Presence",
+      "Clinic Growth Kit",
+      "Clinic Growth Plus"
+    ],
+    "coaching": [
+      "Starter Presence",
+      "Coaching Growth Kit",
+      "Coaching Growth Plus"
+    ],
+    "other": [
+      "Starter Presence",
+      "Growth Kit",
+      "Growth Plus"
+    ]
+  },
+  "BASE": [
+    9999,
+    21999,
+    37999
+  ],
+  "ROWS": {
+    "clinic": [
+      [
+        "Pages",
+        "1–3",
+        "5–7",
+        "5–7"
+      ],
+      [
+        "Doctor and service pages",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Google profile",
+        "Setup",
+        "Optimised",
+        "Optimised"
+      ],
+      [
+        "WhatsApp button",
+        "✓",
+        "✓",
+        "✓"
+      ],
+      [
+        "WhatsApp booking + reminders",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Review QR at reception",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Analytics",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Marathi / Hindi pages",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "AI WhatsApp assistant",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "CRM or Sheet sync",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "City landing pages",
+        "—",
+        "—",
+        "2"
+      ]
+    ],
+    "coaching": [
+      [
+        "Pages",
+        "1–3",
+        "5–7",
+        "5–7"
+      ],
+      [
+        "Course and batch pages",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Google profile",
+        "Setup",
+        "Optimised",
+        "Optimised"
+      ],
+      [
+        "WhatsApp button",
+        "✓",
+        "✓",
+        "✓"
+      ],
+      [
+        "Demo-class booking + fee reminders",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Review QR",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Analytics",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Marathi / Hindi pages",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "AI WhatsApp assistant",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "CRM or Sheet sync",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "City landing pages",
+        "—",
+        "—",
+        "2"
+      ]
+    ],
+    "other": [
+      [
+        "Pages",
+        "1–3",
+        "5–7",
+        "5–7"
+      ],
+      [
+        "Service pages",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Google profile",
+        "Setup",
+        "Optimised",
+        "Optimised"
+      ],
+      [
+        "WhatsApp button",
+        "✓",
+        "✓",
+        "✓"
+      ],
+      [
+        "WhatsApp enquiries + follow-ups",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Review QR",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Analytics",
+        "—",
+        "✓",
+        "✓"
+      ],
+      [
+        "Marathi / Hindi pages",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "AI WhatsApp assistant",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "CRM or Sheet sync",
+        "—",
+        "—",
+        "✓"
+      ],
+      [
+        "City landing pages",
+        "—",
+        "—",
+        "2"
+      ]
+    ]
+  },
+  "ADDONS": [
+    {
+      "id": "mr",
+      "name": "Marathi pages",
+      "hint": "Every page, translated and reviewed",
+      "price": 3000,
+      "inPlus": true
+    },
+    {
+      "id": "hi",
+      "name": "Hindi pages",
+      "hint": "Every page, translated and reviewed",
+      "price": 3000,
+      "inPlus": true
+    },
+    {
+      "id": "ai",
+      "name": "AI WhatsApp assistant",
+      "hint": "Answers FAQs and books, in three languages",
+      "price": 9999,
+      "inPlus": true
+    },
+    {
+      "id": "crm",
+      "name": "CRM or Google Sheet sync",
+      "hint": "Every booking lands in your sheet",
+      "price": 4999,
+      "inPlus": true
+    },
+    {
+      "id": "photo",
+      "name": "On-site photo shoot",
+      "hint": "Half a day, edited photos for site and profile",
+      "price": 2999,
+      "inPlus": false
+    }
+  ],
+  "FAQ": [
+    [
+      "Why fixed prices instead of hourly?",
+      "You know the full cost before we start, and we carry the risk if it takes longer. The scope is written, so both sides know exactly what's included."
+    ],
+    [
+      "Is the care plan compulsory?",
+      "Only for Starter Presence, for the first 6 months. Growth Kit and Growth Plus work without one, though most owners keep Care for updates and backups."
+    ],
+    [
+      "What happens if I want changes after launch?",
+      "Small text and photo changes are covered by your care plan's monthly updates. New pages or features get a fixed quote first."
+    ],
+    [
+      "Can I upgrade from Starter to Growth later?",
+      "Yes. You pay the difference between the two packages, not the full price again."
+    ],
+    [
+      "Do you charge GST?",
+      "[Confirm your GST status and write the answer here.] Meta's message charges include GST, which we pass through at cost."
+    ],
+    [
+      "What if the project runs over 7 days?",
+      "If we're waiting on content from you, the clock pauses until it arrives. If the delay is on our side, [your make-good, e.g. first month of care free]."
+    ]
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "S": "[fn] (t, hint, subs) => ({ t, hint, subs: subs || [] })",
+  "DOCS": [
+    {
+      "key": "privacy",
+      "name": "Privacy",
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "t": "Who we are",
+          "hint": "Founders' names, that AERION is not yet incorporated, address in Pune, how to contact us.",
+          "subs": []
+        },
+        {
+          "t": "What we collect",
+          "hint": "Form fields (name, business, city, WhatsApp number), booking details handled for clients, basic site analytics.",
+          "subs": [
+            {
+              "t": "From visitors",
+              "hint": "What the audit, contact and call forms collect.",
+              "subs": []
+            },
+            {
+              "t": "For clients' customers",
+              "hint": "Booking details processed on a client's behalf; no medical records.",
+              "subs": []
+            }
+          ]
+        },
+        {
+          "t": "Why we use it",
+          "hint": "Each purpose, tied to the data it uses.",
+          "subs": []
+        },
+        {
+          "t": "Consent and withdrawing it",
+          "hint": "How consent is given, and how to withdraw it as easily.",
+          "subs": []
+        },
+        {
+          "t": "Who we share it with",
+          "hint": "Processors such as hosting, database, WhatsApp Business Platform and payment provider; no selling of data.",
+          "subs": []
+        },
+        {
+          "t": "How long we keep it",
+          "hint": "Retention period for each kind of data, then deletion.",
+          "subs": []
+        },
+        {
+          "t": "Your rights",
+          "hint": "Access, correction, erasure and grievance redressal, and how to use each.",
+          "subs": []
+        },
+        {
+          "t": "Children's data",
+          "hint": "Verifiable parental consent before processing data of anyone under 18.",
+          "subs": []
+        },
+        {
+          "t": "Security",
+          "hint": "How data is protected, and what happens after a breach.",
+          "subs": []
+        },
+        {
+          "t": "Changes to this policy",
+          "hint": "How and when you'll be told about changes.",
+          "subs": []
+        },
+        {
+          "t": "Grievance officer",
+          "hint": "Name, email and response time.",
+          "subs": []
+        }
+      ]
+    },
+    {
+      "key": "terms",
+      "name": "Terms",
+      "title": "Terms of service",
+      "sections": [
+        {
+          "t": "About these terms",
+          "hint": "Who the agreement is between, and when it applies.",
+          "subs": []
+        },
+        {
+          "t": "Our services",
+          "hint": "Websites, Google profile setup, WhatsApp automation and care plans.",
+          "subs": []
+        },
+        {
+          "t": "Quotes and scope",
+          "hint": "Written scope, what counts as a change, and how changes are quoted.",
+          "subs": []
+        },
+        {
+          "t": "Payment",
+          "hint": "50% advance, balance on launch, payment methods.",
+          "subs": []
+        },
+        {
+          "t": "Delivery and review",
+          "hint": "The 7-day timeline, when the clock pauses, and the review round.",
+          "subs": []
+        },
+        {
+          "t": "Ownership",
+          "hint": "Domain, code, content and data belong to the client after full payment.",
+          "subs": []
+        },
+        {
+          "t": "Care plans",
+          "hint": "What each plan covers, minimum terms and cancellation.",
+          "subs": []
+        },
+        {
+          "t": "Third-party costs",
+          "hint": "Domains, Meta message charges and paid plugins at cost.",
+          "subs": []
+        },
+        {
+          "t": "Limits of liability",
+          "hint": "What we're responsible for, and what we're not.",
+          "subs": []
+        },
+        {
+          "t": "Ending the agreement",
+          "hint": "How either side can end it, and what happens to work and data.",
+          "subs": []
+        },
+        {
+          "t": "Governing law",
+          "hint": "Indian law; courts in Pune.",
+          "subs": []
+        }
+      ]
+    },
+    {
+      "key": "refund",
+      "name": "Refund & cancellation",
+      "title": "Refund and cancellation policy",
+      "sections": [
+        {
+          "t": "Advance payment",
+          "hint": "What the 50% advance covers.",
+          "subs": []
+        },
+        {
+          "t": "Cancelling before work starts",
+          "hint": "Refund terms if you cancel before the build begins.",
+          "subs": []
+        },
+        {
+          "t": "Cancelling during the build",
+          "hint": "What's refunded, and what you receive.",
+          "subs": []
+        },
+        {
+          "t": "After launch",
+          "hint": "Fixes within scope versus new work.",
+          "subs": []
+        },
+        {
+          "t": "Care plans",
+          "hint": "Notice period and refunds for monthly plans.",
+          "subs": []
+        },
+        {
+          "t": "How to request a refund",
+          "hint": "Where to write, and how long it takes.",
+          "subs": []
+        }
+      ]
+    },
+    {
+      "key": "grievance",
+      "name": "Grievance contact",
+      "title": "Grievance contact",
+      "sections": [
+        {
+          "t": "Grievance officer",
+          "hint": "Name, email, phone and working hours.",
+          "subs": []
+        },
+        {
+          "t": "How to raise a grievance",
+          "hint": "What to include, and the channels you can use.",
+          "subs": []
+        },
+        {
+          "t": "Response times",
+          "hint": "Acknowledgement and resolution timelines.",
+          "subs": []
+        },
+        {
+          "t": "If you're not satisfied",
+          "hint": "Next steps, including the Data Protection Board of India where it applies.",
+          "subs": []
+        }
+      ]
+    }
+  ]
+}

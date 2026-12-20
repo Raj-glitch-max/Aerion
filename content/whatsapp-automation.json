@@ -1,0 +1,180 @@
+{
+  "RATE": 0.115,
+  "inr": "[fn] (n, d) => \"₹\" + n.toLocaleString(\"en-IN\", { minimumFractionDigits: d, maximumFractionDigits: d })",
+  "USES": [
+    {
+      "icon": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
+      "t": "Appointment booking",
+      "d": "Real slots from your calendar, booked in under a minute."
+    },
+    {
+      "icon": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
+      "t": "FAQs",
+      "d": "Timings, fees and location, answered instantly, every time."
+    },
+    {
+      "icon": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0",
+      "t": "Reminders",
+      "d": "The day before, with confirm and reschedule replies."
+    },
+    {
+      "icon": "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2M16 3l5 5M21 3l-5 5",
+      "t": "Missed-call follow-up",
+      "d": "Every missed call gets a WhatsApp message within a minute."
+    },
+    {
+      "icon": "M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z",
+      "t": "Review requests",
+      "d": "After the visit, with a direct link to your Google review page."
+    },
+    {
+      "icon": "M3 4h18l-7 8v6l-4 2v-8z",
+      "t": "Lead qualification",
+      "d": "Asks the right questions first, so staff only call serious enquiries."
+    }
+  ],
+  "BOTS": {
+    "clinic": {
+      "name": "Smile Dental",
+      "initial": "S",
+      "hi": "Namaste! Welcome to Smile Dental (concept). How can I help?",
+      "menu": [
+        "Book appointment",
+        "Timings",
+        "Fees",
+        "Location"
+      ],
+      "q": [
+        "Which doctor would you like to see?",
+        "Which day suits you?",
+        "Available slots:"
+      ],
+      "o": [
+        [
+          "Dr. Mehta",
+          "Dr. Kulkarni"
+        ],
+        [
+          "Today",
+          "Tomorrow",
+          "Saturday"
+        ],
+        [
+          "10:30",
+          "11:30",
+          "5:00"
+        ]
+      ],
+      "done": "[fn] (a) => \"Confirmed ✓ \" + a[1] + \" \" + a[2] + \" with \" + a[0] + \".\\nWe'll remind you a day before.\"",
+      "answers": [
+        "We're open Mon–Sat, 10 am–2 pm and 5–9 pm. Closed on Sunday.",
+        "Consultation is ₹[500]. Cleaning starts at ₹[1,200].",
+        "[Address], Kothrud, Pune. Tap here for directions."
+      ],
+      "cta": "Want this for your clinic?"
+    },
+    "coaching": {
+      "name": "[Name] Classes",
+      "initial": "N",
+      "hi": "Namaste! Welcome to [Name] Classes (concept). How can I help?",
+      "menu": [
+        "Book a demo class",
+        "Batch timings",
+        "Fees",
+        "Location"
+      ],
+      "q": [
+        "Which course?",
+        "Which day?",
+        "Pick a time:"
+      ],
+      "o": [
+        [
+          "JEE 2028",
+          "NEET 2028"
+        ],
+        [
+          "Saturday",
+          "Sunday"
+        ],
+        [
+          "10:00",
+          "11:00",
+          "4:00"
+        ]
+      ],
+      "done": "[fn] (a) => \"Booked ✓ \" + a[0] + \" demo class, \" + a[1] + \" \" + a[2] + \".\\nWe'll remind you the day before.\"",
+      "answers": [
+        "Morning batch 7:00–9:00, evening batch 5:30–7:30, Monday to Saturday.",
+        "JEE 2028: ₹[amount] a year, in [3] instalments.",
+        "[Address], Karve Nagar, Pune. Tap here for directions."
+      ],
+      "cta": "Want this for your institute?"
+    },
+    "restaurant": {
+      "name": "[Name] Kitchen",
+      "initial": "K",
+      "hi": "Namaste! Welcome to [Name] Kitchen (concept). How can I help?",
+      "menu": [
+        "Book a table",
+        "Today's menu",
+        "Timings",
+        "Location"
+      ],
+      "q": [
+        "How many people?",
+        "When?",
+        "What time?"
+      ],
+      "o": [
+        [
+          "2",
+          "4",
+          "6+"
+        ],
+        [
+          "Tonight",
+          "Tomorrow"
+        ],
+        [
+          "7:30",
+          "8:30",
+          "9:30"
+        ]
+      ],
+      "done": "[fn] (a) => \"Table for \" + a[0] + \" booked ✓ \" + a[1] + \" at \" + a[2] + \".\\nSee you then!\"",
+      "answers": [
+        "Today's specials: misal pav, thalipeeth, puran poli. Full menu: [link]",
+        "Open daily, 12–3 pm and 7–11 pm.",
+        "[Address], Baner, Pune. Tap here for directions."
+      ],
+      "cta": "Want this for your restaurant?"
+    }
+  },
+  "FAQ": [
+    [
+      "Does it replace my front-desk staff?",
+      "No. It handles the repetitive questions and bookings, and hands the chat to your staff whenever a customer asks for a person or the assistant isn't sure."
+    ],
+    [
+      "What if the assistant doesn't know the answer?",
+      "It says so, and passes the chat to your staff with the conversation so far. It never makes up an answer."
+    ],
+    [
+      "Can I keep my current WhatsApp number?",
+      "Usually, yes. During the free audit we check how your number is set up today and tell you exactly what the switch involves before you pay anything."
+    ],
+    [
+      "Which languages does it speak?",
+      "English, Marathi and Hindi. Customers can switch mid-chat."
+    ],
+    [
+      "Who can see the messages?",
+      "You and your staff. We only see them to set up and fix flows, and we don't use your customers' data for anything else."
+    ],
+    [
+      "What does it cost to run?",
+      "Setup is a one-time fixed price. Meta charges per message, around 12 paise plus GST per reminder at the current India rate, passed through at cost."
+    ]
+  ]
+}

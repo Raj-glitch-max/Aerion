@@ -1,0 +1,652 @@
+{
+  "IC": {
+    "user": "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10",
+    "grid": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    "clock": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2",
+    "map": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
+    "chat": "M7.9 20A9 9 0 1 0 4 16.1L2 22Z",
+    "bell": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0",
+    "qr": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z",
+    "code": "M8 6l-6 6 6 6M16 6l6 6-6 6",
+    "book": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+    "cal": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
+    "rupee": "M6 3h12M6 8h12M6 3c6 0 8 2.5 8 5s-2 5-8 5l9 8",
+    "reply": "M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2",
+    "trophy": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"
+  },
+  "B": "[fn] (t, d) => ({ cls: \"bub bot pop\", t, d: d || \"0s\", isBub: true })",
+  "M": "[fn] (t, d) => ({ cls: \"bub me pop\", t, d: d || \"0s\", isBub: true })",
+  "V": {
+    "clinic": {
+      "eyebrow": "For clinics · Pune",
+      "beaconLabel": "YOUR CLINIC · FOUND ON MAPS",
+      "noun": "clinic",
+      "kitName": "Clinic Growth Kit",
+      "storyEb": "How a clinic gets booked",
+      "careFor": "healthcare",
+      "careNote": "Designed for DPDP readiness ahead of May 2027.",
+      "hero": {
+        "en": {
+          "h1a": "More patients.",
+          "h1b": "",
+          "acc": "Fewer",
+          "h1c": " no-shows.",
+          "lead": "A fast clinic website, a Google profile that shows up in ‘near me’ searches, and WhatsApp booking with automatic reminders. Live in 7 days.",
+          "cta": "Get my free clinic audit",
+          "wa": "Chat on WhatsApp",
+          "micro": "Clinic Growth Kit from ₹21,999"
+        },
+        "mr": {
+          "h1a": "जास्त पेशंट.",
+          "h1b": "",
+          "acc": "कमी",
+          "h1c": " चुकलेल्या अपॉइंटमेंट.",
+          "lead": "वेगवान क्लिनिक वेबसाइट, ‘जवळपास’ शोधांमध्ये दिसणारं Google प्रोफाइल, आणि आपोआप जाणाऱ्या रिमाइंडरसह WhatsApp बुकिंग. ७ दिवसांत लाइव्ह.",
+          "cta": "माझं मोफत क्लिनिक ऑडिट मिळवा",
+          "wa": "WhatsApp वर बोला",
+          "micro": "क्लिनिक ग्रोथ किट ₹21,999 पासून"
+        },
+        "hi": {
+          "h1a": "ज़्यादा मरीज़।",
+          "h1b": "",
+          "acc": "कम",
+          "h1c": " छूटी अपॉइंटमेंट।",
+          "lead": "तेज़ क्लिनिक वेबसाइट, ‘near me’ सर्च में दिखने वाला Google प्रोफ़ाइल, और अपने-आप जाने वाले रिमाइंडर के साथ WhatsApp बुकिंग। 7 दिनों में लाइव।",
+          "cta": "मेरा मुफ़्त क्लिनिक ऑडिट पाएँ",
+          "wa": "WhatsApp पर बात करें",
+          "micro": "क्लिनिक ग्रोथ किट ₹21,999 से"
+        }
+      },
+      "site": {
+        "brand": "Smile Dental",
+        "nav": "Doctors · Services · Timings",
+        "title": "Gentle dental care in Kothrud.",
+        "cta": "Book on WhatsApp",
+        "rows": [
+          {
+            "a": "Dr. Mehta",
+            "b": "Orthodontics"
+          },
+          {
+            "a": "Dr. Kulkarni",
+            "b": "General dentistry"
+          },
+          {
+            "a": "Mon–Sat",
+            "b": "10–2 · 5–9"
+          }
+        ]
+      },
+      "heroChat": [
+        {
+          "cls": "bub bot pop",
+          "t": "Reminder: your appointment with Dr. Mehta is tomorrow at 11:30. Reply 1 to confirm, 2 to reschedule.",
+          "d": "0s",
+          "isBub": true
+        },
+        {
+          "cls": "bub me pop",
+          "t": "1",
+          "d": ".5s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Confirmed ✓ See you tomorrow at 11:30.",
+          "d": "1s",
+          "isBub": true
+        }
+      ],
+      "probH": {
+        "a": "Three ways clinics ",
+        "acc": "lose",
+        "b": " patients."
+      },
+      "problems": [
+        {
+          "n": "01",
+          "t": "Missed calls during OPD hours",
+          "d": "Reception is busy with patients, the phone rings out, and the caller tries the next clinic."
+        },
+        {
+          "n": "02",
+          "t": "No-shows",
+          "d": "A booked slot with nobody in the chair, because nobody reminded them the day before."
+        },
+        {
+          "n": "03",
+          "t": "Patients can't find your timings",
+          "d": "Old hours on Google and no website, so patients guess, or don't come."
+        }
+      ],
+      "kit": [
+        {
+          "icon": "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10",
+          "t": "Doctor profiles",
+          "d": "Qualifications, specialities and each doctor's own timings."
+        },
+        {
+          "icon": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+          "t": "Departments and services",
+          "d": "One clear page per treatment, written for patients."
+        },
+        {
+          "icon": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 2",
+          "t": "Timings and holidays",
+          "d": "OPD hours and closures, the same on your site and on Google."
+        },
+        {
+          "icon": "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
+          "t": "Map and directions",
+          "d": "Parking, landmarks and one tap to navigate."
+        },
+        {
+          "icon": "M7.9 20A9 9 0 1 0 4 16.1L2 22Z",
+          "t": "WhatsApp booking",
+          "d": "Patients pick a doctor and slot in under a minute."
+        },
+        {
+          "icon": "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0",
+          "t": "Reminders",
+          "d": "The day before, with confirm and reschedule replies."
+        },
+        {
+          "icon": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z",
+          "t": "Review QR at reception",
+          "d": "A standee and a request after every visit."
+        },
+        {
+          "icon": "M8 6l-6 6 6 6M16 6l6 6-6 6",
+          "t": "Medical-clinic schema",
+          "d": "Structured data so search engines read your clinic correctly."
+        }
+      ],
+      "demo": {
+        "query": "dentist near me",
+        "sugg": [
+          "dentist near me open now",
+          "dentist near me kothrud",
+          "root canal near me"
+        ],
+        "mapName": "Smile Dental, Kothrud",
+        "mapMeta": "4.8 ★ · 126 reviews · Open until 9 pm",
+        "mapAlt": "Illustrative listing: Smile Dental, 4.8 stars from 126 reviews"
+      },
+      "steps": [
+        [
+          "SEARCHED",
+          "Someone nearby searches “dentist near me”."
+        ],
+        [
+          "FOUND",
+          "Your clinic appears on the map with your reviews."
+        ],
+        [
+          "TRUSTED",
+          "They open a fast, clear website with your doctors and timings."
+        ],
+        [
+          "BOOKED",
+          "They tap WhatsApp, and the assistant books a slot in under a minute."
+        ],
+        [
+          "REMINDED",
+          "A reminder the day before, and a review request after the visit."
+        ]
+      ],
+      "chat4": [
+        {
+          "cls": "bub me pop",
+          "t": "Is Dr. Mehta free on Saturday?",
+          "d": "0s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Yes! Pick a slot for Saturday:",
+          "d": ".5s",
+          "isBub": true
+        },
+        {
+          "isChips": true,
+          "d": ".9s",
+          "chips": [
+            {
+              "t": "10:30",
+              "bg": "#fff"
+            },
+            {
+              "t": "11:30",
+              "bg": "#FF5A1F"
+            },
+            {
+              "t": "5:00",
+              "bg": "#fff"
+            }
+          ]
+        },
+        {
+          "cls": "bub me pop",
+          "t": "11:30",
+          "d": "1.3s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Booked ✓ Saturday 11:30 with Dr. Mehta",
+          "d": "1.8s",
+          "isBub": true
+        }
+      ],
+      "chat5": [
+        {
+          "isTime": true,
+          "t": "FRIDAY · 6:00 PM",
+          "d": "0s"
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Reminder: your appointment with Dr. Mehta is tomorrow at 11:30. Reply 1 to confirm, 2 to reschedule.",
+          "d": ".1s",
+          "isBub": true
+        },
+        {
+          "cls": "bub me pop",
+          "t": "1",
+          "d": ".4s",
+          "isBub": true
+        },
+        {
+          "isTime": true,
+          "t": "SATURDAY · 1:15 PM",
+          "d": ".7s"
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Thanks for visiting Smile Dental! How was your visit?",
+          "d": ".9s",
+          "isBub": true,
+          "stars": true
+        }
+      ],
+      "care": [
+        {
+          "n": "01",
+          "t": "We don't store medical records."
+        },
+        {
+          "n": "02",
+          "t": "Booking details only, with consent."
+        },
+        {
+          "n": "03",
+          "t": "A clear privacy notice on every form."
+        },
+        {
+          "n": "04",
+          "t": "No claims about treatment outcomes on your site."
+        }
+      ],
+      "proj": {
+        "title": "Smile Dental, Kothrud",
+        "bg": "#F5F3EE",
+        "fg": "#0B0B0A"
+      },
+      "kitRows": [
+        "5–7 pages with doctor profiles",
+        "Google profile optimised",
+        "WhatsApp booking + reminders",
+        "Review QR at reception",
+        "Analytics",
+        "7-day delivery"
+      ],
+      "faqH": {
+        "a": "Questions clinic owners ",
+        "acc": "actually",
+        "b": " ask."
+      },
+      "faq": [
+        [
+          "We have several doctors. Does that work?",
+          "Yes. Each doctor gets a profile with their own timings, and the assistant books into the right doctor's slots."
+        ],
+        [
+          "We already have a website. Do we start over?",
+          "Not always. We audit it first. If it's fast and you own it, we improve it. If not, we rebuild it and move your domain across."
+        ],
+        [
+          "We're listed on Practo. Do we still need this?",
+          "Keep the listing if it brings you patients. There you sit next to other clinics; your own website and Google profile send patients straight to you."
+        ],
+        [
+          "Will my reception staff need training?",
+          "One 30-minute session. They see bookings on WhatsApp and in a Google Sheet, and take over any chat when a patient needs a person."
+        ],
+        [
+          "What do reminders cost to send?",
+          "Meta charges per message: around 12 paise plus GST per reminder at the current India rate. We pass it through at cost."
+        ],
+        [
+          "Do you store patient data?",
+          "We don't store medical records. Booking details only (name, phone, time), with consent, and deleted when no longer needed."
+        ]
+      ],
+      "ctaSub": "Get a free audit of your clinic's Google profile, website and WhatsApp setup. Report on WhatsApp within 24 hours.",
+      "ctaBtn": "Get my free clinic audit"
+    },
+    "coaching": {
+      "eyebrow": "For coaching institutes · Pune",
+      "beaconLabel": "YOUR INSTITUTE · DEMO CLASS BOOKED",
+      "noun": "institute",
+      "kitName": "Coaching Growth Kit",
+      "storyEb": "How an institute fills a batch",
+      "careFor": "students",
+      "careNote": "",
+      "hero": {
+        "en": {
+          "h1a": "Turn enquiries",
+          "h1b": "into ",
+          "acc": "admissions",
+          "h1c": ".",
+          "lead": "Course and batch pages, demo-class booking on WhatsApp, and fee reminders that go out on their own. Live in 7 days.",
+          "cta": "Get my free institute audit",
+          "wa": "Chat on WhatsApp",
+          "micro": "Coaching Growth Kit from ₹21,999"
+        },
+        "mr": {
+          "h1a": "चौकशीचं रूपांतर",
+          "h1b": "",
+          "acc": "प्रवेशात",
+          "h1c": " करा.",
+          "lead": "कोर्स आणि बॅचची पेजेस, WhatsApp वर डेमो-क्लास बुकिंग, आणि आपोआप जाणारे फी रिमाइंडर. ७ दिवसांत लाइव्ह.",
+          "cta": "माझं मोफत इन्स्टिट्यूट ऑडिट मिळवा",
+          "wa": "WhatsApp वर बोला",
+          "micro": "कोचिंग ग्रोथ किट ₹21,999 पासून"
+        },
+        "hi": {
+          "h1a": "पूछताछ को बदलें",
+          "h1b": "",
+          "acc": "एडमिशन",
+          "h1c": " में।",
+          "lead": "कोर्स और बैच पेज, WhatsApp पर डेमो-क्लास बुकिंग, और अपने-आप जाने वाले फ़ीस रिमाइंडर। 7 दिनों में लाइव।",
+          "cta": "मेरा मुफ़्त इंस्टिट्यूट ऑडिट पाएँ",
+          "wa": "WhatsApp पर बात करें",
+          "micro": "कोचिंग ग्रोथ किट ₹21,999 से"
+        }
+      },
+      "site": {
+        "brand": "[Name] Classes",
+        "nav": "Courses · Batches · Faculty · Results",
+        "title": "JEE and NEET batches that fit school hours.",
+        "cta": "Book a demo class",
+        "rows": [
+          {
+            "a": "JEE 2028",
+            "b": "Morning · 7:00"
+          },
+          {
+            "a": "NEET 2028",
+            "b": "Evening · 5:30"
+          },
+          {
+            "a": "Free demo class",
+            "b": "Saturday"
+          }
+        ]
+      },
+      "heroChat": [
+        {
+          "cls": "bub me pop",
+          "t": "Is there a demo class for JEE?",
+          "d": "0s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Yes! Saturday 10:00 or Sunday 11:00. Which suits you?",
+          "d": ".5s",
+          "isBub": true
+        },
+        {
+          "cls": "bub me pop",
+          "t": "Saturday 10:00",
+          "d": "1s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Booked ✓ Demo class, Saturday 10:00. We'll remind you on Friday.",
+          "d": "1.5s",
+          "isBub": true
+        }
+      ],
+      "probH": {
+        "a": "Three ways institutes ",
+        "acc": "lose",
+        "b": " admissions."
+      },
+      "problems": [
+        {
+          "n": "01",
+          "t": "Enquiries asked at night",
+          "d": "Parents message at 10pm after work. By morning they've called another institute."
+        },
+        {
+          "n": "02",
+          "t": "The same fee questions, every day",
+          "d": "Fees, batches, timings: your staff answer them one parent at a time."
+        },
+        {
+          "n": "03",
+          "t": "Late fee payments",
+          "d": "Nobody wants to chase parents, so instalments slip by weeks."
+        }
+      ],
+      "kit": [
+        {
+          "icon": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+          "t": "Courses and batches",
+          "d": "One page per course, with batches, timings and seats."
+        },
+        {
+          "icon": "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10",
+          "t": "Faculty",
+          "d": "Who teaches what, with real qualifications."
+        },
+        {
+          "icon": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
+          "t": "Timetable",
+          "d": "Weekly schedule that parents can check without calling."
+        },
+        {
+          "icon": "M7.9 20A9 9 0 1 0 4 16.1L2 22Z",
+          "t": "Demo-class booking",
+          "d": "Parents book a free demo on WhatsApp in under a minute."
+        },
+        {
+          "icon": "M6 3h12M6 8h12M6 3c6 0 8 2.5 8 5s-2 5-8 5l9 8",
+          "t": "Fee reminders",
+          "d": "Before each instalment, with your UPI details."
+        },
+        {
+          "icon": "M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2",
+          "t": "Enquiry follow-ups",
+          "d": "A polite nudge to every enquiry that went quiet."
+        },
+        {
+          "icon": "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4",
+          "t": "Results page",
+          "d": "Real results only, shared with consent."
+        },
+        {
+          "icon": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z",
+          "t": "Review QR",
+          "d": "At the front desk, and a request after the demo class."
+        }
+      ],
+      "demo": {
+        "query": "jee coaching near me",
+        "sugg": [
+          "jee coaching karve nagar",
+          "neet coaching near me",
+          "jee crash course pune"
+        ],
+        "mapName": "[Name] Classes, Karve Nagar",
+        "mapMeta": "4.7 ★ · 58 reviews · Open until 8 pm",
+        "mapAlt": "Illustrative listing: [Name] Classes, 4.7 stars from 58 reviews"
+      },
+      "steps": [
+        [
+          "SEARCHED",
+          "A parent searches “JEE coaching near me”."
+        ],
+        [
+          "FOUND",
+          "Your institute shows up on the map with your reviews."
+        ],
+        [
+          "TRUSTED",
+          "They open your batch pages: timings, faculty and fees."
+        ],
+        [
+          "BOOKED",
+          "They book a free demo class on WhatsApp in under a minute."
+        ],
+        [
+          "REMINDED",
+          "A reminder before the demo, and fee reminders after admission."
+        ]
+      ],
+      "chat4": [
+        {
+          "cls": "bub me pop",
+          "t": "Is there a demo class for JEE this week?",
+          "d": "0s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Yes! Pick a slot:",
+          "d": ".5s",
+          "isBub": true
+        },
+        {
+          "isChips": true,
+          "d": ".9s",
+          "chips": [
+            {
+              "t": "Sat 10:00",
+              "bg": "#FF5A1F"
+            },
+            {
+              "t": "Sun 11:00",
+              "bg": "#fff"
+            }
+          ]
+        },
+        {
+          "cls": "bub me pop",
+          "t": "Sat 10:00",
+          "d": "1.3s",
+          "isBub": true
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Booked ✓ Demo class, Saturday 10:00",
+          "d": "1.8s",
+          "isBub": true
+        }
+      ],
+      "chat5": [
+        {
+          "isTime": true,
+          "t": "FRIDAY · 6:00 PM",
+          "d": "0s"
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Reminder: your JEE demo class is tomorrow at 10:00. Reply 1 to confirm.",
+          "d": ".1s",
+          "isBub": true
+        },
+        {
+          "cls": "bub me pop",
+          "t": "1",
+          "d": ".4s",
+          "isBub": true
+        },
+        {
+          "isTime": true,
+          "t": "15 JANUARY · 9:00 AM",
+          "d": ".7s"
+        },
+        {
+          "cls": "bub bot pop",
+          "t": "Fee reminder: instalment 2 of ₹[amount] is due on 20 January. Pay by UPI: [link]",
+          "d": ".9s",
+          "isBub": true
+        }
+      ],
+      "care": [
+        {
+          "n": "01",
+          "t": "Parental consent before handling data of students under 18."
+        },
+        {
+          "n": "02",
+          "t": "No student marks published without consent."
+        },
+        {
+          "n": "03",
+          "t": "A clear privacy notice on every form."
+        }
+      ],
+      "proj": {
+        "title": "[Name] Classes, [area]",
+        "bg": "#0B0B0A",
+        "fg": "#F2EFE8"
+      },
+      "kitRows": [
+        "5–7 pages with course and batch pages",
+        "Google profile optimised",
+        "Demo-class booking + fee reminders",
+        "Review QR",
+        "Analytics",
+        "7-day delivery"
+      ],
+      "faqH": {
+        "a": "Questions parents and owners ",
+        "acc": "actually",
+        "b": " ask."
+      },
+      "faq": [
+        [
+          "Can parents and students both book?",
+          "Yes. The assistant asks who's messaging, and sends demo-class and fee reminders to the parent's number."
+        ],
+        [
+          "We run many batches. Can the site keep up?",
+          "Each course gets its own page with batches, timings and seats left. Changes are part of your monthly care updates."
+        ],
+        [
+          "How do fee reminders work?",
+          "You share the instalment schedule once. Reminders go out on WhatsApp before each due date with your UPI details, and stop when you mark a fee paid."
+        ],
+        [
+          "Can the assistant reply in Marathi or Hindi?",
+          "Yes. Growth Plus answers in English, Marathi and Hindi, and the site can have pages in all three."
+        ],
+        [
+          "Can we show our results?",
+          "Yes: real results only, and only with written consent from the student, or a parent if the student is under 18."
+        ],
+        [
+          "What does it cost to run?",
+          "The Coaching Growth Kit is ₹21,999 one-time, plus a care plan from ₹999 a month. Meta's message charges are passed through at cost."
+        ]
+      ],
+      "ctaSub": "Get a free audit of your institute's Google profile, website and WhatsApp setup. Report on WhatsApp within 24 hours.",
+      "ctaBtn": "Get my free institute audit"
+    }
+  }
+}
