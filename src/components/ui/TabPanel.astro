@@ -1,0 +1,21 @@
+---
+/** §7.9 Tab panel for VerticalTabs. Without JS only the selected panel shows (§2.3). */
+interface Props {
+  id: string;
+  i: number;
+  selected?: boolean;
+  class?: string;
+}
+const { id, i, selected = false, class: cls } = Astro.props;
+---
+
+<div
+  class:list={['vt-panel', cls]}
+  role="tabpanel"
+  id={`${id}-panel-${i}`}
+  aria-labelledby={`${id}-tab-${i}`}
+  tabindex="0"
+  hidden={!selected}
+>
+  <slot />
+</div>
