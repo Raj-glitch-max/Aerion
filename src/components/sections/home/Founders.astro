@@ -1,0 +1,70 @@
+---
+/** §12.11 Founders. Portraits, names and links are [placeholders] until the founders supply them. */
+import Section from '../../layout/Section.astro';
+import { FOUNDERS } from '../../../data/site';
+const principles = [
+  'Fixed prices, always written.',
+  'You own your domain, code and data.',
+  'We never post fake reviews or fake numbers.',
+];
+---
+
+<Section
+  id="founders"
+  n={11}
+  total={14}
+  label="WHO YOU'RE WORKING WITH"
+  tone="paper2"
+  class="h-fd"
+  labelledby="fd-h"
+>
+  <h2 class="h2 h-fd-h" id="fd-h" data-split>
+    Two engineers. <span class="sr">No</span> middlemen.
+  </h2>
+  <p class="lead h-fd-lead" data-reveal="lead">
+    You talk to the people who build your site. Not a call centre, not a reseller.
+  </p>
+  {FOUNDERS.map((f) => (
+    <article class="cp h-founder" data-reveal="item">
+      <div class="h-portrait">
+        {f.photo ? (
+          <img
+            src={f.photo}
+            alt={`Portrait of ${f.name}`}
+            width="440"
+            height="550"
+            loading="lazy"
+          />
+        ) : (
+          <span>{f.slot}</span>
+        )}
+      </div>
+      <div class="h-founder-t">
+        <h3 class="t20">{f.name}</h3>
+        <span class="mono h-role">{f.role}</span>
+        <p>{f.line}</p>
+        <div class="h-links">
+          {f.links.map((l) =>
+            l.href.startsWith('http') ? (
+              <a class="ln" href={l.href} rel="me noopener">
+                {l.label}
+              </a>
+            ) : (
+              <span class="ln-ph" title="Link to be added">
+                {l.label} {l.href}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+  <ol class="cols h-princ" role="list">
+    {principles.map((p, i) => (
+      <li class="cp" data-reveal="item">
+        <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+        {p}
+      </li>
+    ))}
+  </ol>
+</Section>

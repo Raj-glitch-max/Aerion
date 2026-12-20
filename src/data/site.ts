@@ -119,3 +119,30 @@ export const FOOTER_COLS: { head: string; links: { label: string; href: string }
     ],
   },
 ];
+
+/** §12.11 / §14.5 founders. Every value is a [placeholder] until supplied (§19). A link whose
+ *  href doesn't start with http renders as visible placeholder text, never as a dead link. */
+export const FOUNDERS = [
+  {
+    name: '[Founder A]',
+    role: 'CO-FOUNDER · ENGINEERING',
+    line: 'Builds and ships every site.',
+    slot: 'Founder A portrait',
+    photo: '',
+    links: [
+      { label: 'LinkedIn', href: '[link]' },
+      { label: 'GitHub', href: '[link]' },
+    ],
+  },
+  {
+    name: '[Founder B]',
+    role: 'CO-FOUNDER · AUTOMATION',
+    line: 'Runs automation and your monthly care.',
+    slot: 'Founder B portrait',
+    photo: '',
+    links: [
+      { label: 'LinkedIn', href: '[link]' },
+      { label: 'GitHub', href: '[link]' },
+    ],
+  },
+];
