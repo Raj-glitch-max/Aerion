@@ -6,6 +6,36 @@
 import Base from '../../layouts/Base.astro';
 import home from '../../../content/home.json';
 import { inr, num, pad2 } from '../../lib/format';
+import Button from '../../components/ui/Button.astro';
+import IconButton from '../../components/ui/IconButton.astro';
+import Link from '../../components/ui/Link.astro';
+import Chip from '../../components/ui/Chip.astro';
+import Tag from '../../components/ui/Tag.astro';
+import Segmented from '../../components/ui/Segmented.astro';
+import VerticalTabs from '../../components/ui/VerticalTabs.astro';
+import TabPanel from '../../components/ui/TabPanel.astro';
+import Accordion from '../../components/ui/Accordion.astro';
+import Field from '../../components/ui/Field.astro';
+import Select from '../../components/ui/Select.astro';
+import Checkbox from '../../components/ui/Checkbox.astro';
+import Toggle from '../../components/ui/Toggle.astro';
+import Stepper from '../../components/ui/Stepper.astro';
+import RadioCard from '../../components/ui/RadioCard.astro';
+import ConsentBar from '../../components/ui/ConsentBar.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Phone from '../../components/mock/Phone.astro';
+import ChatBubble from '../../components/mock/ChatBubble.astro';
+import QuickReply from '../../components/mock/QuickReply.astro';
+import TypingDots from '../../components/mock/TypingDots.astro';
+import DayChip from '../../components/mock/DayChip.astro';
+import ProfileCard from '../../components/mock/ProfileCard.astro';
+import ReportMock from '../../components/mock/ReportMock.astro';
+import Browser from '../../components/mock/Browser.astro';
+import Marquee from '../../components/Marquee.astro';
+import Counter from '../../components/Counter.astro';
+import Rail from '../../components/Rail.astro';
+import Timeline from '../../components/Timeline.astro';
+import Section from '../../components/layout/Section.astro';
 
 const colours = [
   ['--paper', '#F5F3EE', 'Page background'],
@@ -81,17 +111,45 @@ const zs = [
   ['--z-toast', 90],
   ['--z-skip', 100],
 ];
-const TOTAL = 9;
+const TOTAL = 15;
 const bot = home.BOT;
+const how = [
+  {
+    n: '01',
+    when: 'DAY 0',
+    title: 'Free audit',
+    body: 'We check your Google profile, website and WhatsApp setup and send a one-page report.',
+  },
+  {
+    n: '02',
+    when: 'WITHIN 24 HOURS',
+    title: 'Fixed quote',
+    body: 'One price, written scope, no hidden extras. 50% to start.',
+  },
+  {
+    n: '03',
+    when: 'DAY 1–7',
+    title: 'Live in 7 days',
+    body: 'We build, you review once, we launch. The balance is due on launch.',
+  },
+  {
+    n: '04',
+    when: 'EVERY MONTH',
+    title: 'Care',
+    body: 'Updates, backups, reminders running, and a one-page report.',
+  },
+];
+const tabs = home.TABS;
 ---
 
 <Base
+  page="dev"
   title="Kitchen sink · AERION (dev)"
   description="Design tokens, type styles and component states for review."
   deva
   noindex
 >
-  <header class="sec ks-head">
+  <div class="sec ks-head" data-hero>
     <div class="w">
       <p class="eb">Dev · kitchen sink · noindex</p>
       <h1 class="d1">
@@ -105,7 +163,7 @@ const bot = home.BOT;
         </code>
       </p>
     </div>
-  </header>
+  </div>
 
   <section class="sec" id="colour" aria-labelledby="colour-h">
     <div class="w">
@@ -499,9 +557,344 @@ const bot = home.BOT;
       <p class="cap">Grain: the page background carries brand/paper-grain.png at ≥768px.</p>
     </div>
   </section>
+
+  <Section
+    id="buttons"
+    n={10}
+    total={TOTAL}
+    label="BUTTONS, LINKS, CHIPS · §7.5–§7.7"
+    labelledby="btn-h"
+  >
+    <h2 class="h2 ks-full" id="btn-h">
+      Buttons, links, chips, tags
+    </h2>
+    <div class="ks-full ks-row">
+      <Button href="#buttons" arrow magnetic>
+        Get my free audit
+      </Button>
+      <Button variant="secondary" href="#buttons">
+        See pricing
+      </Button>
+      <Button variant="whatsapp" href="#buttons">
+        Chat on WhatsApp
+      </Button>
+      <Button disabled arrow>
+        Disabled
+      </Button>
+      <Button size="sm" arrow>
+        Book a call
+      </Button>
+      <IconButton icon="whatsapp" label="Chat on WhatsApp" href="#buttons" />
+      <IconButton icon="close" label="Close example" />
+    </div>
+    <div class="ks-full ks-row">
+      <Link href="#buttons">Plain link</Link>
+      <Link href="#buttons" arrow>
+        See the clinic kit
+      </Link>
+      <p class="body">
+        Body copy with a{' '}
+        <Link href="#buttons" doc>
+          long-form link
+        </Link>{' '}
+        that keeps its underline.
+      </p>
+    </div>
+    <div class="ks-full ks-row" role="group" aria-label="Example filters">
+      <Chip pressed={true} count={4}>
+        All
+      </Chip>
+      <Chip pressed={false} count={2}>
+        Clinics
+      </Chip>
+      <Chip pressed={false} count={0} disabled>
+        Restaurants
+      </Chip>
+      <Chip>Quick reply</Chip>
+    </div>
+    <div class="ks-full ks-row">
+      <Tag>Concept project</Tag>
+      <Tag>Sample</Tag>
+      <Tag>Illustrative</Tag>
+      <Tag recommended>Recommended</Tag>
+      <span class="ks-icons" role="group" aria-label="Icon set">
+        <Icon name="check" />
+        <Icon name="star" />
+        <Icon name="close" />
+        <Icon name="chevron" />
+        <Icon name="arrow" />
+        <Icon name="whatsapp" />
+        <Icon name="phone" />
+        <Icon name="mail" />
+        <Icon name="search" />
+        <Icon name="alert" />
+        <Icon name="clock" />
+      </span>
+    </div>
+  </Section>
+
+  <Section
+    id="controls"
+    n={11}
+    total={TOTAL}
+    label="SEGMENTED, TABS, ACCORDION · §7.8–§7.10"
+    labelledby="ctl-h"
+  >
+    <h2 class="h2 ks-full" id="ctl-h">
+      Segmented, tabs, accordion
+    </h2>
+    <div class="ks-full ks-row">
+      <Segmented
+        label="Business type"
+        id="seg-type"
+        options={[{ label: 'Clinic' }, { label: 'Coaching' }, { label: 'Other' }]}
+      />
+      <Segmented
+        label="Language"
+        id="seg-lang"
+        options={[
+          { label: 'English', value: 'en' },
+          { label: 'मराठी', value: 'mr', lang: 'mr' },
+          { label: 'हिंदी', value: 'hi', lang: 'hi' },
+        ]}
+      />
+      <Segmented
+        label="Preview size"
+        id="seg-size"
+        options={[{ label: 'Desktop' }, { label: 'Mobile' }]}
+      />
+      <output class="mono small" id="seg-out">
+        seg:change → (none yet)
+      </output>
+    </div>
+    <div class="ks-c4">
+      <VerticalTabs label="Who it's for" id="who" tabs={tabs.map((t) => t.name)}>
+        {tabs.map((t, i) => (
+          <TabPanel id="who" i={i} selected={i === 0} class="ks-panel">
+            <p class="t20">{t.h}</p>
+            <ul class="small">
+              {t.b.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          </TabPanel>
+        ))}
+      </VerticalTabs>
+    </div>
+    <div class="ks-c8">
+      <Accordion
+        id="faq"
+        items={home.FAQ.slice(0, 4).map(([q, a]) => ({ q: q ?? '', a: a ?? '' }))}
+      />
+    </div>
+  </Section>
+
+  <Section id="forms" n={12} total={TOTAL} label="FORM CONTROLS · §7.11" labelledby="form-h">
+    <h2 class="h2 ks-full" id="form-h">
+      Form controls
+    </h2>
+    <form class="ks-c6 ks-form" data-validate action="#forms" method="post">
+      <Field
+        label="Business name"
+        name="biz"
+        required
+        autocomplete="organization"
+        enterkeyhint="next"
+      />
+      <Select
+        label="Business type"
+        name="type"
+        options={['Clinic', 'Coaching institute', 'Restaurant', 'Other']}
+      />
+      <Field
+        label="City"
+        name="city"
+        value="Pune"
+        autocomplete="address-level2"
+        enterkeyhint="next"
+      />
+      <Field
+        label="Google Maps link"
+        name="maps"
+        helper="Optional. Helps us find the right listing."
+        type="url"
+        inputmode="url"
+        enterkeyhint="next"
+      />
+      <Field
+        label="WhatsApp number"
+        name="wa"
+        helper="The report arrives here."
+        prefix="+91"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        required
+        data-mobile
+        enterkeyhint="send"
+      />
+      <Checkbox name="consent" required>
+        I agree to be contacted about my audit.
+      </Checkbox>
+      <Button type="submit" arrow>
+        Get my free audit
+      </Button>
+    </form>
+    <div class="ks-c6 ks-form">
+      <Field
+        label="Error state"
+        name="err-demo"
+        value="12345"
+        error="Enter a 10-digit Indian mobile number."
+      />
+      <Toggle id="tg-hosting" label="Hosting for a year" />
+      <Toggle id="tg-on" label="Google profile setup" on />
+      <Stepper id="pages" label="Extra pages" noun="extra pages" value={2} />
+      <RadioCard
+        name="care"
+        legend="Care plan"
+        options={[
+          { label: 'Basic', price: inr(999) },
+          { label: 'Standard', price: inr(1999) },
+          { label: 'None' },
+        ]}
+      />
+      <div class="ks-row">
+        <button type="button" class="btn btn2" id="toast-demo">
+          Show a toast
+        </button>
+        <button type="button" class="btn btn2" id="consent-demo">
+          Show consent bar
+        </button>
+      </div>
+    </div>
+    <div class="nt ks-full ks-night-form">
+      <Field label="On night" name="night-demo" helper="Helper on night." />
+    </div>
+  </Section>
+
+  <Section
+    id="mocks"
+    n={13}
+    total={TOTAL}
+    label="DEVICES · §7.12–§7.13"
+    tone="night"
+    labelledby="mock-h"
+  >
+    <h2 class="h2 ks-full" id="mock-h">
+      Phone and browser
+    </h2>
+    <div class="ks-c4">
+      <Phone night chat={{ name: 'Smile Dental', tag: 'CONCEPT' }}>
+        <DayChip>TODAY · 11:04 PM</DayChip>
+        <ChatBubble>{bot.en.hi}</ChatBubble>
+        <QuickReply options={bot.en.menu} />
+        <ChatBubble from="me" time="11:05">
+          {bot.en.menu[0]}
+        </ChatBubble>
+        <TypingDots />
+      </Phone>
+    </div>
+    <div class="ks-c4">
+      <Phone
+        night
+        chat={{ name: 'Smile Dental', tag: 'CONCEPT' }}
+        lang="mr"
+        label="Demo conversation in Marathi"
+      >
+        <ChatBubble>{bot.mr.hi}</ChatBubble>
+        <QuickReply options={bot.mr.menu} />
+      </Phone>
+    </div>
+    <div class="ks-c4 ks-stack">
+      <ProfileCard name="Smile Dental, Kothrud" rating="4.8" reviews="126" meta="Open until 9 pm" />
+    </div>
+  </Section>
+
+  <Section
+    id="paper-mocks"
+    n={14}
+    total={TOTAL}
+    label="MOCKS ON PAPER · §7.13, §14.4"
+    labelledby="pm-h"
+  >
+    <h2 class="h2 ks-full" id="pm-h">
+      Browser and report
+    </h2>
+    <div class="ks-c5">
+      <ReportMock />
+    </div>
+    <div class="ks-c7">
+      <Browser bleed label="Concept site preview: Smile Dental">
+        <div class="ks-site">
+          <div class="ks-site-top">
+            <b>Smile Dental</b>
+            <span>Doctors · Services · Visit</span>
+          </div>
+          <b class="ks-site-h">Gentle dental care in Kothrud.</b>
+          <div class="ks-row">
+            <span class="mk-btn fill">Book on WhatsApp</span>
+            <span class="mk-btn line">Call</span>
+          </div>
+        </div>
+      </Browser>
+    </div>
+  </Section>
+
+  <Section
+    id="tracks"
+    n={15}
+    total={TOTAL}
+    label="MARQUEE, COUNTER, RAIL, TIMELINE · §7.14–§7.17"
+    labelledby="trk-h"
+  >
+    <h2 class="h2 ks-full" id="trk-h">
+      Marquee, counter, rail, timeline
+    </h2>
+    <div class="ks-full">
+      <Marquee items={home.MQ} />
+    </div>
+    <p class="ks-c4">
+      <Counter value={41} suffix="%" ch={3} class="big" />
+    </p>
+    <div class="ks-c8 ks-rails">
+      <Rail progress={0.35} />
+      <Rail progress={1} />
+      <div class="ks-vrail">
+        <Rail vertical progress={0.6} />
+      </div>
+    </div>
+    <div class="ks-full">
+      <Timeline steps={how} />
+    </div>
+  </Section>
+  <ConsentBar />
 </Base>
 
 <script>
+  import { initValidation } from '../../lib/ui/validate';
+  import { toast } from '../../lib/ui/toast';
+  document.querySelectorAll<HTMLFormElement>('form[data-validate]').forEach(initValidation);
+  document.querySelector('form[data-validate]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    toast('Form is valid (demo, nothing sent).');
+  });
+  document.getElementById('toast-demo')?.addEventListener('click', () => toast('Quote copied'));
+  document.getElementById('consent-demo')?.addEventListener('click', () => {
+    const bar = document.querySelector<HTMLElement>('[data-consent]');
+    if (bar) bar.hidden = false;
+  });
+  document.querySelectorAll('[data-consent-choice]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const bar = document.querySelector<HTMLElement>('[data-consent]');
+      if (bar) bar.hidden = true;
+    }),
+  );
+  document.addEventListener('seg:change', (e) => {
+    const out = document.getElementById('seg-out');
+    const d = (e as CustomEvent<{ index: number; value: string }>).detail;
+    if (out) out.textContent = `seg:change → ${d.value} (${d.index})`;
+  });
   const el = document.getElementById('gate-state');
   const show = () => {
     if (el)
@@ -515,6 +908,58 @@ const bot = home.BOT;
 </script>
 
 <style>
+  .ks-full {
+    grid-column: 1 / -1;
+  }
+  .ks-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-16);
+  }
+  .ks-icons {
+    display: inline-flex;
+    gap: var(--s-12);
+  }
+  .ks-panel {
+    display: grid;
+    gap: var(--s-12);
+    padding-top: var(--s-16);
+  }
+  .ks-form {
+    display: grid;
+    align-content: start;
+    gap: var(--s-20);
+  }
+  .ks-night-form {
+    padding: var(--s-32);
+  }
+  .ks-stack {
+    display: grid;
+    align-content: center;
+  }
+  .ks-site {
+    display: grid;
+    gap: var(--s-12);
+  }
+  .ks-site-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .ks-site-h {
+    font-size: 28px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .ks-rails {
+    display: grid;
+    align-content: center;
+    gap: var(--s-40);
+  }
+  .ks-vrail {
+    height: 120px;
+  }
   .ks-head .w {
     display: grid;
     gap: var(--s-24);
