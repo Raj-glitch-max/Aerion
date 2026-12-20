@@ -1,0 +1,94 @@
+---
+/** §12.13 Final CTA with the audit form. Submit morph (§8.13) and pin drop (§8.16): Phase 5;
+ *  the endpoint and no-JS fallback: Phase 11. */
+import Section from '../../layout/Section.astro';
+import Field from '../../ui/Field.astro';
+import Select from '../../ui/Select.astro';
+import Checkbox from '../../ui/Checkbox.astro';
+import Button from '../../ui/Button.astro';
+import NightMaquette from '../../maquette/NightMaquette.astro';
+import { CONTACT } from '../../../data/site';
+---
+
+<Section
+  id="audit"
+  n={13}
+  total={14}
+  label="FREE AUDIT · 24 HOURS"
+  tone="night"
+  class="h-cta"
+  labelledby="audit-h"
+>
+  <div slot="bg" class="h-cta-bg" aria-hidden="true">
+    <NightMaquette pin uid="cta-n" />
+    <span class="h-cta-veil"></span>
+  </div>
+  <div class="h-cta-in">
+    <h2 class="dl" id="audit-h" data-split>
+      Let's put you <span class="sr">on the map.</span>
+    </h2>
+    <p class="lead" data-reveal="lead">
+      Get a free audit of your Google profile, website and WhatsApp setup. Report on WhatsApp within
+      24 hours.
+    </p>
+    <div class="h-form-wrap" data-reveal="visual" data-form-wrap>
+      <form
+        class="h-form"
+        action="/api/audit"
+        method="post"
+        data-validate
+        data-audit-form
+        novalidate
+      >
+        <input type="hidden" name="source" value="home" />
+        <Field
+          label="Business name"
+          name="biz"
+          required
+          autocomplete="organization"
+          enterkeyhint="next"
+        />
+        <Select
+          label="Business type"
+          name="type"
+          options={['Clinic', 'Coaching institute', 'Restaurant', 'Other']}
+        />
+        <Field
+          label="City"
+          name="city"
+          value="Pune"
+          autocomplete="address-level2"
+          enterkeyhint="next"
+        />
+        <Field
+          label="WhatsApp number"
+          name="wa"
+          prefix="+91"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          required
+          data-mobile
+          enterkeyhint="send"
+        />
+        <Checkbox name="consent" required class="h-consent">
+          <!-- prettier-ignore -->
+          <span>I agree to be contacted about my audit. <a class="ln" href="/privacy">Privacy policy</a>.</span>
+        </Checkbox>
+        <div class="h-submit">
+          <Button type="submit" arrow data-submit>
+            Get my free audit
+          </Button>
+        </div>
+      </form>
+    </div>
+    <a class="ln h-talk" href={CONTACT.waHref} data-event="whatsapp_click" data-section="cta">
+      Prefer to talk? Chat on WhatsApp →
+    </a>
+  </div>
+</Section>
+
+<script>
+  import { initValidation } from '../../../lib/ui/validate';
+  document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach(initValidation);
+</script>
