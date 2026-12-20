@@ -38,10 +38,51 @@ const { id, label, noun, value = 0, min = 0, max = 10, class: cls } = Astro.prop
 </div>
 
 <script>
+  import { animate, reduced, EASE_OUT } from '../../lib/ui/motion-lite';
+  // §8.18: the old value goes up and out (y −8, 120ms), the new one comes up and in (y 8 → 0, 200ms)
+  function swap(out: HTMLOutputElement, text: string): void {
+    if (reduced()) {
+      out.textContent = text;
+      return;
+    }
+    const ghost = document.createElement('span');
+    ghost.className = 'stp-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = out.textContent;
+    out.parentElement?.querySelectorAll('.stp-ghost').forEach((g) => g.remove());
+    out.after(ghost);
+    ghost.style.left = `${out.offsetLeft}px`;
+    ghost.style.top = `${out.offsetTop}px`;
+    ghost.style.width = `${out.offsetWidth}px`;
+    ghost.style.height = `${out.offsetHeight}px`;
+    out.textContent = text;
+    void animate(
+      ghost,
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: 'translateY(-8px)' },
+      ],
+      {
+        duration: 120,
+        easing: EASE_OUT,
+      },
+    ).then(() => ghost.remove());
+    void animate(
+      out,
+      [
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        duration: 200,
+        easing: EASE_OUT,
+      },
+    );
+  }
   document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((g) => {
     if (g.dataset['ready']) return;
     g.dataset['ready'] = '1';
-    const out = g.querySelector('output');
+    const out = g.querySelector<HTMLOutputElement>('output');
     const [dec, inc] = [...g.querySelectorAll<HTMLButtonElement>('button')];
     const min = Number(g.dataset['min'] ?? 0);
     const max = Number(g.dataset['max'] ?? 10);
@@ -49,7 +90,7 @@ const { id, label, noun, value = 0, min = 0, max = 10, class: cls } = Astro.prop
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
       if (!btn || !out || btn.disabled) return;
       const v = Math.min(max, Math.max(min, Number(out.textContent) + Number(btn.dataset['d'])));
-      out.textContent = String(v);
+      swap(out, String(v));
       if (dec) dec.disabled = v <= min;
       if (inc) inc.disabled = v >= max;
       // keep focus on a usable button when one end is reached
