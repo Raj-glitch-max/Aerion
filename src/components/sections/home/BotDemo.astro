@@ -7,8 +7,16 @@ import Phone from '../../mock/Phone.astro';
 import ChatBubble from '../../mock/ChatBubble.astro';
 import QuickReply from '../../mock/QuickReply.astro';
 import { CONTACT } from '../../../data/site';
+import Icon from '../../ui/Icon.astro';
 import home from '@content/home.json';
+import { fnTemplate } from '../../../lib/content';
 const en = home.BOT.en;
+const scripts = Object.fromEntries(
+  (['en', 'mr', 'hi'] as const).map((k) => [
+    k,
+    { ...home.BOT[k], confirm: fnTemplate(home.BOT[k].confirm) },
+  ]),
+);
 ---
 
 <Section
@@ -19,6 +27,7 @@ const en = home.BOT.en;
   tone="night"
   class="h-bot"
   labelledby="demo-h"
+  data-bot={JSON.stringify(scripts)}
 >
   <div class="h-bot-l">
     <h2 class="h2" id="demo-h" data-split>
@@ -59,6 +68,9 @@ const en = home.BOT.en;
       </div>
     </div>
   </div>
+  <template data-tick>
+    <Icon name="check" size={14} sw={2} class="bot-tick" />
+  </template>
   <div class="h-bot-r" data-reveal="visual">
     <Phone
       night
@@ -74,3 +86,8 @@ const en = home.BOT.en;
     </Phone>
   </div>
 </Section>
+
+<script>
+  import { initBot } from '../../../lib/home/bot';
+  document.querySelectorAll<HTMLElement>('[data-bot]').forEach(initBot);
+</script>
