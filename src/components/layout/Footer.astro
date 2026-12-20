@@ -1,0 +1,64 @@
+---
+/** §7.22 Footer (night, every page). The index row shows on Home only (`14 / 14`). */
+import { CONTACT, FOOTER_COLS } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+import SectionIndex from './SectionIndex.astro';
+
+interface Props {
+  index?: { n: number; total: number } | undefined;
+}
+const { index } = Astro.props;
+const year = new Date().getFullYear();
+const legalLine = `AERION is a founder-run business operated by ${CONTACT.founders[0]} and ${CONTACT.founders[1]}, Pune, Maharashtra. Not yet incorporated.`;
+---
+
+<footer class="ft nt" data-footer>
+  <div class="w">
+    {index && <SectionIndex n={index.n} total={index.total} label="AERION" />}
+    <div class="ft-cols">
+      {FOOTER_COLS.map((c) => (
+        <div class="ftl">
+          <p class="eb">{c.head}</p>
+          <ul role="list">
+            {c.links.map((l) => (
+              <li>
+                <a class="ln" href={l.href}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+            {c.head === 'Contact' && (
+              <li>
+                <span class="ft-hours">{CONTACT.hours}</span>
+              </li>
+            )}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="ft-mask" aria-hidden="true">
+    <span class="ft-word" aria-hidden="true" data-word="AERION"></span>
+  </div>
+  <div class="w">
+    <div class="ft-bottom">
+      <p>{legalLine}</p>
+      <p>
+        © {year} AERION ·
+        <button type="button" class="ln ft-top" data-top>
+          Back to top <Icon name="arrow-up" size={14} />
+        </button>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { reduced } from '../../lib/ui/motion-lite';
+  document.querySelectorAll<HTMLButtonElement>('[data-top]').forEach((b) =>
+    b.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }),
+  );
+</script>
