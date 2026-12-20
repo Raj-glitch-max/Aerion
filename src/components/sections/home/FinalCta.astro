@@ -18,6 +18,8 @@ import { CONTACT } from '../../../data/site';
   tone="night"
   class="h-cta"
   labelledby="audit-h"
+  data-reveal-start="top 60%"
+  data-reveal-delay="0.8"
 >
   <div slot="bg" class="h-cta-bg" aria-hidden="true">
     <NightMaquette pin uid="cta-n" />
@@ -38,6 +40,7 @@ import { CONTACT } from '../../../data/site';
         method="post"
         data-validate
         data-audit-form
+        data-wa={CONTACT.waHref}
         novalidate
       >
         <input type="hidden" name="source" value="home" />
@@ -81,6 +84,11 @@ import { CONTACT } from '../../../data/site';
           </Button>
         </div>
       </form>
+      <div class="h-done" data-form-done hidden>
+        <h3 class="h3" tabindex="-1">
+          Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
+        </h3>
+      </div>
     </div>
     <a class="ln h-talk" href={CONTACT.waHref} data-event="whatsapp_click" data-section="cta">
       Prefer to talk? Chat on WhatsApp →
@@ -90,5 +98,9 @@ import { CONTACT } from '../../../data/site';
 
 <script>
   import { initValidation } from '../../../lib/ui/validate';
-  document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach(initValidation);
+  import { initSubmit } from '../../../lib/ui/submit';
+  document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach((f) => {
+    initValidation(f);
+    initSubmit(f, { event: 'audit_form_submit', waHref: f.dataset['wa'] ?? '' });
+  });
 </script>
