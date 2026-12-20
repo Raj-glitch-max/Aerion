@@ -1,0 +1,58 @@
+---
+/** §12.3 Problem: the 41% stat and three hairline rows. */
+import Section from '../../layout/Section.astro';
+import Counter from '../../Counter.astro';
+import Icon from '../../ui/Icon.astro';
+const rows = [
+  {
+    icon: 'phone',
+    t: 'Customers call the next clinic.',
+    b: 'The one with a website and reviews wins the search.',
+  },
+  {
+    icon: 'chat',
+    t: 'Enquiries die in WhatsApp.',
+    b: 'Messages at 10pm get answered at noon, or never.',
+  },
+  {
+    icon: 'calendar-x',
+    t: 'No-shows nobody reminds.',
+    b: 'An empty slot is lost revenue you already earned.',
+  },
+] as const;
+---
+
+<Section id="problem" n={3} total={14} label="THE PROBLEM" class="h-prob pt0" labelledby="prob-h">
+  <div class="h-prob-l">
+    <h2 class="visually-hidden" id="prob-h">
+      The problem
+    </h2>
+    <p class="h-stat">
+      <Counter value={41} suffix="%" ch={3} />
+    </p>
+    <p class="h-stat-cap" data-reveal="lead">
+      of 73,568 local businesses listed on Google Maps across 24 Indian cities had no website of
+      their own.
+    </p>
+    <p class="h-src" data-reveal="lead">
+      Source:{' '}
+      <span class="ln-ph" title="Source URL to be added before launch">
+        Google Maps crawl, November 2026 [source link]
+      </span>
+    </p>
+  </div>
+  <div class="h-prob-r">
+    {rows.map((r) => (
+      <div class="cp h-prow" data-reveal="item" data-reveal-icon={r.icon}>
+        <Icon name={r.icon} size={24} />
+        <div>
+          <h3 class="t20">{r.t}</h3>
+          <p>{r.b}</p>
+        </div>
+      </div>
+    ))}
+    <a class="ln t20 h-fix" href="#story" data-reveal="cta">
+      We fix all three in one package. <Icon name="arrow-down" />
+    </a>
+  </div>
+</Section>
