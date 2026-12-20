@@ -45,6 +45,7 @@ const { chat, night = false, lang, label = 'Demo conversation', class: cls, body
           >
             <slot />
           </div>
+          <slot name="foot" />
         </>
       ) : (
         <slot />

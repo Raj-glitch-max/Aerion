@@ -1,0 +1,76 @@
+---
+/** §12.7 Bot demo (static greeting + menu here; Phase 5 runs the §8.14 state machine). */
+import Section from '../../layout/Section.astro';
+import Segmented from '../../ui/Segmented.astro';
+import Button from '../../ui/Button.astro';
+import Phone from '../../mock/Phone.astro';
+import ChatBubble from '../../mock/ChatBubble.astro';
+import QuickReply from '../../mock/QuickReply.astro';
+import { CONTACT } from '../../../data/site';
+import home from '@content/home.json';
+const en = home.BOT.en;
+---
+
+<Section
+  id="demo"
+  n={7}
+  total={14}
+  label="TRY IT · 30 SECONDS"
+  tone="night"
+  class="h-bot"
+  labelledby="demo-h"
+>
+  <div class="h-bot-l">
+    <h2 class="h2" id="demo-h" data-split>
+      Be the patient. <span class="sr">Book</span> a slot.
+    </h2>
+    <p class="lead" data-reveal="lead">
+      This is the assistant we set up for clinics. Tap through it like a patient would.
+    </p>
+    <div data-reveal="cta">
+      <Segmented
+        label="Chat language"
+        id="bot-lang"
+        options={[
+          { label: 'English', value: 'en', lang: 'en' },
+          { label: 'मराठी', value: 'mr', lang: 'mr' },
+          { label: 'हिंदी', value: 'hi', lang: 'hi' },
+        ]}
+      />
+    </div>
+    <p class="h-bot-note" data-reveal="lead">
+      Scripted demo. Your assistant is set up with your clinic's real doctors, timings and fees, and
+      hands over to your staff when needed.
+    </p>
+    <div class="h-bot-card" hidden data-bot-card tabindex="-1">
+      <b class="t20">Want this for your clinic?</b>
+      <div class="h-btns">
+        <Button
+          href={CONTACT.waHref}
+          variant="whatsapp"
+          data-event="whatsapp_click"
+          data-section="demo"
+        >
+          Chat on WhatsApp
+        </Button>
+        <Button href="#audit" data-event="cta_audit_click" data-section="demo">
+          Get a free audit
+        </Button>
+      </div>
+    </div>
+  </div>
+  <div class="h-bot-r" data-reveal="visual">
+    <Phone
+      night
+      chat={{ name: 'Smile Dental', tag: 'CONCEPT', status: en.online }}
+      lang="en"
+      class="h-bot-phone"
+      bodyId="bot-log"
+    >
+      <ChatBubble>{en.hi}</ChatBubble>
+      <div slot="foot" class="ch-foot" data-bot-replies>
+        <QuickReply options={en.menu} label="Reply options" />
+      </div>
+    </Phone>
+  </div>
+</Section>
