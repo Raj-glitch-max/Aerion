@@ -1,0 +1,34 @@
+---
+/** §7.3 Full-screen mobile menu (≤900px). Focus trap, Esc, inert page, scroll lock. */
+import { CONTACT, MOBILE_LINKS } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+---
+
+<div class="mm nt" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-menu>
+  <nav aria-label="Menu" class="mm-nav">
+    <ul role="list" class="mm-links">
+      {MOBILE_LINKS.map((l, i) => (
+        <li class="mm-mask">
+          <a href={l.href} class="mm-link" style={`--k:${i}`}>
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="mm-routes">
+    <a href={CONTACT.waHref} class="btn btn2 btn-wa">
+      <Icon name="whatsapp" />
+      WhatsApp
+    </a>
+    <a href={CONTACT.telHref} class="btn btn2">
+      <Icon name="phone" />
+      Call
+    </a>
+    <a href={CONTACT.emailHref} class="btn btn2">
+      <Icon name="mail" />
+      Email
+    </a>
+    <p class="mono small mm-hours">{CONTACT.hours}</p>
+  </div>
+</div>
