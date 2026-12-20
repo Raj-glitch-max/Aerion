@@ -4,23 +4,7 @@
  * glyphs Geist lacks (✓ ★ ✕ ▾, D-012) so they render identically everywhere. Always decorative:
  * the surrounding control carries the accessible name.
  */
-export type IconName =
-  | 'arrow'
-  | 'arrow-left'
-  | 'arrow-up'
-  | 'check'
-  | 'star'
-  | 'close'
-  | 'chevron'
-  | 'plus'
-  | 'minus'
-  | 'whatsapp'
-  | 'phone'
-  | 'mail'
-  | 'menu'
-  | 'search'
-  | 'alert'
-  | 'clock';
+import type { IconName } from '../../lib/icons';
 
 interface Props {
   name: IconName;

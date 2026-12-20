@@ -1,7 +1,8 @@
 ---
 /** §7.5 Icon button: 44×44, circle, 1px border, 20px icon. Needs an accessible label. */
 import type { HTMLAttributes } from 'astro/types';
-import Icon, { type IconName } from './Icon.astro';
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
 
 type Props = {
   icon: IconName;

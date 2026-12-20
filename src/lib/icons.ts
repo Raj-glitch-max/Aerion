@@ -1,0 +1,17 @@
+export type IconName =
+  | 'arrow'
+  | 'arrow-left'
+  | 'arrow-up'
+  | 'check'
+  | 'star'
+  | 'close'
+  | 'chevron'
+  | 'plus'
+  | 'minus'
+  | 'whatsapp'
+  | 'phone'
+  | 'mail'
+  | 'menu'
+  | 'search'
+  | 'alert'
+  | 'clock';
