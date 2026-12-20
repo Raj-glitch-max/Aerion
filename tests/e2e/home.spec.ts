@@ -1,0 +1,152 @@
+import { test, expect } from '@playwright/test';
+import home from '../../content/home.json' with { type: 'json' };
+
+// §12 homepage, static (Phase 4). Interactions that Phase 5 animates are only checked for their
+// static, no-motion state here.
+test.describe('homepage structure', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('14 section indexes in order, one h1, ids for every anchor', async ({ page }) => {
+    await page.goto('/');
+    const idx = await page
+      .locator('.idx > span:first-of-type, .idx > span:first-child')
+      .allTextContents();
+    const nums = idx.map((t) => t.trim()).filter((t) => /^\d\d \/ 14$/.test(t));
+    expect(nums).toEqual(
+      Array.from({ length: 14 }, (_, i) => `${String(i + 1).padStart(2, '0')} / 14`),
+    );
+    await expect(page.locator('h1')).toHaveCount(1);
+    for (const id of [
+      'top',
+      'problem',
+      'story',
+      'kit',
+      'for',
+      'demo',
+      'how',
+      'work',
+      'pricing',
+      'founders',
+      'faq',
+      'audit',
+    ]) {
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    }
+    // every in-page link resolves
+    const hashes = await page
+      .locator('a[href^="#"]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    for (const h of new Set(hashes)) {
+      if (h && h !== '#') await expect(page.locator(h), h).toHaveCount(1);
+    }
+  });
+
+  test('copy comes from home.json', async ({ page }) => {
+    await page.goto('/');
+    for (const m of home.MQ) await expect(page.locator('.mq-set').first()).toContainText(m);
+    for (const [, , t] of home.STEPS) await expect(page.locator('#story')).toContainText(t ?? '');
+    for (const t of home.TABS) await expect(page.locator('#for')).toContainText(t.name);
+    for (const w of home.WORK) await expect(page.locator('#work')).toContainText(w.title);
+    for (const [q] of home.FAQ) await expect(page.locator('#faq')).toContainText(q ?? '');
+  });
+
+  test('honesty labels and placeholders stay visible', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#work .tag')).toHaveCount(home.WORK.length);
+    await expect(page.locator('#work')).toContainText('LIGHTHOUSE [—]');
+    await expect(page.locator('#kit')).toContainText('All numbers are sample');
+    await expect(page.locator('#demo')).toContainText('CONCEPT');
+    await expect(page.locator('#founders')).toContainText('[Founder A]');
+    await expect(page.locator('#founders a[href="[link]"]')).toHaveCount(0);
+    await expect(page.locator('#problem')).toContainText('[source link]');
+    const body = await page.locator('body').innerText();
+    expect(body).not.toMatch(/Pvt\.? Ltd|LLP/);
+  });
+
+  test('pricing shows final rupee prices server-side and one recommended plan', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const prices = await page.locator('#pricing .h-plan .ctr').allTextContents();
+    expect(prices).toEqual(['₹9,999', '₹21,999', '₹37,999']);
+    await expect(page.locator('#pricing .tag-rec')).toHaveCount(1);
+    await expect(page.locator('#pricing .is-rec')).toContainText('Clinic Growth Kit');
+  });
+
+  test('who-it-is-for tabs swap the browser mock', async ({ page }) => {
+    await page.goto('/');
+    const tab1 = home.TABS[1] ?? { name: '', h: '' };
+    const mocks = page.locator('[data-who-mock]');
+    await expect(mocks.nth(0)).toBeVisible();
+    await page.getByRole('tab', { name: tab1.name }).click();
+    await expect(mocks.nth(1)).toBeVisible();
+    await expect(mocks.nth(0)).toBeHidden();
+    await expect(page.getByRole('tabpanel')).toContainText(tab1.h);
+  });
+
+  test('kit preview toggle switches the browser to mobile width', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#kit').scrollIntoViewIfNeeded();
+    await page.locator('#kit').getByRole('button', { name: 'Mobile' }).click();
+    await expect(page.locator('#kit-browser')).toHaveClass(/is-mobile/);
+  });
+
+  test('FAQPage JSON-LD lists every question', async ({ page }) => {
+    await page.goto('/');
+    const raw = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const faq = raw.map((r) => JSON.parse(r)).find((j) => j['@type'] === 'FAQPage');
+    expect(faq.mainEntity).toHaveLength(home.FAQ.length);
+  });
+
+  test('audit form validates before submitting', async ({ page }) => {
+    await page.goto('/');
+    const form = page.locator('form[data-audit-form]');
+    await form.getByRole('button', { name: /Get my free audit/ }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(form.locator('[aria-invalid="true"]').first()).toBeVisible();
+  });
+});
+
+test.describe('homepage mobile', () => {
+  test('hero h1, both buttons and the microline sit above the fold at 390×844', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'mobile only');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    for (const loc of [
+      page.locator('h1'),
+      page.locator('.h-btns a').nth(0),
+      page.locator('.h-btns a').nth(1),
+      page.locator('.h-micro'),
+    ]) {
+      const b = (await loc.boundingBox()) ?? { y: 9999, height: 0 };
+      expect(b.y + b.height).toBeLessThanOrEqual(844);
+    }
+  });
+
+  test('no horizontal overflow at 360px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/');
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(sw).toBeLessThanOrEqual(360);
+  });
+
+  test('no horizontal overflow at 1440 either', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      1440,
+    );
+  });
+
+  test('without JS the story track and all content render', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('.story-track')).toBeVisible();
+    await expect(page.locator('.story-card')).toHaveCount(home.STEPS.length);
+    await expect(page.locator('#audit form')).toBeVisible();
+    await ctx.close();
+  });
+});

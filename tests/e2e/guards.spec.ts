@@ -33,7 +33,10 @@ test('tokens.css carries every §3.1 colour exactly', () => {
 
 test('no colour outside the palette in source', () => {
   // #FFFFFF is the incoming chat bubble (§3.1 contrast table); rgba(11,11,10,…) is the --ink shadow.
-  const allowed = new Set([...PALETTE.values(), '#FFFFFF', '#FFF']);
+  // §9–§10 name the maquette face colours (day blocks, night blocks, the lit pin building).
+  const s910 = spec.slice(spec.indexOf('## 9. '), spec.indexOf('## 11. '));
+  const MAQUETTE = [...s910.matchAll(/#[0-9A-F]{6}\b/g)].map((m) => m[0]);
+  const allowed = new Set([...PALETTE.values(), ...MAQUETTE, '#FFFFFF', '#FFF']);
   const offenders: string[] = [];
   for (const f of SOURCES) {
     const src = readFileSync(f, 'utf8');

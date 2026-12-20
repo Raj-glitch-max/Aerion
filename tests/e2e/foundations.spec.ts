@@ -57,12 +57,15 @@ test.describe('fonts (§4.6)', () => {
     expect(fonts.some((u) => u.endsWith('geist-var.woff2'))).toBe(true);
     expect(fonts.some((u) => u.endsWith('noto-sans-devanagari-var.woff2'))).toBe(true);
 
+    // The homepage renders मराठी / हिंदी in the bot demo, so it loads Devanagari, but never as a
+    // preload: only the one Latin face is preloaded (§4.6).
     const homeFonts: string[] = [];
     page.removeAllListeners('request');
     page.on('request', (r) => r.url().includes('/fonts/') && homeFonts.push(r.url()));
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    expect(homeFonts.some((u) => u.includes('devanagari'))).toBe(false);
+    expect(await page.locator('link[rel=preload][as=font]').count()).toBe(1);
+    expect(homeFonts.some((u) => u.includes('devanagari'))).toBe(true);
   });
 });
 
@@ -107,11 +110,18 @@ test.describe('grid (§5)', () => {
     await page.goto(KS);
     await expect(page.locator('.ks-vis .dk')).toBeHidden();
     await expect(page.locator('.ks-vis .mb')).toBeVisible();
-    const widths = await page.$$eval('.ks-split > div', (els) =>
-      els.map((e) => Math.round(e.getBoundingClientRect().width)),
-    );
-    expect(new Set(widths).size).toBe(1);
-    expect(await css(page, '.ks-bleed', 'margin-right')).toBe('0px');
+    // poll: under a loaded CI box the resize can land a frame after the first read
+    await expect
+      .poll(
+        async () =>
+          new Set(
+            await page.$$eval('.ks-split > div', (els) =>
+              els.map((e) => Math.round(e.getBoundingClientRect().width)),
+            ),
+          ).size,
+      )
+      .toBe(1);
+    await expect.poll(() => css(page, '.ks-bleed', 'margin-right')).toBe('0px');
   });
 });
 
