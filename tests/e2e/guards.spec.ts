@@ -42,7 +42,13 @@ test('no colour outside the palette in source', () => {
       if (!allowed.has(hex)) offenders.push(`${f}: ${m[0]}`);
     }
     for (const m of src.matchAll(/rgba?\(([^)]*)\)/g)) {
-      if (!/^\s*11\s*,\s*11\s*,\s*10\s*,/.test(m[1] ?? '')) offenders.push(`${f}: ${m[0]}`);
+      // translucent palette colours only: ink (shadow), paper and night (nav), signal (glow)
+      if (
+        !/^\s*(11,\s*11,\s*10|245,\s*243,\s*238|10,\s*11,\s*13|255,\s*90,\s*31)\s*,/.test(
+          m[1] ?? '',
+        )
+      )
+        offenders.push(`${f}: ${m[0]}`);
     }
   }
   expect(offenders).toEqual([]);

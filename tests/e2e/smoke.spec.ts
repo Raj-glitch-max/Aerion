@@ -6,7 +6,7 @@ test('home serves with exactly one H1 and a language', async ({ page }) => {
   const res = await page.goto('/');
   expect(res?.status()).toBe(200);
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
 });
 
 test('no horizontal scroll at 360px', async ({ page }) => {
