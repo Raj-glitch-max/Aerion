@@ -1,14 +1,29 @@
 ---
-/** §7.15 Counter. Server renders the final value (never 0); Phase 3 tweens it on entry.
- *  `ch` is the widest value's width so the box never shifts (§4.5). */
+/** §7.15 Counter. Server renders the final value (never 0); the motion layer tweens it on entry
+ *  (§8.8). `ch` is the widest value's width so the box never shifts (§4.5). */
+import { inr } from '../lib/format';
 interface Props {
   value: number;
   suffix?: string;
   prefix?: string;
   ch: number;
+  format?: 'int' | 'inr';
+  /** tween duration in seconds and delay (for staggered prices, §8.8) */
+  duration?: number;
+  delay?: number;
   class?: string;
 }
-const { value, suffix = '', prefix = '', ch, class: cls } = Astro.props;
+const {
+  value,
+  suffix = '',
+  prefix = '',
+  ch,
+  format = 'int',
+  duration,
+  delay,
+  class: cls,
+} = Astro.props;
+const text = format === 'inr' ? inr(value) : String(value);
 ---
 
 <span
@@ -17,5 +32,8 @@ const { value, suffix = '', prefix = '', ch, class: cls } = Astro.props;
   data-counter={value}
   data-prefix={prefix}
   data-suffix={suffix}
-  set:text={`${prefix}${value}${suffix}`}
+  data-format={format}
+  data-duration={duration}
+  data-delay={delay}
+  set:text={`${prefix}${text}${suffix}`}
 />

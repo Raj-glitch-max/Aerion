@@ -14,3 +14,11 @@ export const num = (n: number): string => numFormat.format(n);
 
 /** Two-digit section index, e.g. pad2(4) === '04'. */
 export const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** URL slug: "[Name] Classes, Karve Nagar" → "name-classes-karve-nagar". */
+export const slug = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[[\]]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');

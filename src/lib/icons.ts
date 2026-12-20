@@ -14,4 +14,9 @@ export type IconName =
   | 'menu'
   | 'search'
   | 'alert'
-  | 'clock';
+  | 'clock'
+  | 'arrow-down'
+  | 'doc'
+  | 'key'
+  | 'chat'
+  | 'calendar-x';

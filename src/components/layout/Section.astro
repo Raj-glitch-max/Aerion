@@ -11,16 +11,40 @@ interface Props {
   label?: string;
   tone?: 'paper' | 'paper2' | 'night';
   grid?: boolean;
+  /** false: the index sits in its own .w and the slot is not wrapped (full-bleed content) */
+  wrap?: boolean;
   labelledby?: string;
   class?: string;
 }
-const { id, n, total, label, tone = 'paper', grid = true, labelledby, class: cls } = Astro.props;
+const {
+  id,
+  n,
+  total,
+  label,
+  tone = 'paper',
+  grid = true,
+  wrap = true,
+  labelledby,
+  class: cls,
+} = Astro.props;
 const toneClass = tone === 'night' ? 'nt' : tone === 'paper2' ? 'paper2' : undefined;
 ---
 
 <section id={id} class:list={['sec', toneClass, cls]} aria-labelledby={labelledby}>
-  <div class:list={['w', grid && 'g12']}>
-    {n !== undefined && total !== undefined && <SectionIndex n={n} total={total} label={label} />}
-    <slot />
-  </div>
+  <slot name="bg" />
+  {wrap ? (
+    <div class:list={['w', grid && 'g12']}>
+      {n !== undefined && total !== undefined && <SectionIndex n={n} total={total} label={label} />}
+      <slot />
+    </div>
+  ) : (
+    <>
+      {n !== undefined && total !== undefined && (
+        <div class="w">
+          <SectionIndex n={n} total={total} label={label} />
+        </div>
+      )}
+      <slot />
+    </>
+  )}
 </section>
