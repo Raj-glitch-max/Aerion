@@ -1,0 +1,82 @@
+---
+/** §12.6 Who it's for: vertical tabs + a bleeding browser mock per tab. */
+import Section from '../../layout/Section.astro';
+import VerticalTabs from '../../ui/VerticalTabs.astro';
+import TabPanel from '../../ui/TabPanel.astro';
+import Icon from '../../ui/Icon.astro';
+import home from '@content/home.json';
+const HREF = [
+  '/clinics',
+  '/coaching-institutes',
+  '/contact?topic=restaurants',
+  '/contact?topic=local-services',
+];
+---
+
+<Section
+  id="for"
+  n={6}
+  total={14}
+  label="WHO IT'S FOR"
+  tone="paper2"
+  class="h-who"
+  labelledby="for-h"
+>
+  <h2 class="h2 h-who-h" id="for-h" data-split>
+    Built for businesses that run on <span class="sr">appointments</span>.
+  </h2>
+  <div class="h-who-l" data-reveal="lead">
+    <VerticalTabs label="Business type" id="who" tabs={home.TABS.map((t) => t.name)}>
+      {home.TABS.map((t, i) => (
+        <TabPanel id="who" i={i} selected={i === 0} class="h-who-panel">
+          <h3 class="h3">{t.h}</h3>
+          <ul role="list" class="h-ticks">
+            {t.b.map((b) => (
+              <li>
+                <Icon name="check" />
+                {b}
+              </li>
+            ))}
+          </ul>
+          <a class="ln" href={HREF[i]}>
+            {t.link}
+          </a>
+        </TabPanel>
+      ))}
+    </VerticalTabs>
+  </div>
+  <div class="h-who-r bleed" data-reveal="visual" aria-hidden="true">
+    {home.TABS.map((t, i) => (
+      <div class="br h-who-br" data-who-mock={i} hidden={i !== 0}>
+        <div class="br-bar">
+          <span />
+          <span />
+          <span />
+        </div>
+        <div class="br-body h-who-mock">
+          <span class="eb">{t.mockTag}</span>
+          <b class="h-who-mh">{t.mockH}</b>
+          <div class="h-who-rows">
+            {t.rows.map((r) => (
+              <div>
+                <span>{r.a}</span>
+                <span class="mono">{r.b}</span>
+              </div>
+            ))}
+          </div>
+          <span class="mk-btn fill">{t.mockCta}</span>
+        </div>
+      </div>
+    ))}
+  </div>
+</Section>
+
+<script>
+  // The browser mock follows the selected tab (§12.6).
+  document.querySelector('.h-who [data-vtabs]')?.addEventListener('tabs:change', (e) => {
+    const { index } = (e as CustomEvent<{ index: number }>).detail;
+    document.querySelectorAll<HTMLElement>('[data-who-mock]').forEach((m) => {
+      m.hidden = m.dataset['whoMock'] !== String(index);
+    });
+  });
+</script>
