@@ -1,0 +1,11 @@
+/* §4.4 and §4.6 Devanagari. Imported only by pages that can render Marathi or Hindi
+   (home, clinics, coaching-institutes, whatsapp-automation) via <Base deva>. The face downloads
+   only when Devanagari glyphs actually appear, thanks to unicode-range. */
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('/fonts/noto-sans-devanagari-var.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+1CD0-1CFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF;
+}

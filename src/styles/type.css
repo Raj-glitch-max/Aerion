@@ -1,0 +1,269 @@
+/* §4 Typography. Font files are built by `npm run fonts` (scripts/fonts.mjs). */
+
+/* §4.6 Geist Variable, Latin subset, wght 400–600. The only preloaded font. */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/geist-var.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+/* §4.6 Metric-matched fallback so the swap shifts < 0.01 CLS (values: D-013). */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 103.37%;
+  ascent-override: 97.22%;
+  descent-override: 28.54%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-var.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+/* §4.6 Instrument Serif Italic: optional on mobile so the hero accent never reflows late,
+   swap on desktop (D-014). */
+@media (max-width: 900px) {
+  @font-face {
+    font-family: 'Instrument Serif';
+    src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: optional;
+  }
+}
+@media (min-width: 901px) {
+  @font-face {
+    font-family: 'Instrument Serif';
+    src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+}
+
+body {
+  font-family: var(--f-sans);
+  font-size: var(--body);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+/* §4.2 Global text rules */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+  hyphens: manual;
+}
+.tn,
+.mono,
+[data-num] {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mono {
+  font-family: var(--f-mono);
+}
+h1,
+h2 {
+  hanging-punctuation: first last;
+}
+.q-start {
+  text-indent: -0.42em;
+}
+
+/* §4.1 Scale */
+.d1 {
+  margin: 0 0 0 -0.035em;
+  font-size: clamp(48px, 7.2vw, 112px);
+  font-weight: 580;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.dl {
+  margin: 0;
+  font-size: clamp(44px, 6vw, 96px);
+  font-weight: 580;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.h2 {
+  margin: 0;
+  font-size: clamp(36px, 4.6vw, 72px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.h3 {
+  margin: 0;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.t20 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.lead {
+  margin: 0;
+  max-width: 600px;
+  font-size: clamp(18px, 1.3vw, 20px);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.body {
+  max-width: 68ch;
+  font-size: var(--body);
+  line-height: 1.6;
+}
+.small {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+.cap {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.caption {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.eb {
+  margin: 0;
+  font: 500 12px/1.3 var(--f-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ml {
+  font: 500 11px/1.3 var(--f-mono);
+  letter-spacing: 0.08em;
+}
+.big {
+  display: inline-block;
+  font-size: clamp(64px, 10vw, 160px);
+  font-weight: 580;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.price {
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 580;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.long {
+  max-width: 680px;
+  font-size: clamp(18px, 1.3vw, 20px);
+  line-height: 1.6;
+  color: var(--body-ink);
+}
+.doc p {
+  max-width: 680px;
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--body-ink);
+}
+/* From design/Legal.dc.html: eyebrows and mono notes inside .doc keep their own size. */
+.doc p.eb {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.doc p.mono {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .d1 {
+    letter-spacing: -0.028em;
+  }
+  .dl,
+  .h2 {
+    letter-spacing: -0.022em;
+  }
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .d1,
+  .dl,
+  .h2,
+  .btn {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* §4.3 Serif accent */
+.sr {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.1em;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  color: var(--signal-ink);
+}
+.nt .sr {
+  color: var(--signal);
+}
+
+/* Night text colours */
+.nt .eb,
+.nt .lead,
+.nt .cap {
+  color: var(--on-night-2);
+}
+
+/* §4.4 Devanagari rules (always present; the face itself is in devanagari.css) */
+:lang(mr),
+:lang(hi) {
+  letter-spacing: 0 !important;
+  font-family: var(--f-deva);
+}
+h1:lang(mr),
+h1:lang(hi),
+h2:lang(mr),
+h2:lang(hi) {
+  line-height: 1.25 !important;
+  font-size: 1.04em;
+}
+p:lang(mr),
+p:lang(hi),
+li:lang(mr),
+li:lang(hi) {
+  line-height: 1.75;
+}
+.sr:lang(mr),
+.sr:lang(hi) {
+  font-family: var(--f-deva);
+  font-style: normal;
+  font-size: 1em;
+  letter-spacing: 0;
+}
+.bub:lang(mr),
+.bub:lang(hi),
+.qr:lang(mr),
+.qr:lang(hi) {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
