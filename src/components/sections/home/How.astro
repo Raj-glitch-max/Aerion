@@ -1,0 +1,40 @@
+---
+/** §12.8 How it works (§7.17 timeline). */
+import Section from '../../layout/Section.astro';
+import Timeline from '../../Timeline.astro';
+const steps = [
+  {
+    n: '01',
+    when: 'DAY 0',
+    title: 'Free audit',
+    body: 'We check your Google profile, website and WhatsApp setup and send a one-page report.',
+  },
+  {
+    n: '02',
+    when: 'WITHIN 24 HOURS',
+    title: 'Fixed quote',
+    body: 'One price, written scope, no hidden extras. 50% to start.',
+  },
+  {
+    n: '03',
+    when: 'DAY 1–7',
+    title: 'Live in 7 days',
+    body: 'We build, you review once, we launch. The balance is due on launch.',
+  },
+  {
+    n: '04',
+    when: 'EVERY MONTH',
+    title: 'Care',
+    body: 'Updates, backups, reminders running, and a one-page report.',
+  },
+];
+---
+
+<Section id="how" n={8} total={14} label="HOW IT WORKS" labelledby="how-h">
+  <h2 class="h2 h-how-h" id="how-h" data-split>
+    Four steps. <span class="sr">No</span> surprises.
+  </h2>
+  <div class="h-full" data-reveal="item">
+    <Timeline steps={steps} />
+  </div>
+</Section>
