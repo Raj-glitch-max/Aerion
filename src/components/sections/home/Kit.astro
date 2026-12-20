@@ -1,0 +1,153 @@
+---
+/** §12.5 Kit bento. Tiles carry mocks of comparable weight; §8.17 animations come in Phase 5. */
+import Section from '../../layout/Section.astro';
+import Segmented from '../../ui/Segmented.astro';
+import Browser from '../../mock/Browser.astro';
+import Icon from '../../ui/Icon.astro';
+import Counter from '../../Counter.astro';
+---
+
+<Section id="kit" n={5} total={14} label="WHAT YOU GET" labelledby="kit-h">
+  <h2 class="h2 h-kit-h" id="kit-h" data-split>
+    One kit to get you <span class="sr">found</span>.
+  </h2>
+  <div class="bento h-bento">
+    <div class="tile cp t-a" data-reveal="item">
+      <div class="t-head">
+        <h3 class="t20">A fast, clear website</h3>
+        <Segmented
+          label="Preview size"
+          id="kit-size"
+          options={[{ label: 'Desktop' }, { label: 'Mobile' }]}
+        />
+      </div>
+      <p class="t-p">
+        Doctor and service pages, timings, map, click-to-call. Built to load in under two seconds.
+      </p>
+      <div class="t-a-stage">
+        <Browser class="t-a-br" id="kit-browser">
+          <div class="mk-site">
+            <div class="mk-site-top">
+              <b>Smile Dental</b>
+              <span>Doctors · Services · Visit</span>
+            </div>
+            <b class="mk-site-h">Gentle dental care in Kothrud.</b>
+            <div class="mk-site-btns">
+              <span class="mk-btn fill">Book on WhatsApp</span>
+              <span class="mk-btn line">Call</span>
+            </div>
+            <div class="mk-site-blocks" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </Browser>
+      </div>
+      <span class="eb t-foot">Concept site</span>
+    </div>
+    <div class="tile cp t-b" data-reveal="item">
+      <h3 class="t20">Google profile, set up right</h3>
+      <div class="t-gbp">
+        <b>Smile Dental · Dentist</b>
+        <ul role="list" data-kit-checks>
+          {['Category', 'Hours', 'Photos', 'Services'].map((x) => (
+            <li>
+              {x}
+              <Icon name="check" size={16} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="tile cp t-c" data-reveal="item">
+      <h3 class="t20">Booking on WhatsApp</h3>
+      <div class="t-chat" data-kit-chat>
+        <div class="bub me">Slot tomorrow evening?</div>
+        <div class="bub bot">5:00 or 6:30 with Dr. Mehta?</div>
+      </div>
+    </div>
+    <div class="tile cp t-d" data-reveal="item">
+      <h3 class="t20">Automatic reminders</h3>
+      <ul class="t-rem" role="list" data-kit-reminders>
+        <li>
+          <b>Tomorrow 11:30</b> · Dr. Mehta
+        </li>
+        <li>
+          <b>Today 5:00</b> · Cleaning
+        </li>
+        <li>
+          <b>Sat 10:30</b> · Check-up
+        </li>
+      </ul>
+    </div>
+    <div class="tile cp t-e" data-reveal="item">
+      <h3 class="t20">Reviews, on autopilot</h3>
+      <div class="t-rev">
+        <svg
+          class="t-qr"
+          width="84"
+          height="84"
+          viewBox="0 0 7 7"
+          role="img"
+          aria-label="Sample review QR code"
+          shape-rendering="crispEdges"
+        >
+          <path
+            d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v2H5zM4 6h1v1H4z"
+            fill="currentColor"
+            fill-rule="evenodd"
+          ></path>
+        </svg>
+        <span class="t-stars" role="img" aria-label="Five stars" data-kit-stars>
+          {[0, 1, 2, 3, 4].map(() => (
+            <Icon name="star" size={22} />
+          ))}
+        </span>
+      </div>
+      <p class="t-p">A QR at reception plus a request after every visit.</p>
+    </div>
+    <div class="tile cp t-f" data-reveal="item">
+      <div class="t-f-title">
+        <span class="eb">Sample report</span>
+        <h3 class="t20">One page every month that shows what's working</h3>
+      </div>
+      <svg class="t-spark" viewBox="0 0 300 70" aria-hidden="true" preserveAspectRatio="none">
+        <polyline
+          points="0,60 40,54 80,56 120,42 160,44 200,30 240,24 300,10"
+          data-kit-spark
+        ></polyline>
+        <line x1="0" y1="69" x2="300" y2="69"></line>
+      </svg>
+      <dl class="mono t-kpis">
+        <div>
+          <dt class="eb">Enquiries</dt>
+          <dd>
+            <Counter value={142} ch={3} />
+          </dd>
+        </div>
+        <div>
+          <dt class="eb">Bookings</dt>
+          <dd>
+            <Counter value={88} ch={3} />
+          </dd>
+        </div>
+        <div>
+          <dt class="eb">Reviews</dt>
+          <dd>
+            <Counter value={19} ch={3} />
+          </dd>
+        </div>
+      </dl>
+      <span class="eb">All numbers are sample</span>
+    </div>
+  </div>
+</Section>
+
+<script>
+  // Desktop/Mobile preview toggle for tile A (§12.5).
+  document.getElementById('kit-size')?.addEventListener('seg:change', (e) => {
+    const { index } = (e as CustomEvent<{ index: number }>).detail;
+    document.getElementById('kit-browser')?.classList.toggle('is-mobile', index === 1);
+  });
+</script>
