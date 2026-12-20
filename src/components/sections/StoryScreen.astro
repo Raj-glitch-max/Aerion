@@ -29,6 +29,8 @@ interface Props {
 }
 const { step, data } = Astro.props;
 const who = (cls = '') => (cls.includes(' me') ? 'me' : 'bot');
+/** Geist has no ✓ (D-012): split it out so it renders as the drawn check icon. */
+const parts = (t = '') => t.split('✓');
 ---
 
 {step === 0 && (
@@ -126,7 +128,12 @@ const who = (cls = '') => (cls.includes(' me') ? 'me' : 'bot');
           </div>
         ) : (
           <div class:list={['bub', who(m.cls)]} data-seq="msg">
-            {m.t}
+            {parts(m.t).map((p, k) => (
+              <>
+                {k > 0 && <Icon name="check" size={14} sw={2} class="ss-tick" />}
+                {p}
+              </>
+            ))}
             {m.stars && (
               <span class="ss-stars" role="img" aria-label="Five stars">
                 {[0, 1, 2, 3, 4].map(() => (

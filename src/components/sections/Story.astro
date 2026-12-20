@@ -20,7 +20,7 @@ interface Props {
 const { id = 'story', n, total, label, steps, data } = Astro.props;
 ---
 
-<Section {id} {n} {total} {label} tone="night" class="story" labelledby={`${id}-h`}>
+<Section {id} {n} {total} {label} tone="night" class="story" labelledby={`${id}-h`} data-story>
   <div slot="bg" class="story-bg" aria-hidden="true">
     <NightMaquette uid={`${id}-n`} />
   </div>
@@ -102,3 +102,8 @@ const { id = 'story', n, total, label, steps, data } = Astro.props;
     </div>
   </div>
 </Section>
+
+<script>
+  import { initStoryTrack } from '../../lib/home/storyTrack';
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach(initStoryTrack);
+</script>
