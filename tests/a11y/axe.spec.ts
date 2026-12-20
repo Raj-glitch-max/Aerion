@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // §16.1 / §20.3: zero axe violations on every page. The list grows as pages are built.
-const PAGES = ['/'];
+const PAGES = ['/', '/dev/kitchen-sink'];
 
 for (const path of PAGES) {
   test(`axe: ${path}`, async ({ page }) => {
