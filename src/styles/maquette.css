@@ -109,10 +109,78 @@
 }
 .pin-stem {
   stroke: var(--signal);
-  stroke-width: 2;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
-.pin-head {
+.pin-head,
+.pin-dot {
   fill: var(--signal);
+}
+.pin-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* §8.16 Pin drop. Pre-state only under html.motion; nightScrub-free: pinDrop.ts adds .is-dropped
+   at top 60%. Reduced motion / no JS: pin drawn, building lit. */
+html.motion .has-pin:not(.is-dropped) .pin-drop {
+  opacity: 0;
+  transform: translateY(-120px);
+}
+html.motion .has-pin:not(.is-dropped) .pin-stem {
+  transform: scaleY(0);
+}
+html.motion .has-pin:not(.is-dropped) .mqn-lit .mqn-top {
+  fill: #1a1c21;
+}
+html.motion .has-pin:not(.is-dropped) .mqn-lit .mqn-rt {
+  fill: #121417;
+}
+html.motion .has-pin:not(.is-dropped) .mqn-lit .mqn-lf {
+  fill: #0e0f12;
+}
+html.motion .has-pin .mqn-lit polygon {
+  transition: fill 500ms var(--ease-inout) 750ms;
+}
+html.motion .has-pin.is-dropped .pin-drop {
+  animation: pin-drop 700ms var(--ease-out) both;
+}
+html.motion .has-pin.is-dropped .pin-stem {
+  animation: pin-stem 700ms var(--ease-out) both;
+}
+html.motion .has-pin.is-dropped .pin-ring {
+  animation: pin-ring 900ms var(--ease-out) 700ms both;
+}
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes pin-stem {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pin-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 
 /* §8.12 / §10.1 beacon sequence: stem 700ms, then head pops and pulses once, glow fades in;
