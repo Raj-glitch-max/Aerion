@@ -1,0 +1,104 @@
+---
+/**
+ * §12.4 / §8.10 "From invisible to booked". Static here: desktop shows the step list, rail and
+ * one phone with the first screen; below 1024px (and without motion) a snap track of cards, each
+ * with its own screen. Phase 5 pins the desktop version and plays the screen sequences.
+ * Shared with the vertical pages (Phase 8), which pass their own data.
+ */
+import Section from '../layout/Section.astro';
+import Icon from '../ui/Icon.astro';
+import NightMaquette from '../maquette/NightMaquette.astro';
+import StoryScreen, { type StoryData } from './StoryScreen.astro';
+interface Props {
+  id?: string;
+  n: number;
+  total: number;
+  label: string;
+  steps: { n: string; k: string; t: string }[];
+  data: StoryData;
+}
+const { id = 'story', n, total, label, steps, data } = Astro.props;
+---
+
+<Section {id} {n} {total} {label} tone="night" class="story" labelledby={`${id}-h`}>
+  <div slot="bg" class="story-bg" aria-hidden="true">
+    <NightMaquette uid={`${id}-n`} />
+  </div>
+  <div class="story-l">
+    <h2 class="h2" id={`${id}-h`} data-split>
+      <slot name="title" />
+    </h2>
+    <div class="story-steps" data-story-list>
+      <div class="rail rail-v story-rail" style={`--p:${1 / steps.length}`} aria-hidden="true">
+        <span class="rail-fill"></span>
+        <span class="rail-head"></span>
+      </div>
+      <ol role="list">
+        {steps.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              class="story-step"
+              aria-current={i === 0 ? 'step' : undefined}
+              data-step={i}
+            >
+              <span class="mono story-k">
+                {s.n} {s.k}
+              </span>
+              <span class="story-t">{s.t}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="story-ctl">
+      <button type="button" class="ib" aria-label="Previous moment" data-story-prev>
+        <Icon name="arrow-left" />
+      </button>
+      <button type="button" class="btn btn2 btn-sm" data-story-next>
+        Next moment <Icon name="arrow" size={18} />
+      </button>
+    </div>
+  </div>
+  <div class="story-r" data-reveal="visual">
+    <span class="ph-glow" aria-hidden="true"></span>
+    <div class="ph story-ph" role="img" aria-label="Phone showing each moment of the story">
+      <div class="ps story-ps" aria-hidden="true">
+        {steps.map((_, i) => (
+          <div class="story-screen" data-screen-wrap={i} hidden={i !== 0}>
+            <StoryScreen step={i} data={data} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="story-track-wrap">
+    <div
+      class="story-track"
+      tabindex="0"
+      role="region"
+      aria-label="Five moments, scroll horizontally"
+      data-story-track
+    >
+      <ol class="story-list" role="list">
+        {steps.map((s, i) => (
+          <li class="story-card">
+            <div class="ph story-mini" aria-hidden="true">
+              <div class="ps">
+                <StoryScreen step={i} data={data} />
+              </div>
+            </div>
+            <span class="mono story-k">
+              {s.n} {s.k}
+            </span>
+            <span class="story-t">{s.t}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="rail rail-h story-track-rail" style="--p:0" aria-hidden="true" data-track-rail>
+      <span class="rail-fill"></span>
+      <span class="rail-head"></span>
+    </div>
+  </div>
+</Section>

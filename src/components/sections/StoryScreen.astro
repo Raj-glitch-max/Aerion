@@ -1,0 +1,142 @@
+---
+/**
+ * §8.10.2 One phone screen of the story. Rendered in its final state; Phase 5 plays each
+ * screen's internal sequence when it becomes active. `data-seq` hooks mark the timed parts.
+ */
+import Icon from '../ui/Icon.astro';
+import ProfileCard from '../mock/ProfileCard.astro';
+
+export interface ChatItem {
+  t?: string | undefined;
+  isBub?: boolean | undefined;
+  isTime?: boolean | undefined;
+  isChips?: boolean | undefined;
+  cls?: string | undefined;
+  stars?: boolean | undefined;
+  chips?: { t: string; bg: string }[] | undefined;
+}
+export interface StoryData {
+  query: string;
+  suggestions: string[];
+  listing: { name: string; rating: string; reviews: string; meta: string };
+  site: { brand: string; title: string; hours: string; people: { a: string; b: string }[] };
+  chat4: ChatItem[];
+  chat5: ChatItem[];
+}
+interface Props {
+  step: number;
+  data: StoryData;
+}
+const { step, data } = Astro.props;
+const who = (cls = '') => (cls.includes(' me') ? 'me' : 'bot');
+---
+
+{step === 0 && (
+  <div class="ss ss-search" data-screen="0">
+    <div class="ss-field">
+      <Icon name="search" size={18} />
+      <span data-seq="query" data-text={data.query}>
+        {data.query}
+      </span>
+      <span class="ss-caret" aria-hidden="true" />
+    </div>
+    <p class="eb">Suggestions</p>
+    <ul class="ss-sugg" role="list">
+      {data.suggestions.map((s) => (
+        <li data-seq="sugg">{s}</li>
+      ))}
+    </ul>
+  </div>
+)}
+{step === 1 && (
+  <div class="ss ss-map" data-screen="1">
+    <div class="ss-grid" aria-hidden="true" />
+    <div class="ss-street" aria-hidden="true" />
+    <span class="ss-pin ss-pin-a" data-seq="pin" aria-hidden="true" />
+    <span class="ss-pin ss-pin-b" data-seq="pin" aria-hidden="true" />
+    <span class="ss-pin ss-pin-me" data-seq="pin-me" aria-hidden="true">
+      <i />
+    </span>
+    <ProfileCard
+      class="ss-card"
+      name={data.listing.name}
+      rating={data.listing.rating}
+      reviews={data.listing.reviews}
+      meta={data.listing.meta}
+    />
+  </div>
+)}
+{step === 2 && (
+  <div class="ss ss-site" data-screen="2">
+    <div class="ss-site-in" data-seq="site">
+      <div class="ss-site-top">
+        <b>{data.site.brand}</b>
+        <span class="ss-book">Book</span>
+      </div>
+      <div class="ss-site-hero">
+        <b>{data.site.title}</b>
+        <span>{data.site.hours}</span>
+      </div>
+      <div class="ss-people">
+        {data.site.people.map((p) => (
+          <div class="ss-person">
+            <span aria-hidden="true" />
+            <div>
+              <b>{p.a}</b>
+              <br />
+              <span>{p.b}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="ss-blocks" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+    </div>
+    <span class="ss-chip mono" data-seq="chip">
+      Loads in [x.x]s
+    </span>
+  </div>
+)}
+{(step === 3 || step === 4) && (
+  <div class:list={['ss ss-chat', step === 4 && 'ss-chat-5']} data-screen={step}>
+    {step === 3 && (
+      <div class="ss-chat-h">
+        <span class="ss-av" aria-hidden="true" />
+        <div>
+          <b>{data.site.brand}</b>
+          <br />
+          <span>Assistant · online</span>
+        </div>
+      </div>
+    )}
+    <div class="ss-chat-b">
+      {(step === 3 ? data.chat4 : data.chat5).map((m) =>
+        m.isTime ? (
+          <span class="ss-time mono" data-seq="msg">
+            {m.t}
+          </span>
+        ) : m.isChips ? (
+          <div class="ss-chips" data-seq="msg">
+            {m.chips?.map((c) => (
+              <span class:list={['ss-slot', c.bg !== '#fff' && 'is-on']}>{c.t}</span>
+            ))}
+          </div>
+        ) : (
+          <div class:list={['bub', who(m.cls)]} data-seq="msg">
+            {m.t}
+            {m.stars && (
+              <span class="ss-stars" role="img" aria-label="Five stars">
+                {[0, 1, 2, 3, 4].map(() => (
+                  <Icon name="star" size={22} />
+                ))}
+              </span>
+            )}
+          </div>
+        ),
+      )}
+    </div>
+  </div>
+)}
