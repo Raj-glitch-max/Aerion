@@ -185,7 +185,8 @@
   border-color: var(--night-line);
   color: var(--on-night-2);
 }
-.tag-rec {
+.tag-rec,
+.nt .tag-rec {
   border-color: var(--signal);
   background: var(--signal);
   color: var(--ink);
@@ -1693,8 +1694,9 @@ html.menu-open .mbar {
   display: none;
 }
 @media (max-width: 900px) {
-  body.has-mbar main {
-    padding-bottom: 88px;
+  /* The space for the action bar sits inside the footer, so no paper band shows above it. */
+  body.has-mbar .ft {
+    padding-bottom: calc(24px + 88px);
   }
 }
 

@@ -1,36 +1,71 @@
 ---
-// Phase 0 scaffold page (DECISIONS D-003), now on Base.astro. Replaced by the real homepage in
-// Phase 4 (§12). Copy is the §1 tagline.
+/** §12 Homepage: 14 sections. Copy from content/home.json; inline headings follow the design. */
 import Base from '../layouts/Base.astro';
-import mark from '../../brand/aerion-mark.svg?raw';
+import '../styles/maquette.css';
+import '../styles/home.css';
+import Hero from '../components/sections/home/Hero.astro';
+import Promises from '../components/sections/home/Promises.astro';
+import Problem from '../components/sections/home/Problem.astro';
+import Story from '../components/sections/Story.astro';
+import Kit from '../components/sections/home/Kit.astro';
+import Who from '../components/sections/home/Who.astro';
+import BotDemo from '../components/sections/home/BotDemo.astro';
+import How from '../components/sections/home/How.astro';
+import Work from '../components/sections/home/Work.astro';
+import PricingTeaser from '../components/sections/home/PricingTeaser.astro';
+import Founders from '../components/sections/home/Founders.astro';
+import Faq from '../components/sections/home/Faq.astro';
+import FinalCta from '../components/sections/home/FinalCta.astro';
+import home from '@content/home.json';
+import verticals from '@content/verticals.json';
+
+const clinic = verticals.V.clinic;
+const steps = home.STEPS.map(([n, k, t]) => ({ n: n ?? '', k: k ?? '', t: t ?? '' }));
+const story = {
+  query: 'dentist near me',
+  suggestions: ['dentist near me open now', 'dentist near me kothrud', 'root canal near me'],
+  listing: {
+    name: 'Smile Dental, Kothrud',
+    rating: '4.8',
+    reviews: '126',
+    meta: 'Open until 9 pm',
+  },
+  site: {
+    brand: 'Smile Dental',
+    title: 'Gentle dental care in Kothrud.',
+    hours: 'Mon–Sat · 10–2 and 5–9',
+    people: [
+      { a: 'Dr. Mehta', b: 'Orthodontics' },
+      { a: 'Dr. Kulkarni', b: 'General dentistry' },
+    ],
+  },
+  chat4: clinic.chat4,
+  chat5: clinic.chat5,
+};
 ---
 
 <Base
   page="home"
-  title="AERION · Get found. Get booked."
-  description="AERION is a studio in Pune that builds websites, Google Business Profiles and WhatsApp booking for local businesses."
+  deva
+  title="AERION — Websites & WhatsApp Booking for Clinics | Pune"
+  description="We build your website, set up your Google Business Profile and automate WhatsApp bookings and reminders for clinics and coaching institutes in Pune."
+  footerIndex={{ n: 14, total: 14 }}
 >
-  <div class="scaffold" data-hero>
-    <span class="mark" aria-hidden="true" set:html={mark} />
-    <h1 data-split class="h2">
-      Get found. Get <span class="sr">booked.</span>
-    </h1>
-    <p class="eb">AERION</p>
-  </div>
+  <Hero />
+  <Promises />
+  <Problem />
+  <Story n={4} total={14} label="HOW A CLINIC GETS BOOKED" steps={steps} data={story}>
+    <Fragment slot="title">
+      From invisible to <span class="sr">booked</span>, in five moments.
+    </Fragment>
+  </Story>
+  <Kit />
+  <Who />
+  <BotDemo />
+  <How />
+  <Work />
+  <PricingTeaser />
+  <Founders />
+  <Faq />
+  <FinalCta />
 </Base>
-
-<style>
-  .scaffold {
-    min-height: calc(100vh - var(--nav-h));
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: var(--s-24);
-    padding: var(--s-24);
-    text-align: center;
-  }
-  .mark :global(svg) {
-    width: 48px;
-    height: 48px;
-  }
-</style>
