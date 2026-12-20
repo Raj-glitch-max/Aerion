@@ -1,0 +1,75 @@
+---
+/** §12.9 Work track (static snap track; §8.11 pin + drag come in Phase 5). */
+import Section from '../../layout/Section.astro';
+import Tag from '../../ui/Tag.astro';
+import home from '@content/home.json';
+import { slug } from '../../../lib/format';
+---
+
+<Section
+  id="work"
+  n={9}
+  total={14}
+  label="WORK"
+  class="pt0 h-work"
+  wrap={false}
+  labelledby="work-h"
+>
+  <div class="w g12 h-work-head">
+    <h2 class="h2 h-work-h" id="work-h" data-split>
+      Concept builds, <span class="sr">measured</span>.
+    </h2>
+    <p class="h-work-intro" data-reveal="lead">
+      We built these to show what a 7-day kit looks like. Real client case studies will be added as
+      they launch.
+    </p>
+  </div>
+  <div
+    class="h-track"
+    tabindex="0"
+    role="region"
+    aria-label="Concept projects, scroll horizontally"
+    data-work-track
+  >
+    <ul class="h-track-in" role="list">
+      {home.WORK.map((p) => (
+        <li class="h-card" data-reveal="item">
+          <div class="br h-card-br" aria-hidden="true">
+            <div class="br-bar">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div class="h-card-site" style={`--site-bg:${p.bg};--site-fg:${p.fg}`}>
+              <div class="h-card-top">
+                <b>{p.name}</b>
+                <span>{p.nav}</span>
+              </div>
+              <b class="h-card-hero">{p.hero}</b>
+              <span class="h-card-cta">{p.cta}</span>
+            </div>
+          </div>
+          <div class="h-card-meta">
+            <div>
+              <Tag>Concept project</Tag>
+              <h3 class="t20">
+                {p.title} <span class="h-card-vert">· {p.vert}</span>
+              </h3>
+            </div>
+            <span class="mono h-card-m">LIGHTHOUSE [—] · LCP [—]s · CLS [—]</span>
+          </div>
+          <a class="ln" href={`/work/${slug(p.name)}`}>
+            See the build <span aria-hidden="true">→</span>
+            <span class="visually-hidden">: {p.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="w">
+    <div class="rail rail-h h-work-rail" style="--p:0" aria-hidden="true" data-track-rail>
+      <span class="rail-fill"></span>
+      <span class="rail-head"></span>
+    </div>
+  </div>
+</Section>
