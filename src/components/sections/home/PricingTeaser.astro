@@ -83,3 +83,9 @@ const data = Object.fromEntries(VERTS.map((v) => [v.key, home.PLANS[v.key]]));
     </div>
   </div>
 </Section>
+
+<script>
+  import { initPricingToggle } from '../../../lib/home/pricing';
+  const sec = document.getElementById('pricing');
+  if (sec) initPricingToggle(sec);
+</script>
