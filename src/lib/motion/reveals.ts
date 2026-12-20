@@ -75,10 +75,14 @@ function fadeIn(
 
 /** Direct descendants that belong to this section, not to a nested one. */
 const own = <T extends Element>(sec: Element, sel: string) =>
-  [...sec.querySelectorAll<T>(sel)].filter((el) => el.closest('[data-sec], .sec') === sec);
+  [...sec.querySelectorAll<T>(sel)].filter(
+    (el) => el.closest('[data-sec], .sec, [data-footer]') === sec,
+  );
 
 export function initReveals(): void {
-  const sections = [...document.querySelectorAll<HTMLElement>('main .sec, main [data-sec]')];
+  const sections = [
+    ...document.querySelectorAll<HTMLElement>('main .sec, main [data-sec], footer[data-footer]'),
+  ];
   for (const sec of sections) {
     const tl = gsap.timeline({ paused: true });
     const rule = own<HTMLElement>(sec, '.idx-rule')[0];

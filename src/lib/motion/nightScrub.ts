@@ -77,6 +77,14 @@ export function initNightScrub(): void {
     }
     write(t);
   };
+  // Only surfaces within a viewport of the screen hand their colours to the scrub (`.sc-live`).
+  // Off-screen ones keep their own solid, self-consistent colours, so the static page state is
+  // always truthful (for audits too) and the switch happens where nobody can see it (D-039).
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.target.classList.toggle('sc-live', e.isIntersecting)),
+    { rootMargin: '100% 0px 100% 0px' },
+  );
+  els.forEach((el) => io.observe(el));
   document.documentElement.classList.add('scrub');
   compute();
   ScrollTrigger.addEventListener('refresh', compute);
