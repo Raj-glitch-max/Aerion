@@ -1,0 +1,91 @@
+---
+/**
+ * §10.2 Night maquette: the same geometry in night colours, with lit windows on about one block
+ * in six (seeded, deterministic). Story 04 (15%, static), final CTA (35%, masked, pin drop §8.16)
+ * and About 05 (full, one beacon). Always decorative.
+ */
+import { buildModel, iso, seeded, P, pts, type Block } from '../../lib/three/model';
+interface Props {
+  pin?: boolean;
+  beacon?: boolean;
+  uid?: string;
+  class?: string;
+}
+const { pin = false, beacon = false, uid = 'night', class: cls } = Astro.props;
+const m = buildModel();
+const v = iso(m);
+const f = (n: number) => n.toFixed(1);
+const rnd = seeded(7);
+const windows = (x: Block): string[] => {
+  if (rnd() >= 1 / 6) return [];
+  const n = 2 + Math.floor(rnd() * 3);
+  const out: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const u = 0.15 + rnd() * 0.55;
+    const z = x.h * (0.3 + rnd() * 0.5);
+    const face = rnd() < 0.5;
+    const quad: [number, number, number][] = face
+      ? [
+          [x.a + x.w, x.b + u, z],
+          [x.a + x.w, x.b + u + 0.1, z],
+          [x.a + x.w, x.b + u + 0.1, z - 4],
+          [x.a + x.w, x.b + u, z - 4],
+        ]
+      : [
+          [x.a + u, x.b + x.w, z],
+          [x.a + u + 0.1, x.b + x.w, z],
+          [x.a + u + 0.1, x.b + x.w, z - 4],
+          [x.a + u, x.b + x.w, z - 4],
+        ];
+    out.push(pts(quad.map(([a, b, c]) => P(a, b, c))));
+  }
+  return out;
+};
+const lit = (it: (typeof v.items)[number]) =>
+  pin && it.kind === 'block' && it.iso.block === v.pin.block;
+const b0 = v.beacons[0];
+---
+
+<svg
+  class:list={['mq-night', pin && 'has-pin', cls]}
+  viewBox="0 0 666 540"
+  aria-hidden="true"
+  focusable="false"
+  data-night-maquette
+>
+  <defs>
+    <radialGradient id={`${uid}-gl`}>
+      <stop offset="0" stop-color="#FF5A1F" stop-opacity=".25"></stop>
+      <stop offset="1" stop-color="#FF5A1F" stop-opacity="0"></stop>
+    </radialGradient>
+  </defs>
+  <polygon points={v.ground} class="mqn-ground"></polygon>
+  <polygon points={v.road1} class="mqn-road"></polygon>
+  <polygon points={v.road2} class="mqn-road"></polygon>
+  {v.items.map((it) =>
+    it.kind === 'tree' ? null : (
+      <g class:list={[lit(it) && 'mqn-lit']} data-pin-building={lit(it) ? '' : undefined}>
+        <polygon points={it.iso.lf} class="mqn-lf" />
+        <polygon points={it.iso.rt} class="mqn-rt" />
+        <polygon points={it.iso.top} class="mqn-top" />
+        {windows(it.iso.block).map((w) => (
+          <polygon points={w} class="mqn-win" />
+        ))}
+      </g>
+    ),
+  )}
+  {pin && (
+    <g class="pin" data-pin>
+      <circle cx={f(v.pin.x)} cy={f(v.pin.y)} r="44" fill={`url(#${uid}-gl)`} class="pin-glow" />
+      <line x1={f(v.pin.x)} y1={f(v.pin.y)} x2={f(v.pin.x)} y2={f(v.pin.ty)} class="pin-stem" />
+      <rect x={f(v.pin.sx)} y={f(v.pin.sy)} width="14" height="14" class="pin-head" />
+    </g>
+  )}
+  {beacon && b0 && (
+    <g class="bcn" style="--d:.4s">
+      <circle cx={f(b0.x)} cy={f(b0.ty - 4)} r="30" fill={`url(#${uid}-gl)`} class="bcn-glow" />
+      <line x1={f(b0.x)} y1={f(b0.y)} x2={f(b0.x)} y2={f(b0.ty)} class="bcn-stem" />
+      <rect x={f(b0.sx)} y={f(b0.sy)} width="10" height="10" class="bcn-head" />
+    </g>
+  )}
+</svg>

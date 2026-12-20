@@ -1,0 +1,163 @@
+/* §10 SVG maquettes. Colours from §10.1 / §10.2; animations play once, only under html.motion. */
+.mq-iso {
+  position: relative;
+}
+.mq-iso svg,
+.mq-night {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mq-ground {
+  fill: var(--paper-3);
+  opacity: 0.6;
+}
+.mq-road {
+  fill: var(--paper);
+}
+.mq-ao polygon {
+  fill: var(--ink);
+}
+.mq-ao {
+  opacity: 0.06;
+}
+.mq-sh polygon {
+  fill: var(--ink);
+}
+.mq-sh {
+  opacity: 0.07;
+}
+.mq-plot {
+  fill: #fbfaf6;
+  stroke: #ddd8cd;
+  stroke-width: 0.6;
+}
+.mq-top {
+  fill: #fbfaf6;
+  stroke: #fbfaf6;
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.mq-rt {
+  fill: #e9e5dc;
+}
+.mq-lf {
+  fill: #ddd8cd;
+}
+.mq-tree {
+  fill: var(--paper-3);
+}
+.bcn-stem {
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+.bcn-head {
+  fill: var(--signal);
+}
+.mq-label {
+  position: absolute;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 11px/1 var(--f-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.mq-label.is-left {
+  translate: -100% 0;
+}
+/* Below 768px the maquette spans the screen: far-right labels hang left so none is cut off. */
+@media (max-width: 767px) {
+  .mq-label {
+    padding: 4px 6px;
+    font-size: 9px;
+  }
+  .mq-label.is-far {
+    translate: -100% 0;
+  }
+}
+
+/* Night (§10.2) */
+.mqn-ground {
+  fill: var(--night-2);
+}
+.mqn-road {
+  fill: var(--night);
+}
+.mqn-top {
+  fill: #1a1c21;
+}
+.mqn-rt {
+  fill: #121417;
+}
+.mqn-lf {
+  fill: #0e0f12;
+}
+.mqn-win {
+  fill: var(--glow);
+  opacity: 0.7;
+}
+.mqn-lit .mqn-top {
+  fill: #ffb27a;
+}
+.mqn-lit .mqn-rt {
+  fill: #c9773f;
+}
+.mqn-lit .mqn-lf {
+  fill: #9e5a2e;
+}
+.pin-stem {
+  stroke: var(--signal);
+  stroke-width: 2;
+}
+.pin-head {
+  fill: var(--signal);
+}
+
+/* §8.12 / §10.1 beacon sequence: stem 700ms, then head pops and pulses once, glow fades in;
+   labels follow 500ms after their beacon starts. Final state = drawn lit. */
+html.motion .bcn-stem {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bcn-stem 700ms var(--ease-out) var(--d) backwards;
+}
+html.motion .bcn-head {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation:
+    bcn-in 200ms var(--ease-out) calc(var(--d) + 700ms) backwards,
+    bcn-pulse 600ms var(--ease-inout) calc(var(--d) + 900ms);
+}
+html.motion .bcn-glow {
+  animation: bcn-glow 600ms var(--ease-out) calc(var(--d) + 700ms) backwards;
+}
+html.motion .mq-label {
+  animation: bcn-label 280ms var(--ease-out) calc(var(--d) + 500ms) backwards;
+}
+@keyframes bcn-stem {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes bcn-in {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes bcn-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@keyframes bcn-glow {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bcn-label {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

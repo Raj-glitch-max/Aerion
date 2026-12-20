@@ -1,0 +1,82 @@
+---
+/**
+ * §10.1 Isometric day maquette, generated at build time from model.ts. Mobile hero and the
+ * no-WebGL fallback. Beacons and labels play once via CSS under html.motion (§8.12); without
+ * motion they are drawn lit. Decorative: the host carries the role="img" label.
+ */
+import { iso } from '../../lib/three/model';
+interface Props {
+  labels?: boolean;
+  /** unique prefix for <defs> ids when several maquettes share a page */
+  uid?: string;
+  class?: string;
+}
+const { labels = true, uid = 'iso', class: cls } = Astro.props;
+const v = iso();
+const f = (n: number) => n.toFixed(1);
+const delay = (n: number) => `${(0.4 + n * 0.45).toFixed(2)}s`;
+---
+
+<div class:list={['mq-iso', cls]}>
+  <svg viewBox="0 0 666 540" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id={`${uid}-gl`}>
+        <stop offset="0" stop-color="#FF5A1F" stop-opacity=".25"></stop>
+        <stop offset="1" stop-color="#FF5A1F" stop-opacity="0"></stop>
+      </radialGradient>
+      <filter id={`${uid}-ao`} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="3"></feGaussianBlur>
+      </filter>
+      <filter id={`${uid}-sh`} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2"></feGaussianBlur>
+      </filter>
+    </defs>
+    <polygon points={v.ground} class="mq-ground"></polygon>
+    <polygon points={v.road1} class="mq-road"></polygon>
+    <polygon points={v.road2} class="mq-road"></polygon>
+    <g filter={`url(#${uid}-ao)`} class="mq-ao">
+      {v.aos.map((q) => (
+        <polygon points={q} />
+      ))}
+    </g>
+    <g filter={`url(#${uid}-sh)`} class="mq-sh">
+      {v.shadows.map((q) => (
+        <polygon points={q} />
+      ))}
+    </g>
+    {v.plots.map((q) => (
+      <polygon points={q} class="mq-plot" />
+    ))}
+    {v.items.map((it) =>
+      it.kind === 'tree' ? (
+        <circle cx={f(it.cx)} cy={f(it.cy)} r="11" class="mq-tree" />
+      ) : (
+        <g>
+          <polygon points={it.iso.lf} class="mq-lf" />
+          <polygon points={it.iso.rt} class="mq-rt" />
+          <polygon points={it.iso.top} class="mq-top" />
+        </g>
+      ),
+    )}
+    {v.beacons.map((b, n) => (
+      <g class="bcn" style={`--d:${delay(n)}`}>
+        <circle cx={f(b.x)} cy={f(b.ty - 4)} r="30" fill={`url(#${uid}-gl)`} class="bcn-glow" />
+        <line x1={f(b.x)} y1={f(b.y)} x2={f(b.x)} y2={f(b.ty)} class="bcn-stem" />
+        <rect x={f(b.sx)} y={f(b.sy)} width="10" height="10" class="bcn-head" />
+      </g>
+    ))}
+  </svg>
+  {labels &&
+    v.labels.map((l) => (
+      <span
+        class:list={[
+          'mq-label',
+          l.side === 'left' && 'is-left',
+          l.side !== 'left' && l.left > 55 && 'is-far',
+        ]}
+        style={`left:${l.left.toFixed(1)}%;top:${l.top.toFixed(1)}%;--d:${delay(l.beacon)}`}
+      >
+        {l.text}
+      </span>
+    ))}
+</div>
