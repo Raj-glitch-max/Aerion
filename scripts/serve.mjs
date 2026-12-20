@@ -1,7 +1,9 @@
 // Minimal static server for the built site (dist/client), used by Playwright and Lighthouse CI.
 // Mirrors Cloudflare static assets: clean URLs (/pricing → pricing.html) and a real 404 status
-// that serves 404.html when it exists (§20.3 "404 status").
+// that serves 404.html when it exists (§20.3 "404 status"), and Brotli/gzip for text types as
+// Cloudflare does in production, so Lighthouse measures transfer sizes as users get them (D-033).
 import { createServer } from 'node:http';
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 
@@ -42,15 +44,41 @@ async function resolvePath(urlPath) {
   return null;
 }
 
+const TEXT = /^(text\/|application\/(json|xml|manifest)|image\/svg)/;
+const cache = new Map();
+
+function send(req, res, status, type, body) {
+  const accept = String(req.headers['accept-encoding'] ?? '');
+  const headers = { 'content-type': type, vary: 'accept-encoding' };
+  if (TEXT.test(type) && body.length > 1024) {
+    const enc = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+    if (enc) {
+      const key = `${enc}:${body.length}:${body.subarray(0, 64).toString('hex')}:${body.subarray(-64).toString('hex')}`;
+      let out = cache.get(key);
+      if (!out) {
+        out =
+          enc === 'br'
+            ? brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } })
+            : gzipSync(body, { level: 9 });
+        cache.set(key, out);
+      }
+      res.writeHead(status, { ...headers, 'content-encoding': enc });
+      res.end(out);
+      return;
+    }
+  }
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
 createServer(async (req, res) => {
   const { pathname } = new URL(req.url ?? '/', 'http://localhost');
   const file = await resolvePath(pathname);
   if (file) {
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(await readFile(file));
+    send(req, res, 200, TYPES[extname(file)] ?? 'application/octet-stream', await readFile(file));
     return;
   }
   const notFound = join(ROOT, '404.html');
-  res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
-  res.end((await isFile(notFound)) ? await readFile(notFound) : 'Not found');
+  const body = (await isFile(notFound)) ? await readFile(notFound) : Buffer.from('Not found');
+  send(req, res, 404, 'text/html; charset=utf-8', body);
 }).listen(PORT, () => console.log(`serving ${ROOT} on http://localhost:${PORT}`));
