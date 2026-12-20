@@ -1,0 +1,114 @@
+/* §3 Design tokens. Copied exactly; names are final. Do not add colours. */
+:root {
+  /* §3.1 Colour */
+  --paper: #f5f3ee; /* page background (warm off-white) */
+  --paper-2: #ece9e2; /* inset bands */
+  --paper-3: #e2ded4; /* hover/pressed fills, browser-chrome bars, trees in SVG */
+  --line: #d9d5cc; /* 1px hairlines on paper */
+  --ink: #0b0b0a; /* primary text, dark fills */
+  --ink-2: #55534e; /* secondary text, indices, eyebrows */
+  --ink-3: #8a877f; /* tertiary: ≥24px text, field borders, marquee dots, compartment hover rule */
+  --body-ink: #2b2a27; /* long-form body text */
+  --night: #0a0b0d; /* dark sections */
+  --night-2: #14161a; /* panels on night */
+  --night-line: #24272d; /* hairlines on night */
+  --on-night: #f2efe8; /* text on night */
+  --on-night-2: #a3a09a; /* secondary text on night */
+  --signal: #ff5a1f; /* AERION orange */
+  --signal-ink: #d9400e; /* orange as text on paper: serif accents and stars only (≥24px) */
+  --signal-soft: #ffe3d6; /* reserved; not currently used */
+  --glow: #ffb27a; /* warm window light in night scenes only */
+  --wa-green: #25d366; /* WhatsApp glyph + inside chat mockups only */
+  --wa-bubble: #d9fdd3; /* outgoing chat bubble */
+  --chat-bg: #efeae2; /* chat screen background */
+
+  /* §3.2 Type families. 'Geist Fallback' is the metric-matched Arial face from §4.6 (D-013). */
+  --f-sans: 'Geist', 'Geist Fallback', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --f-mono: 'Geist Mono', ui-monospace, monospace;
+  --f-serif: 'Instrument Serif', Georgia, serif; /* italic only, accents only */
+  --f-deva: 'Noto Sans Devanagari', 'Geist', sans-serif;
+
+  /* §3.3 Spacing scale: use only these */
+  --s-4: 4px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-28: 28px;
+  --s-32: 32px;
+  --s-40: 40px;
+  --s-48: 48px;
+  --s-56: 56px;
+  --s-64: 64px;
+  --s-72: 72px;
+  --s-96: 96px;
+  --s-104: 104px;
+  --s-128: 128px;
+
+  /* §3.4 Layout */
+  --maxw: 1432px;
+  --gutter: 24px;
+  --side: clamp(16px, 4vw, 56px);
+  --sec-y: clamp(56px, 7vw, 104px);
+  --hero-top: clamp(40px, 5vw, 72px);
+  --idx-gap: clamp(28px, 3.5vw, 48px);
+  --nav-h: 72px;
+  --bar-h: 64px;
+
+  /* §3.5 Radius */
+  --r-touch: 10px;
+  --r-pill: 7px;
+  --r-bubble: 12px;
+  --r-phone: 44px;
+  --r-phone-screen: 34px;
+  --r-mini-phone: 28px;
+  --r-mini-phone-screen: 22px;
+  --r-mock: 8px; /* UI drawn inside a device */
+  --r-circle: 50%;
+
+  /* §3.6 Shadow (exactly one) */
+  --shadow-device:
+    0 1px 1px rgba(11, 11, 10, 0.04), 0 8px 16px -8px rgba(11, 11, 10, 0.1),
+    0 32px 64px -24px rgba(11, 11, 10, 0.18);
+  --outline-night-device: 0 0 0 1px var(--night-line);
+
+  /* §3.7 Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-press: 80ms;
+  --d-micro: 160ms;
+  --d-ui: 280ms;
+  --d-pill: 320ms;
+  --d-fade: 600ms;
+  --d-reveal: 800ms;
+  --d-draw: 900ms;
+  --d-scene: 1200ms;
+  --stagger: 60ms;
+
+  /* §3.8 Z-index */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 20;
+  --z-nav: 50;
+  --z-bar: 60;
+  --z-menu: 80;
+  --z-toast: 90;
+  --z-skip: 100;
+
+  /* §4.1 Body size */
+  --body: 17px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --gutter: 16px;
+    --body: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --nav-h: 64px;
+  }
+}
