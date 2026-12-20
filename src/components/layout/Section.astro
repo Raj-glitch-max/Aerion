@@ -1,0 +1,26 @@
+---
+/**
+ * §11 Section: renders the tone class, the .w container (a 12-column grid by default) and the
+ * index row. `<Section n={4} total={14} label="HOW A CLINIC GETS BOOKED" tone="night" id="story">`
+ */
+import SectionIndex from './SectionIndex.astro';
+interface Props {
+  id: string;
+  n?: number;
+  total?: number;
+  label?: string;
+  tone?: 'paper' | 'paper2' | 'night';
+  grid?: boolean;
+  labelledby?: string;
+  class?: string;
+}
+const { id, n, total, label, tone = 'paper', grid = true, labelledby, class: cls } = Astro.props;
+const toneClass = tone === 'night' ? 'nt' : tone === 'paper2' ? 'paper2' : undefined;
+---
+
+<section id={id} class:list={['sec', toneClass, cls]} aria-labelledby={labelledby}>
+  <div class:list={['w', grid && 'g12']}>
+    {n !== undefined && total !== undefined && <SectionIndex n={n} total={total} label={label} />}
+    <slot />
+  </div>
+</section>

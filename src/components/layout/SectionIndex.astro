@@ -1,0 +1,17 @@
+---
+/** §6.4 Section index row: `NN / TT` left, uppercase label right (desktop only). */
+import { pad2 } from '../../lib/format';
+interface Props {
+  n: number;
+  total: number;
+  label?: string | undefined;
+}
+const { n, total, label } = Astro.props;
+---
+
+<div class="idx" data-hairline>
+  <span>
+    {pad2(n)} / {pad2(total)}
+  </span>
+  {label && <span class="dk">{label}</span>}
+</div>
