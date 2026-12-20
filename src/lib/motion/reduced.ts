@@ -17,6 +17,14 @@ export function motionGate(): void {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (conn && conn.saveData) d.classList.add('save-data');
 
+  // §8.15: no view transition when the page comes back from the back/forward cache
+  window.addEventListener('pagereveal', (e) => {
+    const nav = performance.getEntriesByType('navigation')[0] as
+      PerformanceNavigationTiming | undefined;
+    const vt = (e as Event & { viewTransition?: { skipTransition(): void } }).viewTransition;
+    if (vt && nav && nav.type === 'back_forward') vt.skipTransition();
+  });
+
   let timer = 0;
   const w = window as Window & { __motionReady?: () => void };
   w.__motionReady = () => {
