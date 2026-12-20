@@ -1,0 +1,27 @@
+---
+/** §7.13 Browser mockup: 10px top corners, 28px chrome bar with three dots, paper body.
+ *  `bleed` extends it to the viewport edge (§5.3). Toggle `.is-mobile` for the kit bento. */
+interface Props {
+  bleed?: boolean;
+  label?: string;
+  class?: string;
+  id?: string;
+}
+const { bleed = false, label, class: cls, id } = Astro.props;
+---
+
+<div
+  class:list={['br', bleed && 'bleed', cls]}
+  id={id}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+>
+  <div class="br-bar" aria-hidden="true">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="br-body">
+    <slot />
+  </div>
+</div>

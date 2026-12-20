@@ -1,0 +1,24 @@
+---
+/** Illustrative Google listing card (§12.4 step 02). Always labelled ILLUSTRATIVE (§0.3). */
+import Icon from '../ui/Icon.astro';
+interface Props {
+  name: string;
+  rating: string;
+  reviews: string;
+  meta?: string;
+  class?: string;
+}
+const { name, rating, reviews, meta, class: cls } = Astro.props;
+---
+
+<div
+  class:list={['pc', cls]}
+  role="img"
+  aria-label={`Illustrative listing: ${name}, ${rating} stars from ${reviews} reviews`}
+>
+  <b>{name}</b>
+  <span class="pc-meta">
+    {rating} <Icon name="star" size={14} /> · {reviews} reviews{meta && ` · ${meta}`}
+  </span>
+  <span class="ml">ILLUSTRATIVE</span>
+</div>

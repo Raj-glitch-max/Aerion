@@ -1,0 +1,17 @@
+---
+/** §7.12 Quick replies: the bot's buttons inside the phone. */
+interface Props {
+  options: string[];
+  label?: string;
+  class?: string;
+}
+const { options, label = 'Quick replies', class: cls } = Astro.props;
+---
+
+<div class:list={['qrs', cls]} role="group" aria-label={label}>
+  {options.map((o) => (
+    <button type="button" class="qr" data-qr={o}>
+      {o}
+    </button>
+  ))}
+</div>

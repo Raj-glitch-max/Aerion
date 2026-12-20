@@ -1,0 +1,14 @@
+---
+/** §7.12 Chat bubble: `me` (outgoing, --wa-bubble, right) or `bot` (incoming, white). */
+interface Props {
+  from?: 'me' | 'bot';
+  time?: string;
+  class?: string;
+}
+const { from = 'bot', time, class: cls } = Astro.props;
+---
+
+<div class:list={['bub', from, cls]}>
+  <slot />
+  {time && <time>{time}</time>}
+</div>

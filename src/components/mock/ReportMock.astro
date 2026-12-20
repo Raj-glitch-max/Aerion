@@ -1,0 +1,98 @@
+---
+/**
+ * §14.4 SAMPLE audit report mock. Statuses are text plus a shape, never colour alone (§16.1),
+ * drawn in palette colours only (D-021). The score ring draws on entry from Phase 3.
+ */
+interface Props {
+  score?: number;
+  business?: string;
+  date?: string;
+  rows?: { area: string; status: 'bad' | 'fair' | 'good'; label: string }[];
+  fixes?: string[];
+  class?: string;
+}
+const {
+  score = 58,
+  business = 'Example Clinic, Pune',
+  date = '[date]',
+  rows = [
+    { area: 'Found', status: 'bad', label: 'NEEDS WORK' },
+    { area: 'Trusted', status: 'fair', label: 'FAIR' },
+    { area: 'Booked', status: 'good', label: 'GOOD' },
+  ],
+  fixes = [
+    'Update Sunday hours on Google: they say open, the clinic is closed.',
+    "Add a WhatsApp button to the website's first screen.",
+    'Reply to the 9 unanswered Google reviews.',
+  ],
+  class: cls,
+} = Astro.props;
+const C = 2 * Math.PI * 40;
+const summary = rows.map((r) => `${r.area} ${r.label.toLowerCase()}`).join(', ');
+---
+
+<div class:list={['rm', cls]} data-report>
+  <svg class="rm-mark" viewBox="0 0 640 160" aria-hidden="true" data-word="SAMPLE">
+    <text x="320" y="124" text-anchor="middle">
+      SAMPLE
+    </text>
+  </svg>
+  <div class="rm-head">
+    <div>
+      <span class="eb">Audit report · sample</span>
+      <b class="rm-title">{business}</b>
+      <span class="mono small">{date}</span>
+    </div>
+    <svg
+      width="96"
+      height="96"
+      viewBox="0 0 96 96"
+      role="img"
+      aria-label={`Sample score ${score} out of 100`}
+    >
+      <circle cx="48" cy="48" r="40" fill="none" stroke="var(--paper-2)" stroke-width="8"></circle>
+      <circle
+        class="ring-arc"
+        cx="48"
+        cy="48"
+        r="40"
+        fill="none"
+        stroke="var(--signal)"
+        stroke-width="8"
+        stroke-dasharray={`${C.toFixed(1)}`}
+        stroke-dashoffset={`${(C * (1 - score / 100)).toFixed(1)}`}
+        transform="rotate(-90 48 48)"
+      ></circle>
+      <text
+        x="48"
+        y="55"
+        text-anchor="middle"
+        font-family="Geist, sans-serif"
+        font-weight="600"
+        font-size="22"
+        fill="var(--ink)"
+      >
+        {score}
+      </text>
+    </svg>
+  </div>
+  <dl class="rm-rows" aria-label={`Areas: ${summary}. All values are sample.`}>
+    {rows.map((r) => (
+      <div class="rm-row">
+        <dt>{r.area}</dt>
+        <dd>
+          <span class:list={['st', `st-${r.status}`]} aria-hidden="true" />
+          {r.label}
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <div>
+    <span class="eb">Top 3 fixes</span>
+    <ol>
+      {fixes.map((f) => (
+        <li>{f}</li>
+      ))}
+    </ol>
+  </div>
+</div>

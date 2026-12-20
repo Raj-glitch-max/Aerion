@@ -1,0 +1,54 @@
+---
+/**
+ * §7.12 Phone mockup. With `chat`, renders the chat header and a `role="log"` body; the default
+ * slot fills the body. Without `chat`, the default slot fills the whole screen.
+ * `night` adds the outline and the 10% radial signal glow.
+ */
+interface Props {
+  chat?: { name: string; initial?: string; status?: string; tag?: string };
+  night?: boolean;
+  lang?: string;
+  label?: string;
+  class?: string;
+  bodyId?: string;
+}
+const { chat, night = false, lang, label = 'Demo conversation', class: cls, bodyId } = Astro.props;
+---
+
+<div class:list={['phw', cls]}>
+  {night && <span class="ph-glow" aria-hidden="true" />}
+  <div class="ph">
+    <div class="ps" lang={lang}>
+      {chat ? (
+        <>
+          <div class="ch">
+            <span class="ch-av" aria-hidden="true">
+              {chat.initial ?? chat.name.charAt(0)}
+            </span>
+            <span>
+              <span class="ch-name">
+                {chat.name}
+                {chat.tag && <span class="ml">{chat.tag}</span>}
+              </span>
+              <span class="ch-status" data-status>
+                {chat.status ?? 'Assistant · online'}
+              </span>
+            </span>
+          </div>
+          <div
+            class="cb"
+            id={bodyId}
+            role="log"
+            aria-live="polite"
+            aria-label={label}
+            data-lenis-prevent
+          >
+            <slot />
+          </div>
+        </>
+      ) : (
+        <slot />
+      )}
+    </div>
+  </div>
+</div>
