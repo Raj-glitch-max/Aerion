@@ -1,0 +1,21 @@
+---
+/** §7.2 Solutions mega panel: five hairline compartments under the nav. */
+import { MEGA } from '../../data/site';
+import MegaThumb from './MegaThumb.astro';
+---
+
+<div class="mega" id="mega" hidden data-mega>
+  <div class="w">
+    <ul role="list" class="cols mega-cols">
+      {MEGA.map((m, i) => (
+        <li class="cp mega-item" style={`--k:${i}`}>
+          <a href={m.href} class="mega-link">
+            <MegaThumb kind={m.thumb} />
+            <span class="t20">{m.title}</span>
+            <span class="mega-line">{m.line}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>

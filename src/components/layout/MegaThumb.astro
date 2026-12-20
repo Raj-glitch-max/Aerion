@@ -1,0 +1,73 @@
+---
+/** 120px mini mock thumbnails for the mega panel (§7.2): HTML, not images, decorative. */
+interface Props {
+  kind: string;
+}
+const { kind } = Astro.props;
+---
+
+<div class:list={['mt', `mt-${kind}`]} aria-hidden="true">
+  {kind === 'clinic' && (
+    <>
+      <span class="mt-bar" />
+      <span class="mt-line w70" />
+      <span class="mt-line w40" />
+      <span class="mt-row">
+        <span class="mt-box" />
+        <span class="mt-box" />
+        <span class="mt-box" />
+      </span>
+    </>
+  )}
+  {kind === 'coaching' && (
+    <>
+      <span class="mt-sched">
+        <b>MON</b>
+        <span class="mt-line w70" />
+      </span>
+      <span class="mt-sched">
+        <b>WED</b>
+        <span class="mt-line w50" />
+      </span>
+      <span class="mt-sched">
+        <b>SAT</b>
+        <span class="mt-line w60" />
+      </span>
+    </>
+  )}
+  {kind === 'restaurant' && (
+    <>
+      <span class="mt-menu">
+        <span class="mt-line w50" />
+        <b>₹</b>
+      </span>
+      <span class="mt-menu">
+        <span class="mt-line w60" />
+        <b>₹</b>
+      </span>
+      <span class="mt-menu">
+        <span class="mt-line w40" />
+        <b>₹</b>
+      </span>
+    </>
+  )}
+  {kind === 'services' && (
+    <>
+      <span class="mt-bub bot" />
+      <span class="mt-bub me" />
+      <span class="mt-bub bot short" />
+    </>
+  )}
+  {kind === 'whatsapp' && (
+    <>
+      <span class="mt-head" />
+      <span class="mt-bub me" />
+      <span class="mt-bub bot" />
+      <span class="mt-qrs">
+        <span />
+        <span />
+        <span />
+      </span>
+    </>
+  )}
+</div>

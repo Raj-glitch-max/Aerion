@@ -1,0 +1,12 @@
+---
+/** §7.1 Nav lockup: 28px mark (24px mobile) + 12px gap + "AERION". Links home. */
+import mark from '../../../brand/aerion-mark.svg?raw';
+const svg = mark.replace('role="img" aria-label="AERION"', 'aria-hidden="true" focusable="false"');
+---
+
+<a href="/" class="lockup" aria-label="AERION, home">
+  <span class="lockup-mark" set:html={svg} />
+  <span class="lockup-word" aria-hidden="true">
+    AERION
+  </span>
+</a>
