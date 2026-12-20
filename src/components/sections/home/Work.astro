@@ -14,6 +14,7 @@ import { slug } from '../../../lib/format';
   class="pt0 h-work"
   wrap={false}
   labelledby="work-h"
+  data-work
 >
   <div class="w g12 h-work-head">
     <h2 class="h2 h-work-h" id="work-h" data-split>
@@ -40,13 +41,23 @@ import { slug } from '../../../lib/format';
               <span />
               <span />
             </div>
-            <div class="h-card-site" style={`--site-bg:${p.bg};--site-fg:${p.fg}`}>
-              <div class="h-card-top">
-                <b>{p.name}</b>
-                <span>{p.nav}</span>
+            <div class="h-card-frame" style={`--site-bg:${p.bg};--site-fg:${p.fg}`}>
+              <div class="h-card-site" data-card-site>
+                <div class="h-card-fold">
+                  <div class="h-card-top">
+                    <b>{p.name}</b>
+                    <span>{p.nav}</span>
+                  </div>
+                  <b class="h-card-hero">{p.hero}</b>
+                  <span class="h-card-cta">{p.cta}</span>
+                </div>
+                <div class="h-card-more">
+                  <span />
+                  <span />
+                  <span />
+                  <span class="wide" />
+                </div>
               </div>
-              <b class="h-card-hero">{p.hero}</b>
-              <span class="h-card-cta">{p.cta}</span>
             </div>
           </div>
           <div class="h-card-meta">
@@ -73,3 +84,11 @@ import { slug } from '../../../lib/format';
     </div>
   </div>
 </Section>
+
+<script>
+  import { trackRail } from '../../../lib/home/storyTrack';
+  document.querySelectorAll<HTMLElement>('[data-work]').forEach((sec) => {
+    const track = sec.querySelector<HTMLElement>('[data-work-track]');
+    if (track) trackRail(track, sec.querySelector<HTMLElement>('[data-track-rail]'));
+  });
+</script>
