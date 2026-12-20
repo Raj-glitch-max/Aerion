@@ -130,6 +130,7 @@ test.describe('mobile action bar (§7.4)', () => {
 test.describe('footer (§7.22)', () => {
   test('columns, placeholders and back to top', async ({ page }) => {
     await page.goto(KS);
+    await expect(page.locator('html')).toHaveClass(/motion-ready/);
     const footer = page.locator('footer');
     await expect(footer.locator('.ftl .eb')).toHaveText([
       'Solutions',

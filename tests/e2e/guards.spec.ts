@@ -63,8 +63,18 @@ test('only the two easing curves, no spring or bounce', () => {
       if (v !== '.22,1,.36,1' && v !== '.65,0,.35,1') offenders.push(`${f}: ${m[0]}`);
     }
     // Bare CSS keyword easings (not var(--ease-out) or class names) and spring-like names.
-    for (const m of src.matchAll(/(?<![-\w.])(ease|ease-in|ease-out|ease-in-out)(?![-\w])/g)) {
+    // (`ease:` as a GSAP/WAAPI property name is fine; its value is checked below.)
+    for (const m of src.matchAll(/(?<![-\w.])(ease|ease-in|ease-out|ease-in-out)(?![-\w:])/g)) {
       offenders.push(`${f}: ${m[0]}`);
+    }
+    // GSAP eases: only the two named curves (§8.2), or 'none' for scrubbed mappings.
+    for (const m of src.matchAll(/\bease:\s*([^,}\n]+)/g)) {
+      const v = (m[1] ?? '').trim();
+      if (!/^('aOut'|'aInOut'|'none'|EASE_OUT|EASE_INOUT|ease)$/.test(v))
+        offenders.push(`${f}: ${m[0]}`);
+    }
+    for (const m of src.matchAll(/parseEase\(([^)]*)\)/g)) {
+      if (!/^'(aOut|aInOut)'$/.test((m[1] ?? '').trim())) offenders.push(`${f}: ${m[0]}`);
     }
     for (const m of src.matchAll(/\b(bounce|elastic|spring|back\.out|steps\()/gi)) {
       offenders.push(`${f}: ${m[0]}`);

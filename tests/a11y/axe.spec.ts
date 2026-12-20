@@ -3,13 +3,44 @@ import { expect, test } from '@playwright/test';
 
 // §16.1 / §20.3: zero axe violations on every page. The list grows as pages are built.
 const PAGES = ['/', '/dev/kitchen-sink'];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 for (const path of PAGES) {
-  test(`axe: ${path}`, async ({ page }) => {
+  // 1. The whole page in its static state (class colours, everything in its final state).
+  test(`axe: ${path} (static, full page)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-      .analyze();
+    const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
+
+  // 2. With motion, each surface as the visitor sees it: scrolled into place, reveals and the
+  //    night scrub settled. Off-screen sections are mid-scrub by design (§8.9), so a full-page
+  //    scan under motion would judge colours nobody sees (D-034).
+  test(`axe: ${path} (motion, each section as seen)`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveClass(/motion-ready/);
+    const all: unknown[] = [];
+    const nav = await new AxeBuilder({ page }).withTags(TAGS).include('[data-nav]').analyze();
+    all.push(...nav.violations);
+    const count = await page.locator('main > .sec, main > section, footer').count();
+    for (let i = 0; i < count; i++) {
+      await page.evaluate((idx) => {
+        const el = document.querySelectorAll('main > .sec, main > section, footer')[idx];
+        if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.1);
+      }, i);
+      await page.waitForTimeout(1400);
+      await page.evaluate((idx) => {
+        const list = document.querySelectorAll('main > .sec, main > section, footer');
+        list[idx]?.setAttribute('data-axe-scope', '');
+      }, i);
+      const r = await new AxeBuilder({ page }).withTags(TAGS).include('[data-axe-scope]').analyze();
+      await page.evaluate(() =>
+        document.querySelector('[data-axe-scope]')?.removeAttribute('data-axe-scope'),
+      );
+      all.push(...r.violations);
+    }
+    expect(all, JSON.stringify(all, null, 2)).toEqual([]);
   });
 }

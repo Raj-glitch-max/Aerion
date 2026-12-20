@@ -116,17 +116,26 @@ test.describe('grid (§5)', () => {
 });
 
 test.describe('motion gate (§8.3)', () => {
-  const ruleScale = (page: Page) => css(page, '#colour .idx', 'transform', '::before');
+  const ruleScale = (page: Page) => css(page, '#colour .idx-rule', 'transform');
 
   test('motion allowed: html.js.motion, hairline pre-state, safety net clears it at 3s', async ({
     page,
   }) => {
+    // Block the motion bundle so nothing calls __motionReady(): the safety net must fire.
+    await page.route(/\/_astro\/.*\.js$/, (r) => r.abort());
     await page.goto(KS);
     await expect(page.locator('html')).toHaveClass(/\bjs\b/);
     await expect(page.locator('html')).toHaveClass(/\bmotion\b/);
     expect(await ruleScale(page)).toBe('matrix(0, 0, 0, 1, 0, 0)');
     await expect(page.locator('html')).not.toHaveClass(/\bmotion\b/, { timeout: 4500 });
     expect(await ruleScale(page)).toBe('none');
+  });
+
+  test('the motion bundle clears the safety net (§8.3, D-017)', async ({ page }) => {
+    await page.goto(KS);
+    await expect(page.locator('html')).toHaveClass(/\bmotion-ready\b/);
+    await page.waitForTimeout(3500);
+    await expect(page.locator('html')).toHaveClass(/\bmotion\b/);
   });
 
   test('__motionReady() cancels the safety net', async ({ page }) => {
