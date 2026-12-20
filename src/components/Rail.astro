@@ -1,0 +1,20 @@
+---
+/** §7.16 Progress rail: 1px track, signal fill via `--p` (0–1), 6px Beacon head. Phase 3 and
+ *  the islands drive `--p` from scroll. */
+interface Props {
+  vertical?: boolean;
+  progress?: number;
+  class?: string;
+}
+const { vertical = false, progress = 0, class: cls } = Astro.props;
+---
+
+<div
+  class:list={['rail', vertical ? 'rail-v' : 'rail-h', cls]}
+  style={`--p:${progress}`}
+  aria-hidden="true"
+  data-rail
+>
+  <span class="rail-fill"></span>
+  <span class="rail-head"></span>
+</div>

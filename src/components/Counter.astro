@@ -1,0 +1,21 @@
+---
+/** §7.15 Counter. Server renders the final value (never 0); Phase 3 tweens it on entry.
+ *  `ch` is the widest value's width so the box never shifts (§4.5). */
+interface Props {
+  value: number;
+  suffix?: string;
+  prefix?: string;
+  ch: number;
+  class?: string;
+}
+const { value, suffix = '', prefix = '', ch, class: cls } = Astro.props;
+---
+
+<span
+  class:list={['ctr', cls]}
+  style={`min-width:${ch}ch`}
+  data-counter={value}
+  data-prefix={prefix}
+  data-suffix={suffix}
+  set:text={`${prefix}${value}${suffix}`}
+/>

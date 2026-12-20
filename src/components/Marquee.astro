@@ -1,0 +1,34 @@
+---
+/** §7.14 Marquee: the only endless loop. Pauses on hover, focus, off-screen and hidden tab;
+ *  under reduced motion it wraps, centred, without the duplicate. */
+interface Props {
+  items: string[];
+  label?: string;
+  class?: string;
+}
+const { items, label = 'Who we build for', class: cls } = Astro.props;
+---
+
+<div class:list={['mqw', cls]} tabindex="0" aria-label={label} data-marquee>
+  <div class="mq">
+    <ul class="mq-set h3" role="list">
+      {items.map((i) => (
+        <li>{i}</li>
+      ))}
+    </ul>
+    <ul class="mq-set h3 dup" role="list" aria-hidden="true">
+      {items.map((i) => (
+        <li>{i}</li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((w) => {
+    new IntersectionObserver(([e]) => w.classList.toggle('idle', !e?.isIntersecting)).observe(w);
+  });
+  document.addEventListener('visibilitychange', () =>
+    document.documentElement.classList.toggle('page-hidden', document.hidden),
+  );
+</script>
