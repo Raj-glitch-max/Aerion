@@ -1,0 +1,23 @@
+---
+/** §7.4 Mobile action bar (≤900px): WhatsApp, Call, Free audit. Never on /free-audit. */
+import { CONTACT } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+---
+
+<nav class="mbar mb" aria-label="Quick actions" data-mbar>
+  <a href={CONTACT.waHref} class="btn btn2 btn-wa btn-sm">
+    <Icon name="whatsapp" />
+    WhatsApp
+  </a>
+  <a href={CONTACT.telHref} class="btn btn2 btn-sm">
+    Call
+  </a>
+  <a href="/free-audit" class="btn btn-sm">
+    Free audit
+  </a>
+</nav>
+
+<script>
+  import { initActionBar } from '../../lib/ui/actionbar';
+  initActionBar();
+</script>
