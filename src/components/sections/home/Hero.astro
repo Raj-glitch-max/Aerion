@@ -1,0 +1,56 @@
+---
+/** §12.1 Hero (§9.13 layout). The maquette host is the SVG until Phase 6 adds the 3D scene. */
+import Section from '../../layout/Section.astro';
+import Button from '../../ui/Button.astro';
+import IsoMaquette from '../../maquette/IsoMaquette.astro';
+import { CONTACT } from '../../../data/site';
+const ARIA =
+  'Aerial model of a neighbourhood where local businesses light up as they are found and booked.';
+---
+
+<Section id="top" n={1} total={14} label="AERIAL VIEW" class="h-hero" labelledby="hero-h">
+  <div class="h-hero-text">
+    <p class="eb" data-reveal="lead">
+      Websites · Google profile · WhatsApp booking — Pune, Maharashtra
+    </p>
+    <h1 class="d1" id="hero-h" data-split>
+      Get found.
+      <br />
+      Get <span class="sr">booked.</span>
+    </h1>
+    <p class="lead h-hero-lead">
+      We build your website, set up your Google Business Profile and automate WhatsApp bookings and
+      reminders, for clinics and coaching institutes. Fixed price. Live in 7 days.
+    </p>
+    <div class="h-btns">
+      <Button href="#audit" arrow magnetic data-event="cta_audit_click" data-section="hero">
+        Get a free audit
+      </Button>
+      <Button
+        href={CONTACT.waHref}
+        variant="whatsapp"
+        data-event="whatsapp_click"
+        data-section="hero"
+      >
+        Chat on WhatsApp
+      </Button>
+    </div>
+    <p class="mono h-micro">
+      <span>Packages from ₹9,999</span>
+      <span class="h-sep" aria-hidden="true"></span>
+      <span>50% to start, rest on launch</span>
+      <span class="h-sep" aria-hidden="true"></span>
+      <span>You own your domain and code</span>
+    </p>
+  </div>
+  <div class="h-hero-host bleed" role="img" aria-label={ARIA} data-hero-host>
+    <span class="xh h-x1" aria-hidden="true"></span>
+    <span class="xh h-x2" aria-hidden="true"></span>
+    <span class="xh h-x3" aria-hidden="true"></span>
+    <span class="xh h-x4" aria-hidden="true"></span>
+    <IsoMaquette uid="hero" class="h-maq" />
+    <span class="coords h-coords" aria-hidden="true">
+      18.52° N · 73.86° E — PUNE
+    </span>
+  </div>
+</Section>
