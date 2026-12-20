@@ -61,25 +61,25 @@ html.scrub body {
   background-image: none;
   color: var(--tx);
 }
-html.scrub main > .sec.sc-live:not(.paper2),
-html.scrub main > section.sc-live:not(.paper2),
+html.scrub main .sec.sc-live:not(.paper2),
+html.scrub main section.sc-live:not(.paper2),
 html.scrub footer.nt.sc-live {
   background-color: transparent;
   color: var(--tx);
 }
-html.scrub main > .sec.sc-live:not(.paper2) .idx,
-html.scrub main > .sec.sc-live:not(.paper2) > .w > .lead,
+html.scrub main .sec.sc-live:not(.paper2) .idx,
+html.scrub main .sec.sc-live:not(.paper2) > .w > .lead,
 html.scrub footer.nt.sc-live .idx {
   color: var(--tx2);
 }
-html.scrub main > .sec.sc-live:not(.paper2) .idx-rule,
-html.scrub main > .sec.sc-live:not(.paper2) .cr,
+html.scrub main .sec.sc-live:not(.paper2) .idx-rule,
+html.scrub main .sec.sc-live:not(.paper2) .cr,
 html.scrub footer.sc-live .idx-rule {
   background: var(--rule);
 }
-html.scrub main > .sec.sc-live:not(.paper2) .hl,
-html.scrub main > .sec.sc-live:not(.paper2) > .w > .cols,
-html.scrub main > .sec.sc-live:not(.paper2) > .w > .cols > * {
+html.scrub main .sec.sc-live:not(.paper2) .hl,
+html.scrub main .sec.sc-live:not(.paper2) > .w > .cols,
+html.scrub main .sec.sc-live:not(.paper2) > .w > .cols > * {
   border-color: var(--rule);
 }
 @media (min-width: 768px) {

@@ -704,6 +704,9 @@
   border-top: 1px solid var(--line);
   padding-top: 8px;
 }
+.t-gbp .ic path {
+  stroke-dasharray: 24;
+}
 .t-gbp li {
   display: flex;
   justify-content: space-between;
@@ -757,7 +760,7 @@
 .t-stars {
   display: flex;
   gap: 2px;
-  color: var(--ink);
+  color: var(--signal-ink);
 }
 .t-f-title {
   flex: 1 1 260px;
@@ -1000,14 +1003,33 @@
     min-width: 0;
   }
 }
-.h-card-site {
+.h-card-frame {
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+  background: var(--site-bg);
+  color: var(--site-fg);
+}
+.h-card-fold {
   aspect-ratio: 16 / 8;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(20px, 3vw, 40px);
-  background: var(--site-bg);
-  color: var(--site-fg);
+}
+.h-card-more {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 0 clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px);
+}
+.h-card-more span {
+  height: clamp(80px, 10vw, 160px);
+  background: var(--site-fg);
+  opacity: 0.08;
+}
+.h-card-more .wide {
+  grid-column: 1 / -1;
+  height: clamp(120px, 14vw, 220px);
 }
 .h-card-top {
   display: flex;
@@ -1374,4 +1396,85 @@
   flex: none;
   height: auto;
   align-self: stretch;
+}
+
+/* Story sequence states (§8.10.2) */
+.ss-pin-me.is-grey {
+  background: var(--ink-3);
+}
+.ss-pin-me.is-grey i {
+  background: var(--ink-3);
+}
+.ss-ring {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--signal);
+  pointer-events: none;
+}
+.ss-stars .ic {
+  transition: color 120ms var(--ease-inout);
+}
+.ss-stars .ic.is-off {
+  color: var(--line);
+}
+.ss-tick {
+  display: inline-block;
+  vertical-align: -2px;
+  margin: 0 2px;
+}
+.ss-tick path {
+  stroke-dasharray: 24;
+}
+
+/* §8.11 Work track, pinned (desktop + motion): the list moves by transform, not by scrolling. */
+.h-work.is-pinned .h-track {
+  overflow: hidden;
+}
+.drag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: var(--r-circle);
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 11px/1 var(--f-mono);
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  scale: 0;
+}
+
+/* §8.14 bot demo */
+.bot-ring {
+  position: absolute;
+  inset: -10px;
+  border: 2px solid var(--signal);
+  border-radius: 54px;
+  pointer-events: none;
+}
+.bot-tick {
+  display: inline-block;
+  vertical-align: -2px;
+  margin: 0 2px;
+}
+.bot-tick path {
+  stroke-dasharray: 24;
+}
+.h-done {
+  display: grid;
+  place-content: center;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--night-line);
+}
+.h-done .h3 {
+  max-width: 22ch;
+  margin: 0 auto;
+}
+.h-done .h3:focus {
+  outline: none;
 }

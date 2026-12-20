@@ -15,6 +15,8 @@ interface Props {
   wrap?: boolean;
   labelledby?: string;
   class?: string;
+  /** data-* hooks pass through to the <section> */
+  [key: `data-${string}`]: string | boolean | undefined;
 }
 const {
   id,
@@ -26,11 +28,13 @@ const {
   wrap = true,
   labelledby,
   class: cls,
+  ...rest
 } = Astro.props;
+const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')));
 const toneClass = tone === 'night' ? 'nt' : tone === 'paper2' ? 'paper2' : undefined;
 ---
 
-<section id={id} class:list={['sec', toneClass, cls]} aria-labelledby={labelledby}>
+<section id={id} class:list={['sec', toneClass, cls]} aria-labelledby={labelledby} {...data}>
   <slot name="bg" />
   {wrap ? (
     <div class:list={['w', grid && 'g12']}>

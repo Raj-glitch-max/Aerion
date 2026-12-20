@@ -10,6 +10,10 @@ import { initCounters } from './counters';
 import { initNightScrub } from './nightScrub';
 import { initMagnetic } from './magnetic';
 import { initTransitions } from './transitions';
+import { initStoryPin } from './story';
+import { initWorkTrack } from './work';
+import { initKit } from './kit';
+import { initPinDrop } from './pinDrop';
 
 let started = false;
 
@@ -22,9 +26,13 @@ export async function init(): Promise<void> {
   if (!motionAllowed()) return;
   startClock();
   initAnchors();
+  initStoryPin();
+  initWorkTrack();
   initNightScrub();
   initReveals();
   initCounters();
+  initKit();
+  initPinDrop();
   initMagnetic();
   initFooterWord();
   initTransitions(stopClock);

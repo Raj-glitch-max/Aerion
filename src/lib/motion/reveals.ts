@@ -123,16 +123,20 @@ export function initReveals(): void {
       );
     const grids = own<HTMLElement>(sec, '.cols');
     if (tl.getChildren().length === 0 && grids.length === 0) continue;
+    // A section can start later and wait (e.g. the CTA pin drop, §8.16: H2 at 900ms).
+    const start = sec.dataset['revealStart'] ?? 'top 80%';
+    const delay = Number(sec.dataset['revealDelay'] ?? 0);
     ScrollTrigger.create({
       trigger: sec,
-      start: 'top 80%',
+      start,
       once: true,
       onEnter: () => {
         grids.forEach((g) => {
           const d = colsDraw(g);
           if (d) tl.add(d, 0.35);
         });
-        tl.play();
+        if (delay > 0) gsap.delayedCall(delay, () => tl.play());
+        else tl.play();
       },
     });
   }
