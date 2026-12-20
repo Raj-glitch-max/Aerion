@@ -1,0 +1,47 @@
+---
+/**
+ * Base document for every page (§11). Phase 2 adds Nav, MegaMenu, MobileMenu, Footer and
+ * MobileActionBar around the slot.
+ */
+import '../styles/tokens.css';
+import '../styles/type.css';
+import '../styles/base.css';
+import '../styles/motion.css';
+import { motionGateScript } from '../lib/motion/reduced';
+import devaFace from '../styles/devanagari.css?raw';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Pages that can render Marathi or Hindi load the Devanagari face (§4.6). */
+  deva?: boolean;
+  noindex?: boolean;
+  lang?: string;
+}
+
+const { title, description, deva = false, noindex = false, lang = 'en' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={motionGateScript} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#F5F3EE" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin />
+    {deva && <style is:inline set:html={devaFace} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
