@@ -54,10 +54,11 @@ const legalLine = `AERION is a founder-run business operated by ${CONTACT.founde
 </footer>
 
 <script>
-  import { reduced } from '../../lib/ui/motion-lite';
+  import { scrollToTarget } from '../../lib/motion/scroll';
+  // §8.18 Back to top: Lenis 1.2s aInOut when it runs, native otherwise; focus moves to main.
   document.querySelectorAll<HTMLButtonElement>('[data-top]').forEach((b) =>
     b.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' });
+      scrollToTarget(0, { duration: 1.2 });
       document.getElementById('main')?.focus({ preventScroll: true });
     }),
   );

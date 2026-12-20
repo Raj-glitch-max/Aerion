@@ -9,9 +9,14 @@ interface Props {
 const { n, total, label } = Astro.props;
 ---
 
-<div class="idx" data-hairline>
-  <span>
+<div class="idx">
+  <i class="idx-rule" aria-hidden="true"></i>
+  <span data-reveal="idx">
     {pad2(n)} / {pad2(total)}
   </span>
-  {label && <span class="dk">{label}</span>}
+  {label && (
+    <span class="dk" data-reveal="idx">
+      {label}
+    </span>
+  )}
 </div>

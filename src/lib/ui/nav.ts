@@ -63,6 +63,8 @@ function initScroll(nav: HTMLElement): void {
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => (e.isIntersecting ? under.add(e.target) : under.delete(e.target)));
+        // under the night scrub (§8.9) nightScrub.ts owns this class
+        if (document.documentElement.classList.contains('scrub')) return;
         nav.classList.toggle('night', under.size > 0);
       },
       { rootMargin: '0px 0px -100% 0px' },
