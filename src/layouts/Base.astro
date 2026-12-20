@@ -1,14 +1,21 @@
 ---
 /**
- * Base document for every page (§11). Phase 2 adds Nav, MegaMenu, MobileMenu, Footer and
- * MobileActionBar around the slot.
+ * Base document for every page (§11): skip link, Nav (+ mega panel), MobileMenu, main, Footer,
+ * MobileActionBar (not on /free-audit) and the toast host.
  */
 import '../styles/tokens.css';
 import '../styles/type.css';
 import '../styles/base.css';
+import '../styles/components.css';
 import '../styles/motion.css';
 import { motionGateScript } from '../lib/motion/reduced';
 import devaFace from '../styles/devanagari.css?raw';
+import Nav from '../components/layout/Nav.astro';
+import MobileMenu from '../components/layout/MobileMenu.astro';
+import Footer from '../components/layout/Footer.astro';
+import MobileActionBar from '../components/layout/MobileActionBar.astro';
+import Toast from '../components/ui/Toast.astro';
+import type { PageKey } from '../data/site';
 
 interface Props {
   title: string;
@@ -17,9 +24,20 @@ interface Props {
   deva?: boolean;
   noindex?: boolean;
   lang?: string;
+  page: PageKey;
+  /** footer index row, Home only (§7.22) */
+  footerIndex?: { n: number; total: number };
 }
 
-const { title, description, deva = false, noindex = false, lang = 'en' } = Astro.props;
+const {
+  title,
+  description,
+  deva = false,
+  noindex = false,
+  lang = 'en-IN',
+  page,
+  footerIndex,
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -40,8 +58,13 @@ const { title, description, deva = false, noindex = false, lang = 'en' } = Astro
     <a class="skip" href="#main">
       Skip to content
     </a>
+    <Nav page={page} />
+    <MobileMenu />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Footer index={footerIndex} />
+    {page !== 'free-audit' && <MobileActionBar />}
+    <Toast />
   </body>
 </html>

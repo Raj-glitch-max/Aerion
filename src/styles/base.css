@@ -1,4 +1,9 @@
 /* Base: reset, page, grid (§5), surfaces and structure (§6). */
+/* the hidden attribute always wins over component display rules */
+[hidden] {
+  display: none !important;
+}
+
 *,
 *::before,
 *::after {
