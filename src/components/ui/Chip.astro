@@ -1,0 +1,24 @@
+---
+/** §7.7 Chip: filters and quick replies on paper. Toggle state via aria-pressed. */
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = {
+  pressed?: boolean;
+  count?: number;
+  /** zero-count filters stay visible but aria-disabled (§7.7) */
+  disabled?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'button'>, 'class'>;
+const { pressed, count, disabled = false, class: cls, ...rest } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['chip', cls]}
+  aria-pressed={pressed === undefined ? undefined : pressed ? 'true' : 'false'}
+  aria-disabled={disabled ? 'true' : undefined}
+  {...rest}
+>
+  <slot />
+  {count !== undefined && <span class="count">{count}</span>}
+</button>

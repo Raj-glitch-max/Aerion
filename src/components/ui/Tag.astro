@@ -1,0 +1,13 @@
+---
+/** §7.7 Tag: static labels (CONCEPT PROJECT, SAMPLE, ILLUSTRATIVE). `recommended` is the one
+ *  orange tag on the site (Growth Kit). */
+interface Props {
+  recommended?: boolean;
+  class?: string;
+}
+const { recommended = false, class: cls } = Astro.props;
+---
+
+<span class:list={['tag', recommended && 'tag-rec', cls]}>
+  <slot />
+</span>

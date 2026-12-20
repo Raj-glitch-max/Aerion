@@ -1,0 +1,17 @@
+---
+/** §7.11 Checkbox: 20×20 native input, the whole row is the label (min 44px). Consent boxes
+ *  always start unticked. */
+import type { HTMLAttributes } from 'astro/types';
+type Props = { name: string; id?: string; class?: string } & Omit<
+  HTMLAttributes<'input'>,
+  'class' | 'name' | 'id' | 'type'
+>;
+const { name, id = `f-${name}`, class: cls, ...rest } = Astro.props;
+---
+
+<label class:list={['chk', cls]} for={id}>
+  <input type="checkbox" id={id} name={name} {...rest} />
+  <span>
+    <slot />
+  </span>
+</label>

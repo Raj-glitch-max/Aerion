@@ -1,0 +1,65 @@
+---
+/**
+ * §7.10 Accordion (FAQ). One open at a time; the first starts open. Without JS every answer is
+ * visible (components.css), so nothing is locked away before scripts load.
+ */
+import { pad2 } from '../../lib/format';
+interface Props {
+  items: { q: string; a: string }[];
+  id: string;
+  class?: string;
+}
+const { items, id, class: cls } = Astro.props;
+---
+
+<div class:list={['faq', cls]} data-acc>
+  {items.map((it, i) => (
+    <div class="faq-item">
+      <h3 class="faq-h" style="margin:0">
+        <button
+          type="button"
+          class="faq-q"
+          id={`${id}-q-${i}`}
+          aria-expanded="true"
+          aria-controls={`${id}-a-${i}`}
+        >
+          <span class="faq-n">{pad2(i + 1)}</span>
+          <span>{it.q}</span>
+          <span class="pm" aria-hidden="true" />
+        </button>
+      </h3>
+      <div
+        class:list={['acc', i === 0 && 'open']}
+        id={`${id}-a-${i}`}
+        role="region"
+        aria-labelledby={`${id}-q-${i}`}
+      >
+        <div>
+          <p class="faq-a">{it.a}</p>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-acc]').forEach((root) => {
+    const qs = [...root.querySelectorAll<HTMLButtonElement>('.faq-q')];
+    const panel = (b: HTMLButtonElement) =>
+      document.getElementById(b.getAttribute('aria-controls') ?? '');
+    // Server renders every row expanded (true without JS); set the real state now.
+    qs.forEach((b) =>
+      b.setAttribute('aria-expanded', String(!!panel(b)?.classList.contains('open'))),
+    );
+    qs.forEach((b) =>
+      b.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        qs.forEach((o) => {
+          const on = o === b && open;
+          o.setAttribute('aria-expanded', String(on));
+          panel(o)?.classList.toggle('open', on);
+        });
+      }),
+    );
+  });
+</script>

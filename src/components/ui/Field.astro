@@ -1,0 +1,55 @@
+---
+/**
+ * §7.11 Text field: label above, optional helper inline after the label text, error message
+ * under the field linked by aria-describedby. `prefix` renders a non-editable adornment
+ * ("+91" for WhatsApp numbers).
+ */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = {
+  label: string;
+  name: string;
+  id?: string;
+  helper?: string;
+  error?: string;
+  prefix?: string;
+  class?: string;
+} & Omit<HTMLAttributes<'input'>, 'class' | 'name' | 'id'>;
+
+const { label, name, id = `f-${name}`, helper, error, prefix, class: cls, ...rest } = Astro.props;
+const errId = `${id}-err`;
+---
+
+<label class:list={['lbl', cls]} for={id}>
+  <span>
+    {label}
+    {helper && <span class="help"> {helper}</span>}
+  </span>
+  {prefix ? (
+    <span class="pfx">
+      <span aria-hidden="true">{prefix}</span>
+      <input
+        class="fld"
+        id={id}
+        name={name}
+        aria-describedby={errId}
+        aria-invalid={error ? 'true' : undefined}
+        {...rest}
+      />
+    </span>
+  ) : (
+    <input
+      class="fld"
+      id={id}
+      name={name}
+      aria-describedby={errId}
+      aria-invalid={error ? 'true' : undefined}
+      {...rest}
+    />
+  )}
+  <span class="err" id={errId} hidden={!error}>
+    <Icon name="alert" size={16} />
+    <span class="err-t">{error}</span>
+  </span>
+</label>

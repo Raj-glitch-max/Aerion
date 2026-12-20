@@ -1,0 +1,51 @@
+---
+/**
+ * §7.9 Vertical tabs. Panels are passed as named slots `p0`, `p1`, … Emits `tabs:change`
+ * (detail: { index }) on the root. Up/Down (Left/Right on the mobile chip row), Home, End.
+ * Without JS the first panel shows (§2.3).
+ */
+interface Props {
+  label: string;
+  tabs: string[];
+  id: string;
+  selected?: number;
+  class?: string;
+}
+const { label, tabs, id, selected = 0, class: cls } = Astro.props;
+const panels = await Promise.all(tabs.map((_, i) => Astro.slots.render(`p${i}`)));
+---
+
+<div class:list={['vt', cls]} data-vtabs style={`--i:${selected}`}>
+  <div class="vt-list" role="tablist" aria-label={label} aria-orientation="vertical">
+    <span class="vt-ind" aria-hidden="true"></span>
+    {tabs.map((t, i) => (
+      <button
+        type="button"
+        role="tab"
+        class="vt-tab"
+        id={`${id}-tab-${i}`}
+        aria-selected={i === selected ? 'true' : 'false'}
+        aria-controls={`${id}-panel-${i}`}
+        tabindex={i === selected ? 0 : -1}
+      >
+        {t}
+      </button>
+    ))}
+  </div>
+  {panels.map((html, i) => (
+    <div
+      class="vt-panel"
+      role="tabpanel"
+      id={`${id}-panel-${i}`}
+      aria-labelledby={`${id}-tab-${i}`}
+      tabindex="0"
+      hidden={i !== selected}
+      set:html={html}
+    />
+  ))}
+</div>
+
+<script>
+  import { initVerticalTabs } from '../../lib/ui/tabs';
+  document.querySelectorAll<HTMLElement>('[data-vtabs]').forEach(initVerticalTabs);
+</script>

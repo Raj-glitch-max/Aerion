@@ -1,0 +1,26 @@
+---
+/** §7.5 Icon button: 44×44, circle, 1px border, 20px icon. Needs an accessible label. */
+import type { HTMLAttributes } from 'astro/types';
+import Icon, { type IconName } from './Icon.astro';
+
+type Props = {
+  icon: IconName;
+  label: string;
+  href?: string;
+  square?: boolean;
+  class?: string;
+} & Omit<HTMLAttributes<'button'>, 'class'>;
+
+const { icon, label, href, square = false, class: cls, ...rest } = Astro.props;
+const classes = ['ib', icon === 'whatsapp' && 'ib-wa', square && 'ib-sq', cls];
+---
+
+{href ? (
+  <a href={href} class:list={classes} aria-label={label}>
+    <Icon name={icon} />
+  </a>
+) : (
+  <button type="button" class:list={classes} aria-label={label} {...rest}>
+    <Icon name={icon} />
+  </button>
+)}

@@ -1,0 +1,56 @@
+---
+/** §7.11 Native select with appearance:none and a 20px chevron 14px from the right. */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = {
+  label: string;
+  name: string;
+  id?: string;
+  options: string[];
+  selected?: string;
+  helper?: string;
+  error?: string;
+  class?: string;
+} & Omit<HTMLAttributes<'select'>, 'class' | 'name' | 'id'>;
+const {
+  label,
+  name,
+  id = `f-${name}`,
+  options,
+  selected,
+  helper,
+  error,
+  class: cls,
+  ...rest
+} = Astro.props;
+const errId = `${id}-err`;
+---
+
+<label class:list={['lbl', cls]} for={id}>
+  <span>
+    {label}
+    {helper && <span class="help"> {helper}</span>}
+  </span>
+  <span class="sel">
+    <select
+      class="fld"
+      id={id}
+      name={name}
+      aria-describedby={errId}
+      aria-invalid={error ? 'true' : undefined}
+      {...rest}
+    >
+      {options.map((o) => (
+        <option value={o} selected={o === selected}>
+          {o}
+        </option>
+      ))}
+    </select>
+    <Icon name="chevron" />
+  </span>
+  <span class="err" id={errId} hidden={!error}>
+    <Icon name="alert" size={16} />
+    <span class="err-t">{error}</span>
+  </span>
+</label>

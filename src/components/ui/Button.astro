@@ -1,0 +1,62 @@
+---
+/** §7.5 Button. Renders <a> with href, otherwise <button>. */
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+
+type Props = {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'whatsapp';
+  /** trailing 18px arrow */
+  arrow?: boolean;
+  size?: 'md' | 'sm';
+  block?: boolean;
+  disabled?: boolean;
+  /** primary buttons outside forms are magnetic (wired in Phase 3, §7.5) */
+  magnetic?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+} & Omit<HTMLAttributes<'a'>, 'class'>;
+
+const {
+  href,
+  variant = 'primary',
+  arrow = false,
+  size = 'md',
+  block = false,
+  disabled = false,
+  magnetic = false,
+  type = 'button',
+  class: cls,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  'btn',
+  variant !== 'primary' && 'btn2',
+  variant === 'whatsapp' && 'btn-wa',
+  size === 'sm' && 'btn-sm',
+  block && 'btn-block',
+  cls,
+];
+const mag = magnetic && variant === 'primary' ? { 'data-magnetic': '' } : {};
+---
+
+{href && !disabled ? (
+  <a href={href} class:list={classes} {...mag} {...rest}>
+    {variant === 'whatsapp' && <Icon name="whatsapp" />}
+    <slot />
+    {arrow && <Icon name="arrow" size={18} />}
+  </a>
+) : (
+  <button
+    type={type}
+    class:list={classes}
+    disabled={disabled}
+    {...mag}
+    {...(rest as HTMLAttributes<'button'>)}
+  >
+    {variant === 'whatsapp' && <Icon name="whatsapp" />}
+    <slot />
+    {arrow && <Icon name="arrow" size={18} />}
+  </button>
+)}

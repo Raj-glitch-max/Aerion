@@ -1,0 +1,60 @@
+---
+/** §7.11 Stepper: [−] n [+], 44px buttons, value in a 3ch mono box, bounds 0–10 by default.
+ *  The value is aria-live; emits `stepper:change` (detail: { value }). */
+import Icon from './Icon.astro';
+interface Props {
+  id: string;
+  label: string;
+  /** e.g. "extra pages" → "Fewer extra pages" / "More extra pages" */
+  noun: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  class?: string;
+}
+const { id, label, noun, value = 0, min = 0, max = 10, class: cls } = Astro.props;
+---
+
+<div class:list={['tgl-row', cls]}>
+  <span id={`${id}-l`}>{label}</span>
+  <div
+    class="stp"
+    role="group"
+    aria-labelledby={`${id}-l`}
+    data-stepper
+    data-min={min}
+    data-max={max}
+  >
+    <button type="button" aria-label={`Fewer ${noun}`} data-d="-1" disabled={value <= min}>
+      <Icon name="minus" />
+    </button>
+    <output id={id} aria-live="polite" aria-atomic="true">
+      {value}
+    </output>
+    <button type="button" aria-label={`More ${noun}`} data-d="1" disabled={value >= max}>
+      <Icon name="plus" />
+    </button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((g) => {
+    if (g.dataset['ready']) return;
+    g.dataset['ready'] = '1';
+    const out = g.querySelector('output');
+    const [dec, inc] = [...g.querySelectorAll<HTMLButtonElement>('button')];
+    const min = Number(g.dataset['min'] ?? 0);
+    const max = Number(g.dataset['max'] ?? 10);
+    g.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+      if (!btn || !out || btn.disabled) return;
+      const v = Math.min(max, Math.max(min, Number(out.textContent) + Number(btn.dataset['d'])));
+      out.textContent = String(v);
+      if (dec) dec.disabled = v <= min;
+      if (inc) inc.disabled = v >= max;
+      // keep focus on a usable button when one end is reached
+      if (btn.disabled) (btn === dec ? inc : dec)?.focus();
+      g.dispatchEvent(new CustomEvent('stepper:change', { bubbles: true, detail: { value: v } }));
+    });
+  });
+</script>

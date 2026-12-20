@@ -1,0 +1,23 @@
+---
+/** §7.11 Radio cards: each card is a <label> wrapping a visually hidden native radio, so arrow
+ *  keys work as native radios do. */
+interface Props {
+  name: string;
+  legend: string;
+  options: { label: string; price?: string; value?: string }[];
+  selected?: number;
+  class?: string;
+}
+const { name, legend, options, selected = 0, class: cls } = Astro.props;
+---
+
+<fieldset class:list={['rcs', cls]}>
+  <legend class="visually-hidden">{legend}</legend>
+  {options.map((o, i) => (
+    <label class="rc">
+      <input type="radio" name={name} value={o.value ?? o.label} checked={i === selected} />
+      <span class="rc-name">{o.label}</span>
+      {o.price && <span class="rc-price">{o.price}</span>}
+    </label>
+  ))}
+</fieldset>

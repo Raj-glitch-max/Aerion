@@ -1,0 +1,29 @@
+---
+/**
+ * §7.21 Consent bar. Hidden by default and not rendered at launch: Cloudflare Web Analytics is
+ * cookieless, so no bar is needed. Kept for the day non-essential analytics are added.
+ */
+interface Props {
+  detailsHref?: string;
+}
+const { detailsHref = '/privacy' } = Astro.props;
+---
+
+<div class="consent" role="region" aria-label="Analytics consent" hidden data-consent>
+  <div class="consent-in">
+    <p class="small">
+      We use privacy-friendly analytics only.{' '}
+      <a class="ln ln-doc" href={detailsHref}>
+        Details
+      </a>
+    </p>
+    <div class="consent-actions">
+      <button type="button" class="btn btn2 btn-sm" data-consent-choice="accept">
+        Accept
+      </button>
+      <button type="button" class="btn btn2 btn-sm" data-consent-choice="decline">
+        Decline
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+---
+/**
+ * §7.8 Segmented control with a sliding pill. Emits `seg:change` (detail: { index, value })
+ * on the group. Arrow keys, Home and End move and activate with a roving tabindex.
+ */
+interface Option {
+  label: string;
+  value?: string;
+  lang?: string;
+}
+interface Props {
+  label: string;
+  options: Option[];
+  selected?: number;
+  id?: string;
+  class?: string;
+}
+const { label, options, selected = 0, id, class: cls } = Astro.props;
+---
+
+<div class:list={['seg-scroll', cls]}>
+  <div
+    class="seg"
+    role="group"
+    aria-label={label}
+    id={id}
+    data-seg
+    style={`--n:${options.length};--i:${selected}`}
+  >
+    <span class="pill" aria-hidden="true"></span>
+    {options.map((o, i) => (
+      <button
+        type="button"
+        aria-pressed={i === selected ? 'true' : 'false'}
+        tabindex={i === selected ? 0 : -1}
+        data-value={o.value ?? o.label}
+        lang={o.lang}
+      >
+        {o.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initSegmented } from '../../lib/ui/segmented';
+  document.querySelectorAll<HTMLElement>('[data-seg]').forEach(initSegmented);
+</script>

@@ -1,0 +1,37 @@
+---
+/** §7.11 Toggle: role="switch" button, 44×26 track. Emits `toggle:change` (detail: { on }). */
+interface Props {
+  label: string;
+  id: string;
+  on?: boolean;
+  /** visible label text; defaults to `label` */
+  name?: string;
+  class?: string;
+}
+const { label, id, on = false, name, class: cls } = Astro.props;
+---
+
+<div class:list={['tgl-row', cls]}>
+  <span id={`${id}-l`}>{name ?? label}</span>
+  <button
+    type="button"
+    class="tgl"
+    id={id}
+    role="switch"
+    aria-checked={on ? 'true' : 'false'}
+    aria-labelledby={`${id}-l`}
+    data-toggle
+  ></button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-toggle]').forEach((b) => {
+    if (b.dataset['ready']) return;
+    b.dataset['ready'] = '1';
+    b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', String(on));
+      b.dispatchEvent(new CustomEvent('toggle:change', { bubbles: true, detail: { on } }));
+    });
+  });
+</script>
