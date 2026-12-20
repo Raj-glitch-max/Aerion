@@ -1,0 +1,292 @@
+/* Base: reset, page, grid (§5), surfaces and structure (§6). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd {
+  margin: 0;
+}
+ul[role='list'],
+ol[role='list'] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* §6.2 Paper grain: static, ≥768px only, off for reduced data and Save-Data. */
+@media (min-width: 768px) {
+  body {
+    background-image: url('/textures/paper-grain.png');
+    background-size: 192px 192px;
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  body {
+    background-image: none;
+  }
+}
+html.save-data body {
+  background-image: none;
+}
+
+@media (max-width: 900px) {
+  html {
+    scroll-padding-bottom: 88px;
+  }
+}
+
+/* Focus (§7, §16.1): one ring, signal orange. */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+
+/* Skip link (§11) */
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: var(--z-skip);
+  padding: 12px 16px;
+  border-radius: var(--r-touch);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* §5.1 Container and grid */
+.w {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--side);
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 40px;
+}
+.sec {
+  padding: var(--sec-y) 0;
+}
+
+/* §3.9 The 900px rule */
+@media (max-width: 900px) {
+  .g12 > * {
+    grid-column: 1 / -1 !important;
+  }
+  .dk {
+    display: none !important;
+  }
+}
+@media (min-width: 901px) {
+  .mb {
+    display: none !important;
+  }
+}
+
+/* §5.3 Bleed to the viewport's right edge; square right corners; off at ≤900px. */
+@media (min-width: 901px) {
+  .bleed {
+    margin-right: calc(-1 * (var(--side) + max(0px, (100vw - var(--maxw)) / 2)));
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+}
+
+/* §6.1 Surfaces */
+.paper {
+  background-color: var(--paper);
+}
+.paper2 {
+  background-color: var(--paper-2);
+}
+.nt {
+  background-color: var(--night);
+  color: var(--on-night);
+}
+.hl {
+  border-top: 1px solid var(--line);
+}
+.nt .hl {
+  border-color: var(--night-line);
+}
+
+/* §6.3 Hairline compartments */
+.cols {
+  display: grid;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.cols > * {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.nt .cols,
+.nt .cols > * {
+  border-color: var(--night-line);
+}
+.cp {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition: outline-color var(--d-ui) var(--ease-out);
+}
+.cp:hover {
+  outline-color: var(--ink-3);
+}
+.nt .cp:hover {
+  outline-color: var(--on-night-2);
+}
+
+/* §6.4 Section index */
+.idx {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  margin-bottom: var(--idx-gap);
+  font: 400 12px/1 var(--f-mono);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.idx::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+.nt .idx {
+  color: var(--on-night-2);
+}
+.nt .idx::before {
+  background: var(--night-line);
+}
+
+/* §6.5 Drafting cues (hero only) */
+.coords {
+  font: 400 11px/1.3 var(--f-mono);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.xh {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+}
+.xh::before,
+.xh::after {
+  content: '';
+  position: absolute;
+  background: var(--line);
+}
+.xh::before {
+  left: 4px;
+  top: 0;
+  width: 1px;
+  height: 9px;
+}
+.xh::after {
+  top: 4px;
+  left: 0;
+  width: 9px;
+  height: 1px;
+}
+.xh.tl {
+  top: 0;
+  left: 0;
+}
+.xh.tr {
+  top: 0;
+  right: 0;
+}
+.xh.bl {
+  bottom: 0;
+  left: 0;
+}
+.xh.br {
+  bottom: 0;
+  right: 0;
+}
+
+/* §3.6 The one shadow: device mockups only. */
+.sh {
+  box-shadow: var(--shadow-device);
+}
+.nt .sh {
+  box-shadow: var(--outline-night-device);
+}
