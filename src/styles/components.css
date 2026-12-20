@@ -608,6 +608,7 @@ select.fld {
   cursor: not-allowed;
 }
 .stp output {
+  display: inline-block;
   min-width: 3ch;
   text-align: center;
   font: 500 16px var(--f-mono);
@@ -1785,4 +1786,17 @@ html.menu-open .mbar {
    tech and contrast checks skip them; the real labels live in the text next to them. */
 .ft-word::before {
   content: attr(data-word);
+}
+
+/* §8.18 stepper value swap: the outgoing value as an aria-hidden ghost */
+.stp {
+  position: relative;
+}
+.stp-ghost {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font: 500 16px var(--f-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  pointer-events: none;
 }

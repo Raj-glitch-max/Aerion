@@ -1,10 +1,11 @@
-/* §8.3 Pre-reveal states exist ONLY under html.motion, which the head gate sets.
-   Without JS or under reduced motion every element is visible in its final state. */
+/* §8.3 Pre-reveal states exist ONLY under html.motion, which the head gate sets. Without JS, under
+   reduced motion, or once the 3s safety net fires, every element is visible in its final state.
+   The motion bundle replaces these with inline start states and adds .is-in. */
 html.motion [data-reveal]:not(.is-in) {
   opacity: 0;
   transform: translateY(12px);
 }
-html.motion [data-hairline]:not(.is-in)::before {
+html.motion .idx-rule:not(.is-in) {
   transform: scaleX(0);
 }
 
@@ -16,5 +17,141 @@ html.motion [data-hairline]:not(.is-in)::before {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* §8.5 split lines: masks clip each line while it rises */
+.ln-line {
+  display: block;
+}
+
+/* §8.6 compartment rule draws (≥1024px): positioned segments over the grid while drawing */
+.cols {
+  position: relative;
+}
+.cols-drawing,
+.cols-drawing > * {
+  border-color: transparent !important;
+}
+.cr-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cr {
+  position: absolute;
+  display: block;
+  background: var(--line);
+}
+.nt .cr {
+  background: var(--night-line);
+}
+
+/* §8.9 Paper ↔ night scrub: only while html.scrub (set by nightScrub.ts under motion). */
+html {
+  --bg: #f5f3ee;
+  --tx: #0b0b0a;
+  --tx2: #55534e;
+  --rule: #d9d5cc;
+  --night-t: 0;
+}
+html.scrub body {
+  position: relative;
+  background-color: var(--bg);
+  background-image: none;
+  color: var(--tx);
+}
+html.scrub main > .sec:not(.paper2),
+html.scrub main > section:not(.paper2),
+html.scrub footer.nt {
+  background-color: transparent;
+  color: var(--tx);
+}
+html.scrub main > .sec:not(.paper2) .idx,
+html.scrub main > .sec:not(.paper2) > .w > .lead,
+html.scrub footer.nt .idx {
+  color: var(--tx2);
+}
+html.scrub main > .sec:not(.paper2) .idx-rule,
+html.scrub main > .sec:not(.paper2) .cr,
+html.scrub footer .idx-rule {
+  background: var(--rule);
+}
+html.scrub main > .sec:not(.paper2) .hl,
+html.scrub main > .sec:not(.paper2) > .w > .cols,
+html.scrub main > .sec:not(.paper2) > .w > .cols > * {
+  border-color: var(--rule);
+}
+@media (min-width: 768px) {
+  html.scrub body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url('/textures/paper-grain.png') 0 0 / 192px 192px;
+    opacity: calc(1 - var(--night-t));
+  }
+}
+@media (prefers-reduced-data: reduce) {
+  html.scrub body::before {
+    display: none;
+  }
+}
+html.save-data.scrub body::before {
+  display: none;
+}
+
+/* Lenis (§8.4) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* §8.15 Page transitions (cross-document View Transitions). Unsupported browsers just navigate. */
+@view-transition {
+  navigation: auto;
+}
+.nav .lockup {
+  view-transition-name: logo;
+}
+.nav {
+  view-transition-name: nav;
+}
+::view-transition-old(root) {
+  animation: vt-out 200ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+::view-transition-group(logo),
+::view-transition-group(nav) {
+  animation-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
