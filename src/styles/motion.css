@@ -1,0 +1,20 @@
+/* §8.3 Pre-reveal states exist ONLY under html.motion, which the head gate sets.
+   Without JS or under reduced motion every element is visible in its final state. */
+html.motion [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+html.motion [data-hairline]:not(.is-in)::before {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
