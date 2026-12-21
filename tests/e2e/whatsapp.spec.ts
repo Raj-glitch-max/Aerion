@@ -156,8 +156,8 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(demo.locator('[data-bot-replies] button')).toHaveText(wa.BOTS.clinic.menu);
     // switch to restaurant
     await demo.locator('#bot-vert button[data-value="restaurant"]').click();
-    await expect(demo.locator('.ch-name')).toContainText('[Name] Kitchen');
-    await expect(demo.locator('.ch-av')).toHaveText('K');
+    await expect(demo.locator('.ch-name')).toContainText(wa.BOTS.restaurant.name);
+    await expect(demo.locator('.ch-av')).toHaveText(wa.BOTS.restaurant.initial);
     await expect(demo.locator('#bot-log .bub')).toHaveCount(1);
     await expect(demo.locator('#bot-log .bub')).toHaveText(wa.BOTS.restaurant.hi);
     for (const t of ['Book a table', '4', 'Tonight', '8:30']) {
@@ -182,7 +182,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-test('packages, placeholders and links (§14.2.7, §19)', async ({ page }) => {
+test('packages, the Meta rate note with its source, and links (§14.2.7; FA §4, §7)', async ({
+  page,
+}) => {
   await page.goto(URL);
   await expect(page.locator('.wa-pk-price')).toHaveText(['₹14,999–29,999', '₹1,999–3,999']);
   await expect(page.locator('.wa-pk-rows').first().locator('li')).toHaveCount(4);
@@ -191,8 +193,11 @@ test('packages, placeholders and links (§14.2.7, §19)', async ({ page }) => {
     page.locator('a[href="/pricing"]', { hasText: 'Bundled with a website' }),
   ).toHaveCount(1);
   await expect(page.locator('.wa-note')).toContainText(
-    "[verify on Meta's pricing page before launch]",
+    `₹${wa.META.utilityInr} per delivered utility message in India, before GST. Meta sets this rate and can change it. Checked ${wa.META.checked}.`,
   );
+  await expect(page.locator('.wa-note a')).toHaveAttribute('href', wa.META.sourceUrl);
+  await expect(page.locator('main')).not.toContainText(/at cost|Chat on WhatsApp/);
+  await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'See pricing']);
   await expect(page.locator('#safe .wa-dont-rows li')).toHaveCount(3);
   await expect(page.locator('.wa-hero-visual')).toHaveAttribute('role', 'img');
 });
@@ -208,10 +213,17 @@ test('FAQ fires faq_open with the page (§17.5)', async ({ page }) => {
 
 test('no horizontal overflow at 360 and at the project width', async ({ page }) => {
   await page.goto(URL);
-  const w = page.viewportSize()?.width ?? 0;
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(w);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 360, height: 780 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
 });
 
 test('the nav reads on the night hero at the top of the page (D-084)', async ({ page }) => {

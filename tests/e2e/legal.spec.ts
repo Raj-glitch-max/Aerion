@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import legal from '../../content/legal.json' with { type: 'json' };
+import site from '../../content/site.json' with { type: 'json' };
 
-// Phase 10f: /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18).
+// Phase 10f (V2): /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18; FA §3 item 8).
 const PATHS: Record<string, string> = {
   privacy: '/privacy',
   terms: '/terms',
@@ -14,22 +15,29 @@ const mobileOnly = () => test.skip(test.info().project.name !== 'mobile', 'mobil
 
 for (const doc of legal.DOCS) {
   const path = PATHS[doc.key] ?? '';
-  test(`${path}: chips, title, placeholder note, every clause from legal.json`, async ({
-    page,
-  }) => {
+  test(`${path}: chips, title, meta line, every clause from legal.json`, async ({ page }) => {
     await page.goto(path);
     const chips = page.locator('.lg-docs a');
     await expect(chips).toHaveCount(4);
     await expect(page.locator('.lg-docs a[aria-current="page"]')).toHaveText(doc.name);
     await expect(page.locator('h1')).toHaveText(doc.title);
-    await expect(page.locator('.lg-meta')).toHaveText('LAST UPDATED [DATE] · VERSION [1.0]');
-    await expect(page.locator('.lg-doc > p.phd').first()).toContainText(
-      'Placeholder structure only.',
+    await expect(page.locator('.lg-meta')).toHaveText(
+      `LAST UPDATED ${legal.UPDATED.toUpperCase()} · VERSION ${legal.VERSION}`,
     );
+    await expect(page.locator('.lg-meta')).toHaveText(
+      'LAST UPDATED 21 DECEMBER 2026 · VERSION 1.0',
+    );
+    await expect(page.locator('.phd, .lg-officer')).toHaveCount(0);
     const h2 = (await page.locator('.lg-doc h2').allTextContents()).map(norm);
     expect(h2).toEqual(doc.sections.map((s, i) => `${String(i + 1).padStart(2, '0')} ${s.t}`));
-    for (const s of doc.sections) await expect(page.getByText(`[${s.hint}]`)).toBeAttached();
-    const subs = doc.sections.flatMap((s) => s.subs);
+    // every paragraph renders verbatim (the email inside becomes a link, so compare text)
+    const paras = doc.sections.flatMap((s) => [
+      ...s.body,
+      ...('subs' in s && s.subs ? s.subs.flatMap((u) => u.body) : []),
+    ]);
+    const shown = (await page.locator('.lg-doc section p').allTextContents()).map(norm);
+    expect(shown).toEqual(paras.map(norm));
+    const subs = doc.sections.flatMap((s) => ('subs' in s && s.subs ? s.subs : []));
     await expect(page.locator('.lg-doc h3')).toHaveCount(subs.length);
   });
 }
@@ -37,14 +45,15 @@ for (const doc of legal.DOCS) {
 test('eyebrow stays 12px inside .doc (§14.8)', async ({ page }) => {
   await page.goto('/privacy');
   await expect(page.locator('.lg-doc > p.eb')).toHaveCSS('font-size', '12px');
-  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('font-size', '17px');
+  await expect(page.locator('.lg-doc section p').first()).toHaveCSS('font-size', '17px');
 });
 
-test('grievance page names a Grievance Officer (IT Rules 2021 / DPDP)', async ({ page }) => {
+test('grievance: the email, how to raise it, no officer name (FA §3 item 10)', async ({ page }) => {
   await page.goto('/grievance');
-  await expect(page.locator('.lg-officer')).toHaveText(
-    'Grievance Officer: [Name, email, response time]',
-  );
+  const doc = page.locator('.lg-doc');
+  await expect(doc.locator(`section a[href="mailto:${site.email}"]`).first()).toBeVisible();
+  await expect(doc).toContainText('one working day');
+  await expect(doc).not.toContainText(/Grievance Officer:/);
 });
 
 test('desktop TOC: sticky at 104px, scroll-spy follows the reading band', async ({ page }) => {
@@ -54,7 +63,7 @@ test('desktop TOC: sticky at 104px, scroll-spy follows the reading band', async 
   await expect(toc).toBeVisible();
   await expect(toc).toHaveCSS('position', 'sticky');
   await expect(toc).toHaveCSS('top', '104px');
-  await expect(toc.locator('a')).toHaveCount(11);
+  await expect(toc.locator('a')).toHaveCount(legal.DOCS[0]?.sections.length ?? 0);
   await expect(toc.locator('a[aria-current="location"]')).toHaveAttribute('href', '#privacy-1');
   await page.locator('#privacy-6').evaluate((h) => {
     const y = h.getBoundingClientRect().top + scrollY - innerHeight * 0.32;
@@ -83,7 +92,9 @@ test('mobile: the TOC is a collapsible "On this page"', async ({ page }) => {
   await expect(det).toBeVisible();
   await expect(det.locator('a').first()).toBeHidden();
   await det.locator('summary').click();
-  await expect(det.locator('a')).toHaveCount(6);
+  await expect(det.locator('a')).toHaveCount(
+    legal.DOCS.find((d) => d.key === 'refund')?.sections.length ?? 0,
+  );
   await expect(det.locator('a').first()).toBeVisible();
 });
 
@@ -93,8 +104,8 @@ test('print: only the document, black on white at 11pt (§14.8)', async ({ page 
   for (const sel of ['header.nav', 'footer', '[data-toc]', '.lg-toc-m', '.lg-docs'])
     await expect(page.locator(sel).first(), sel).toBeHidden();
   await expect(page.locator('.mbar')).toBeHidden();
-  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('color', 'rgb(11, 11, 10)');
-  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('font-size', /^14\.6/);
+  await expect(page.locator('.lg-doc section p').first()).toHaveCSS('color', 'rgb(11, 11, 10)');
+  await expect(page.locator('.lg-doc section p').first()).toHaveCSS('font-size', /^14\.6/);
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 

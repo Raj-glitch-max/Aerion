@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import worker, { handleForm, handleEvent } from '../../worker/src/index';
-import { validateAudit, validateContact, mapsUrl, mobile } from '../../worker/src/validate';
+import { validateAudit, validateContact, mapsUrl, email } from '../../worker/src/validate';
+import { RETENTION_DEFAULT_DAYS } from '../../worker/src/index';
 import { cleanEvent } from '../../worker/src/events';
 import type { Env, Fetch } from '../../worker/src/env';
 
@@ -12,9 +13,9 @@ const AUDIT = {
   source_page: '/free-audit',
   biz: 'Smile Dental',
   type: 'Clinic',
-  city: 'Pune',
+  city: 'Nashik',
   maps: '',
-  wa: '98765 43210',
+  email: ' Owner@Example.com ',
   consent: 'on',
 };
 
@@ -53,12 +54,12 @@ const post = (path: string, fields: Record<string, string>, json = true) =>
 test.describe('worker validation (§17.1, §17.2)', () => {
   test.beforeEach(desktopOnly);
 
-  test('Indian mobile numbers normalise to E.164', () => {
-    expect(mobile('98765 43210')).toBe('9876543210');
-    expect(mobile('+91 98765-43210')).toBe('9876543210');
-    expect(mobile('09876543210')).toBe('9876543210');
-    expect(mobile('5876543210')).toBe('');
-    expect(mobile('987654321')).toBe('');
+  test('email addresses are trimmed, lower-cased and checked (FA §5)', () => {
+    expect(email(' Owner@Example.COM ')).toBe('owner@example.com');
+    expect(email('a.b+c@clinic.co.in')).toBe('a.b+c@clinic.co.in');
+    expect(email('9876543210')).toBe('');
+    expect(email('a@b')).toBe('');
+    expect(email(`${'x'.repeat(250)}@a.io`)).toBe('');
   });
 
   test('maps links: only Google Maps hosts', () => {
@@ -85,9 +86,9 @@ test.describe('worker validation (§17.1, §17.2)', () => {
       row: {
         biz: 'Smile Dental',
         type: 'Clinic',
-        city: 'Pune',
+        city: 'Nashik',
         maps: null,
-        wa: '+919876543210',
+        email: 'owner@example.com',
         consent: true,
         interest: null,
         source_page: '/free-audit',
@@ -103,25 +104,41 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     expect(field({ type: 'Bakery' })).toBe('type');
     expect(field({ city: '' })).toBe('city');
     expect(field({ maps: 'https://bing.com/maps' })).toBe('maps');
-    expect(field({ wa: '12345' })).toBe('wa');
+    expect(field({ email: '12345' })).toBe('email');
+    expect(field({ email: '' })).toBe('email');
     expect(field({ consent: '' })).toBe('consent');
     const w = validateAudit({ ...AUDIT, interest: 'whatsapp', utm_source: 'ig' });
     expect(w.ok && w.row.interest).toBe('whatsapp');
     expect(w.ok && w.row.utm).toEqual({ utm_source: 'ig' });
   });
 
-  test('contact: WhatsApp or email, message ≤ 1000', () => {
-    const base = { name: 'Asha', contact: 'Asha@Example.com', msg: 'Hello', consent: 'on' };
-    const e = validateContact(base);
-    expect(e.ok && e.row.reach).toBe('asha@example.com');
-    const m = validateContact({ ...base, contact: '9876543210', topic: 'whatsapp' });
-    expect(m.ok && [m.row.reach, m.row.topic]).toEqual(['+919876543210', 'whatsapp']);
+  test('contact: name, email, message ≤ 1000 (FA §5)', () => {
+    const base = { name: 'Asha', email: 'Asha@Example.com', message: 'Hello', consent: 'on' };
+    const e = validateContact({ ...base, topic: 'whatsapp' });
+    expect(e.ok && [e.row.email, e.row.topic]).toEqual(['asha@example.com', 'whatsapp']);
+    const q = validateContact({ ...base, topic: 'quote' });
+    expect(q.ok && q.row.topic).toBe('quote');
     const t = validateContact({ ...base, topic: 'nonsense' });
     expect(t.ok && t.row.topic).toBeNull();
-    const bad = validateContact({ ...base, contact: 'nope' });
-    expect(bad.ok ? null : bad.field).toBe('contact');
-    const long = validateContact({ ...base, msg: 'x'.repeat(1001) });
-    expect(long.ok ? null : long.field).toBe('msg');
+    const bad = validateContact({ ...base, email: '9876543210' });
+    expect(bad.ok ? null : bad.field).toBe('email');
+    const long = validateContact({ ...base, message: 'x'.repeat(1001) });
+    expect(long.ok ? null : long.field).toBe('message');
+  });
+
+  test('retention defaults to 12 months when RETENTION_DAYS is unset (FA §3 item 9)', async () => {
+    expect(RETENTION_DEFAULT_DAYS).toBe(365);
+    const h = harness();
+    delete h.env.RETENTION_DAYS;
+    await handleForm(
+      post('/api/audit', { ...AUDIT, 'cf-turnstile-response': 'tok' }),
+      h.env,
+      h.ctx,
+      h.fetch,
+      NOW,
+    );
+    const row = JSON.parse(String(h.calls[1]?.init?.body));
+    expect(row.delete_after).toBe('2027-12-21T10:00:00.000Z');
   });
 
   test('events keep only listed props and drop numbers', () => {
@@ -129,7 +146,7 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     expect(
       cleanEvent({
         name: 'audit_form_submit',
-        props: { source_page: '/', type: 'Clinic', wa: '9876543210' },
+        props: { source_page: '/', type: 'Clinic', email: 'a@b.co' },
         path: '/',
       }),
     ).toEqual({
@@ -138,6 +155,13 @@ test.describe('worker validation (§17.1, §17.2)', () => {
       path: '/',
     });
     expect(cleanEvent({ name: 'work_filter', props: { filter: '9876543210' } })?.props).toEqual({});
+    // FA §5: never an email address in an event, and the V1 contact events are gone
+    expect(cleanEvent({ name: 'email_click', props: { section: 'a@b.co' } })?.props).toEqual({});
+    expect(cleanEvent({ name: 'email_click', props: { section: 'footer' } })?.props).toEqual({
+      section: 'footer',
+    });
+    for (const old of ['whatsapp_click', 'tel_click', 'book_call_click'])
+      expect(cleanEvent({ name: old, props: {} }), old).toBeNull();
   });
 });
 
@@ -159,7 +183,8 @@ test.describe('worker routes (§17)', () => {
     const ins = h.calls[1];
     expect(ins?.url).toBe('https://db.example/rest/v1/audit_requests');
     const row = JSON.parse(String(ins?.init?.body));
-    expect(row).toMatchObject({ wa: '+919876543210', status: 'new' });
+    expect(row).toMatchObject({ email: 'owner@example.com', status: 'new' });
+    expect(row).not.toHaveProperty('wa');
     expect(row.delete_after).toBe('2027-03-21T10:00:00.000Z');
     expect(h.waits).toHaveLength(1);
     await Promise.all(h.waits);
@@ -169,14 +194,14 @@ test.describe('worker routes (§17)', () => {
   test('400 names the field; failed Turnstile and missing token are refused', async () => {
     const h = harness();
     const r1 = await handleForm(
-      post('/api/audit', { ...AUDIT, wa: '1' }),
+      post('/api/audit', { ...AUDIT, email: '1' }),
       h.env,
       h.ctx,
       h.fetch,
       NOW,
     );
     expect(r1.status).toBe(400);
-    expect(await r1.json()).toMatchObject({ field: 'wa' });
+    expect(await r1.json()).toMatchObject({ field: 'email' });
     const r2 = await handleForm(post('/api/audit', AUDIT), h.env, h.ctx, h.fetch, NOW);
     expect(r2.status).toBe(400);
     const h2 = harness({}, false);
@@ -316,8 +341,9 @@ test.describe('site forms (§17.1)', () => {
     const f = page.locator('form[data-audit-form]');
     await f.getByRole('checkbox').check();
     await f.getByLabel('Business name').fill('Smile Dental');
-    await f.getByLabel('WhatsApp number').fill('9876543210');
-    await f.getByLabel('WhatsApp number').blur();
+    await f.getByLabel('City').fill('Nashik');
+    await f.locator('input[name="email"]').fill('owner@example.com');
+    await f.locator('input[name="email"]').blur();
     await f.locator('button[type="submit"]').click();
     const city = f.getByLabel('City');
     await expect(city).toHaveAttribute('aria-invalid', 'true');
@@ -334,7 +360,7 @@ test.describe('site forms (§17.1)', () => {
     });
     await page.goto('/pricing');
     await page
-      .locator('[data-event="whatsapp_click"]')
+      .locator('[data-event="email_click"]')
       .first()
       .evaluate((a) => {
         a.addEventListener('click', (e) => e.preventDefault(), { once: true });
@@ -342,7 +368,7 @@ test.describe('site forms (§17.1)', () => {
       });
     await expect.poll(() => sent.length).toBeGreaterThan(0);
     const body = JSON.parse(sent[0] ?? '{}');
-    expect(body).toMatchObject({ name: 'whatsapp_click', path: '/pricing' });
+    expect(body).toMatchObject({ name: 'email_click', path: '/pricing' });
   });
 });
 

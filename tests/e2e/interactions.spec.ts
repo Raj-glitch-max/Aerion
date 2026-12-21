@@ -88,7 +88,8 @@ test.describe('audit form submit (§8.13)', () => {
   const fillForm = async (page: Page) => {
     const f = page.locator('form[data-audit-form]');
     await f.getByLabel('Business name').fill('Smile Dental');
-    await f.getByLabel('WhatsApp number').fill('9876543210');
+    await f.getByLabel('City').fill('Nashik');
+    await f.locator('input[name="email"]').fill('owner@example.com');
     await f.getByRole('checkbox').check();
     return f;
   };
@@ -105,9 +106,7 @@ test.describe('audit form submit (§8.13)', () => {
       await f.getByRole('button', { name: /Get my free audit/ }).click();
       const done = page.locator('[data-form-done]');
       await expect(done).toBeVisible({ timeout: 5000 });
-      await expect(done).toContainText(
-        "Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.",
-      );
+      await expect(done).toContainText("Got it. You'll hear from us by email within 24 hours.");
       await expect(done.locator('h3')).toBeFocused();
       await expect(f).toBeHidden();
       const ev = await page.evaluate(() =>
@@ -123,7 +122,11 @@ test.describe('audit form submit (§8.13)', () => {
     const f = await fillForm(page);
     await f.getByRole('button', { name: /Get my free audit/ }).click();
     await expect(page.locator('.toast')).toContainText("Couldn't send. Please try again, or");
-    await expect(page.locator('.toast a')).toHaveText('message us on WhatsApp.');
+    await expect(page.locator('.toast a')).toHaveText('email us instead.');
+    await expect(page.locator('.toast a')).toHaveAttribute(
+      'href',
+      'mailto:careers.aerion@gmail.com',
+    );
     await expect(f.getByLabel('Business name')).toHaveValue('Smile Dental');
     await expect(f.getByRole('button', { name: /Get my free audit/ })).toBeVisible();
     await expect(page.locator('[data-form-done]')).toBeHidden();

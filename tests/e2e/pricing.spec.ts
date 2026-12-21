@@ -64,19 +64,22 @@ test.describe('configurator maths (§13 item 3), table-driven', () => {
   test('§17.3 message format, exactly', () => {
     const q = quote(st({ add: { mr: true }, pages: 2 }));
     expect(quoteMessage(q)).toBe(
-      "Hi AERION, here's my quote from your website:\n" +
-        '• Clinic Growth Kit — ₹21,999\n' +
-        '• Marathi pages — ₹3,000\n' +
-        '• Extra pages ×2 — ₹3,000\n' +
+      'Hi AERION, here is my quote from your website:\n' +
+        '• Clinic Growth Kit: ₹21,999\n' +
+        '• Marathi pages: ₹3,000\n' +
+        '• Extra pages ×2: ₹3,000\n' +
         'Total: ₹27,999 (50% to start: ₹14,000)',
     );
   });
 });
 
+// §17.3: "Email this quote" is a mailto with the summary; "Request this quote" opens /contact?quote=
 const quoteText = async (page: Page) => {
-  const href = (await page.locator('[data-send]').getAttribute('href')) ?? '';
-  expect(href.startsWith('https://wa.me/91XXXXXXXXXX?text=')).toBe(true);
-  return decodeURIComponent(href.split('?text=')[1] ?? '');
+  const href = (await page.locator('[data-mail]').getAttribute('href')) ?? '';
+  expect(href.startsWith('mailto:careers.aerion@gmail.com?subject=Quote%20request&body=')).toBe(
+    true,
+  );
+  return decodeURIComponent(href.split('&body=')[1] ?? '');
 };
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
@@ -96,7 +99,7 @@ test('8 sections in order, one H1, headings from the spec (§13)', async ({ page
     'Pick a kit. Add what you need.',
     "Care doesn't stop at launch.",
     'DIY builder, freelancer, or us.',
-    'Costs you pay to others, at cost.',
+    'Costs you pay to others.',
     'Half to start. Half when you approve.',
     'Pricing questions, answered.',
   ])
@@ -159,8 +162,14 @@ for (const motion of ['no-preference', 'reduce'] as const) {
     await expect(page.locator('[data-balance]')).toHaveText('₹13,999');
     await expect(page.locator('[data-total-live]')).toContainText('Total ₹27,999');
     expect(await quoteText(page)).toBe(
-      "Hi AERION, here's my quote from your website:\n• Clinic Growth Kit — ₹21,999\n• Marathi pages — ₹3,000\n• Extra pages ×2 — ₹3,000\nTotal: ₹27,999 (50% to start: ₹14,000)",
+      'Hi AERION, here is my quote from your website:\n• Clinic Growth Kit: ₹21,999\n• Marathi pages: ₹3,000\n• Extra pages ×2: ₹3,000\nTotal: ₹27,999 (50% to start: ₹14,000)',
     );
+    await expect(page.locator('[data-send]')).toHaveAttribute(
+      'href',
+      '/contact?quote=clinic,1,2,0,mr',
+    );
+    await expect(page.locator('[data-send]')).toHaveText(/Request this quote/);
+    await expect(page.locator('[data-mail]')).toHaveText('Email this quote');
     // Growth Plus: inPlus add-ons lock as INCLUDED and drop out of the total
     await page.locator('.p-pkgs .rc').nth(2).click();
     for (const id of ['mr', 'hi', 'ai', 'crm']) {
@@ -211,7 +220,7 @@ test('steppers stop at 0 and 10, keyboard operable (§7.11, §16.1)', async ({ p
   );
 });
 
-test('without JS the summary shows the default quote and a working WhatsApp link (§8.1)', async ({
+test('without JS the summary shows the default quote and working quote links (§8.1)', async ({
   browser,
 }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -220,7 +229,8 @@ test('without JS the summary shows the default quote and a working WhatsApp link
   await expect(page.locator('[data-total]')).toHaveText('₹21,999');
   await expect(page.locator('[data-total]')).toBeVisible();
   await expect(page.locator('.p-line')).toHaveCount(1);
-  const href = (await page.locator('[data-send]').getAttribute('href')) ?? '';
+  await expect(page.locator('[data-send]')).toHaveAttribute('href', '/contact?quote=clinic,1,0,0');
+  const href = (await page.locator('[data-mail]').getAttribute('href')) ?? '';
   expect(decodeURIComponent(href)).toContain('Total: ₹21,999 (50% to start: ₹11,000)');
   await ctx.close();
 });
@@ -253,17 +263,27 @@ test('no horizontal overflow at 360 and 1440', async ({ page }) => {
   for (const width of [360, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/pricing');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
   }
 });
 
-test('placeholders stay as written; FAQ opens and fires faq_open (§17.5)', async ({ page }) => {
+test('FA §3 removals; the four FAQ items; FAQ opens and fires faq_open (§17.5)', async ({
+  page,
+}) => {
   await page.goto('/pricing');
-  await expect(page.locator('.p-pay')).toContainText('[Razorpay]');
-  await page.getByRole('button', { name: /Do you charge GST/ }).click();
-  await expect(page.locator('#questions')).toContainText('[Confirm your GST status');
+  const main = page.locator('main');
+  await expect(main).not.toContainText(/Razorpay|at cost|₹149|GST status|make good|Book a 15/i);
+  await expect(page.locator('#compare')).toContainText(pricing.COMPARE_DIY_PRICE);
+  const qs = page.locator('#questions .faq-q');
+  await expect(qs).toHaveCount(pricing.FAQ.length);
+  for (const [i, [q]] of pricing.FAQ.entries()) await expect(qs.nth(i)).toContainText(q ?? '');
+  await page.getByRole('button', { name: pricing.FAQ[2]?.[0] ?? '' }).click();
   expect(await events(page)).toContainEqual({
     name: 'faq_open',
-    props: { page: 'pricing', index: 4 },
+    props: { page: 'pricing', index: 2 },
   });
 });

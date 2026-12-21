@@ -1,18 +1,18 @@
 import { test, expect, type Page } from '@playwright/test';
 import work from '../../content/work.json' with { type: 'json' };
 
-// Phase 10a: /work and /work/[slug] (§14.3, §8.11).
+// Phase 10a (V2): /work and /work/[slug] (§14.3, §8.11; FA §3 item 12, §4).
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
-const SLUGS = ['smile-dental', 'name-classes', 'align-physio', 'whatsapp-smile-dental'];
+const SLUGS = ['smile-dental', 'example-classes', 'align-physio', 'smile-dental-assistant'];
 const visibleCards = (page: Page) => page.locator('[data-work-list] > li:visible');
 
 test('/work: 3 sections, filters with counts, every project card (§14.3)', async ({ page }) => {
   await page.goto('/work');
   const idx = (await page.locator('main .idx > span:first-of-type').allTextContents()).map(norm);
   expect(idx).toEqual(['01 / 03', '02 / 03', '03 / 03']);
-  await expect(page.locator('h1')).toHaveText(/Work, measured\./);
+  await expect(page.locator('h1')).toHaveText('Work, up close.');
   const chips = page.locator('[data-work-filters] [data-filter]');
   await expect(chips).toHaveCount(work.FILTERS.length);
   const counts = (await chips.allTextContents()).map(norm);
@@ -24,9 +24,9 @@ test('/work: 3 sections, filters with counts, every project card (§14.3)', asyn
     .locator('.wk-link')
     .evaluateAll((a) => a.map((x) => x.getAttribute('href')));
   expect(hrefs).toEqual(SLUGS.map((s) => `/work/${s}`));
-  // concept labels and placeholder metrics stay (§19, no fake proof)
+  // concept labels stay; no metrics until a concept is built and measured (FA §3 item 12)
   await expect(page.getByText('CONCEPT PROJECT')).toHaveCount(4);
-  await expect(page.getByText('LIGHTHOUSE [—] · LCP [—]s · CLS [—]').first()).toBeVisible();
+  await expect(page.locator('main')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
 });
 
 for (const reduced of [false, true]) {
@@ -75,7 +75,7 @@ test('/work?f=automation opens filtered; keyboard toggles filters', async ({ pag
   await page.locator('[data-filter="coaching"]').focus();
   await page.keyboard.press('Enter');
   await expect(visibleCards(page)).toHaveCount(1);
-  await expect(visibleCards(page)).toContainText('[Name] Classes');
+  await expect(visibleCards(page)).toContainText('Example Classes');
 });
 
 test('/work without JS: every card shows, filters inert', async ({ browser }) => {
@@ -105,13 +105,13 @@ test('/work card hover scrolls the concept page (fine pointer)', async ({ page }
 
 test('case study: header, honesty line, sections, stack, prev/next (§14.3)', async ({ page }) => {
   await page.goto('/work/smile-dental');
-  await expect(page).toHaveTitle('Smile Dental, Kothrud — AERION | Pune');
-  await expect(page.locator('h1')).toHaveText(/Smile Dental, Kothrud\./);
+  await expect(page).toHaveTitle('Smile Dental — AERION');
+  await expect(page.locator('h1')).toHaveText('Smile Dental.');
   await expect(page.locator('.cs-lead')).toContainText('Not a real client.');
   await expect(page.locator('.cs-tags')).toContainText('CONCEPT PROJECT');
   await expect(page.locator('.cs-back')).toHaveAttribute('href', '/work');
-  const dts = (await page.locator('.cs-metrics dt').allTextContents()).map(norm);
-  expect(dts).toEqual(['Lighthouse', 'LCP, mobile', 'CLS', 'Delivery']);
+  await expect(page.locator('.cs-metrics')).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/Lighthouse|Delivery|Kothrud/);
   for (const h of ['The business', 'The problem', 'What we built', 'Stack'])
     await expect(page.getByRole('heading', { level: 2, name: h })).toBeVisible();
   // annotated screenshot: 4 pins match 4 notes
@@ -125,15 +125,17 @@ test('case study: header, honesty line, sections, stack, prev/next (§14.3)', as
   await expect(page.locator('.cs-pn a')).toHaveCount(2);
   await expect(page.locator('.cs-pn a').first()).toHaveAttribute(
     'href',
-    '/work/whatsapp-smile-dental',
+    '/work/smile-dental-assistant',
   );
-  await expect(page.locator('.cs-pn a').last()).toHaveAttribute('href', '/work/name-classes');
+  await expect(page.locator('.cs-pn a').last()).toHaveAttribute('href', '/work/example-classes');
   await expect(
     page.getByRole('heading', { level: 2, name: /Let's put your clinic/ }),
   ).toBeVisible();
 });
 
-test('case studies: every slug builds; unwritten copy stays as placeholders', async ({ page }) => {
+test('case studies: every slug builds; ones without copy show no reading sections (D-097)', async ({
+  page,
+}) => {
   for (const s of SLUGS) {
     const res = await page.goto(`/work/${s}`);
     expect(res?.status()).toBe(200);
@@ -142,10 +144,9 @@ test('case studies: every slug builds; unwritten copy stays as placeholders', as
   await page.goto('/work/align-physio');
   await expect(page.locator('#flow')).toHaveCount(0);
   await expect(page.locator('.cs-anno')).toHaveCount(0);
-  await expect(page.getByText(/^\[The business:/)).toBeVisible();
-  const idx = (await page.locator('main .idx > span:first-of-type').allTextContents()).map(norm);
-  expect(idx).toEqual(['01 / 01']);
-  await page.goto('/work/name-classes');
+  await expect(page.getByRole('heading', { level: 2, name: 'The business' })).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/\[[^\]]+\]/);
+  await page.goto('/work/example-classes');
   await expect(
     page.getByRole('heading', { level: 2, name: /Let's put your institute/ }),
   ).toBeVisible();

@@ -61,8 +61,12 @@ test('titles, descriptions, canonicals and share tags on every page (§18, §14.
   const descs = new Set<string>();
   for (const p of pages) {
     const h = await head(request, p);
-    if (p === '/') expect(h.title).toBe('AERION — Websites & WhatsApp Booking for Clinics | Pune');
-    else expect(h.title, p).toMatch(/^.+ — AERION \| Pune$/);
+    if (p === '/')
+      expect(h.title).toBe(
+        'AERION — Websites & WhatsApp Booking for Clinics and Coaching Institutes',
+      );
+    else expect(h.title, p).toMatch(/^.+ — AERION$/);
+    expect(`${h.title} ${h.description}`, p).not.toMatch(/Pune|Maharashtra|WhatsApp us/);
     titles.add(h.title);
     expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(140);
     expect(h.description.length, `${p}: ${h.description}`).toBeLessThanOrEqual(160);
@@ -89,14 +93,27 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
   for (const p of pages) {
     const h = await head(request, p);
     const org = h.ld.find((x) => x['@type'] === 'Organization');
-    expect(org, p).toMatchObject({ name: 'AERION', url: SITE });
-    expect(JSON.stringify(org)).toContain('Pimpri-Chinchwad');
+    expect(org, p).toMatchObject({
+      name: 'AERION',
+      url: SITE,
+      email: 'careers.aerion@gmail.com',
+      areaServed: { '@type': 'Country', name: 'India' },
+      founder: [
+        { '@type': 'Person', name: 'Pranav Magar' },
+        { '@type': 'Person', name: 'Raj' },
+      ],
+    });
     const all = JSON.stringify(h.ld);
-    expect(all).not.toMatch(/legalName|Pvt|LLP|"Review"|AggregateRating/);
+    expect(all).not.toMatch(
+      /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|Pune/,
+    );
   }
   for (const p of ['/', '/clinics', '/coaching-institutes']) {
     const s = (await head(request, p)).ld.find((x) => x['@type'] === 'ProfessionalService');
-    expect(s, p).toMatchObject({ openingHours: 'Mo-Sa 10:00-19:00', priceRange: '₹9,999–₹37,999' });
+    expect(s, p).toMatchObject({
+      priceRange: '₹9,999–₹37,999',
+      areaServed: { '@type': 'Country', name: 'India' },
+    });
   }
   const svc = (await head(request, '/pricing')).ld.find((x) => x['@type'] === 'Service') as {
     offers: { price: number; priceCurrency: string; name: string }[];
@@ -147,12 +164,14 @@ test('llms.txt, manifest and icons', async ({ request }) => {
     '₹9,999',
     '₹21,999',
     '₹37,999',
-    'Pune',
+    'across India',
     '/free-audit',
-    'wa.me',
-    'Pimpri-Chinchwad',
+    '/contact',
+    'careers.aerion@gmail.com',
   ])
     expect(t).toContain(s);
+  // a bracket only as a Markdown link label, never a placeholder
+  expect(t.replace(/\[[^\]]+\]\(http[^)]+\)/g, '')).not.toMatch(/Pune|Maharashtra|wa\.me|\+91|\[/);
   const m = (await (await request.get('/manifest.webmanifest')).json()) as {
     icons: { src: string }[];
     theme_color: string;

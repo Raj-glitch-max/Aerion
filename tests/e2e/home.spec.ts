@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import founders from '../../content/founders.json' with { type: 'json' };
 import home from '../../content/home.json' with { type: 'json' };
 
 // §12 homepage, static (Phase 4). Interactions that Phase 5 animates are only checked for their
@@ -50,17 +51,45 @@ test.describe('homepage structure', () => {
     for (const [q] of home.FAQ) await expect(page.locator('#faq')).toContainText(q ?? '');
   });
 
-  test('honesty labels and placeholders stay visible', async ({ page }) => {
+  test('honesty labels stay; removed claims and metrics are gone (FA §3, §4)', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#work .tag')).toHaveCount(home.WORK.length);
-    await expect(page.locator('#work')).toContainText('LIGHTHOUSE [—]');
+    await expect(page.locator('#work')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
     await expect(page.locator('#kit')).toContainText('All numbers are sample');
     await expect(page.locator('#demo')).toContainText('CONCEPT');
-    await expect(page.locator('#founders')).toContainText('[Founder A]');
-    await expect(page.locator('#founders a[href="[link]"]')).toHaveCount(0);
-    await expect(page.locator('#problem')).toContainText('[source link]');
+    // founders from founders.json, line verbatim
+    for (const f of founders.founders) {
+      await expect(page.locator('#founders')).toContainText(f.name);
+      await expect(page.locator('#founders')).toContainText(f.monoRole);
+      await expect(page.locator('#founders')).toContainText(f.short);
+    }
+    await expect(page.locator('#founders')).toContainText(
+      'You deal with the founders directly. Not a call centre, not a reseller.',
+    );
+    await expect(page.locator('#founders a')).toHaveCount(0);
+    // Problem: no statistic, three equal compartments
+    await expect(page.locator('#problem')).not.toContainText(/41|73,568/);
+    await expect(page.locator('#problem .h-prow')).toHaveCount(3);
+    await expect(page.locator('.h-coords')).toHaveText('ILLUSTRATIVE VIEW');
+    // hero and demo buttons (FA §4)
+    await expect(page.locator('.h-btns').first().locator('a')).toHaveText([
+      /Get a free audit/,
+      'See pricing',
+    ]);
     const body = await page.locator('body').innerText();
-    expect(body).not.toMatch(/Pvt\.? Ltd|LLP/);
+    expect(body).not.toMatch(/Pvt\.? Ltd|LLP|Chat on WhatsApp|Book a call/);
+  });
+
+  test('the final CTA form asks for an email; no city default (FA §4)', async ({ page }) => {
+    await page.goto('/');
+    const f = page.locator('form[data-audit-form]');
+    await expect(f.locator('input[name="email"]')).toHaveAttribute('type', 'email');
+    await expect(f.locator('input[name="city"]')).toHaveValue('');
+    await expect(f.locator('input[type="tel"]')).toHaveCount(0);
+    await expect(page.locator('#audit .h-talk a')).toHaveAttribute(
+      'href',
+      'mailto:careers.aerion@gmail.com',
+    );
   });
 
   test('pricing shows final rupee prices server-side and one recommended plan', async ({

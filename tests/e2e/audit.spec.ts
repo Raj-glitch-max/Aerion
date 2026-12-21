@@ -1,12 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import fa from '../../content/free-audit.json' with { type: 'json' };
+import site from '../../content/site.json' with { type: 'json' };
 
-// Phase 10b: /free-audit (§14.4).
+// Phase 10b (V2): /free-audit from free-audit.json → COPY (§14.4; FA §4).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const fill = async (page: Page) => {
   const f = page.locator('form[data-audit-form]');
   await f.getByLabel('Business name').fill('Smile Dental');
-  await f.getByLabel('WhatsApp number').fill('9876543210');
+  await f.getByLabel('City').fill('Nashik');
+  await f.locator('input[name="email"]').fill('owner@example.com');
   await f.getByRole('checkbox').check();
   return f;
 };
@@ -27,16 +29,24 @@ test('5 sections, headings and copy (§14.4)', async ({ page }) => {
   for (const s of ['NEEDS WORK', 'FAIR', 'GOOD'])
     await expect(page.locator('.rm')).toContainText(s);
   await expect(page.locator('.fa-steps-l > li')).toHaveCount(3);
-  await expect(page.locator('.fa-dl')).toContainText('[Retention period]');
-  await expect(page.locator('.fa-dl a')).toHaveAttribute('href', '/privacy');
+  expect((await page.locator('.fa-steps-l > li b').allTextContents()).map(norm)).toEqual(
+    fa.COPY.steps.map(([, t]) => t),
+  );
+  await expect(page.locator('.fa-dl')).toContainText(fa.COPY.data.howLong);
+  await expect(page.locator('.fa-dl a[href="/privacy"]')).toBeAttached();
+  await expect(page.locator(`.fa-dl a[href="mailto:${site.email}"]`)).toHaveText(site.email);
 });
 
 test('the form: fields, helpers, hairline compartment (§14.4)', async ({ page }) => {
   await page.goto('/free-audit');
   const f = page.locator('form[data-audit-form]');
-  for (const l of ['Business name', 'Business type', 'City', 'Google Maps link', 'WhatsApp number'])
+  for (const l of fa.COPY.fields.map((x) => x.label).filter((l) => l !== 'Email'))
     await expect(f.getByLabel(l)).toBeVisible();
-  await expect(f.getByLabel('City')).toHaveValue('Pune');
+  const email = f.locator('input[name="email"]');
+  await expect(email).toHaveAttribute('type', 'email');
+  await expect(email).toHaveAttribute('autocomplete', 'email');
+  await expect(f.locator('input[name="wa"], input[type="tel"]')).toHaveCount(0);
+  await expect(f.getByLabel('City')).toHaveValue(''); // no default (FA §3)
   await expect(f).toContainText('Optional. Helps us find the right listing.');
   await expect(f).toContainText('The report arrives here.');
   await expect(f.locator('input[name="source"]')).toHaveValue('free-audit');
@@ -89,11 +99,11 @@ for (const motion of ['reduce', 'no-preference'] as const) {
     await f.getByRole('button', { name: /Get my free audit/ }).click();
     const done = page.locator('[data-form-done]');
     await expect(done).toBeVisible({ timeout: 5000 });
-    await expect(done).toContainText(
-      "Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.",
-    );
+    await expect(done).toContainText(fa.COPY.success);
+    await expect(done.locator(`a[href="mailto:${site.email}"]`)).toHaveText(site.email);
     await expect(done.locator('[tabindex="-1"]')).toBeFocused();
     expect(body).toContain('free-audit');
+    expect(body).toContain('owner@example.com');
     const ev = await page.evaluate(() =>
       window.__aerionEvents?.find((e) => e.name === 'audit_form_submit'),
     );

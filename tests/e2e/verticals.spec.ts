@@ -55,10 +55,14 @@ for (const { path, key, page: pageKey } of PAGES) {
       await expect(page.locator('#story .ss-site-in b').first()).toHaveText(v.site.brand);
     });
 
-    test('concept labels and placeholders are kept (§19)', async ({ page }) => {
+    test('concept labels kept; no metrics row; eyebrow without a city (FA §4)', async ({
+      page,
+    }) => {
       await page.goto(path);
       await expect(page.locator('#price .tag').first()).toHaveText(/concept project/i);
-      await expect(page.locator('.v-proj-m')).toHaveText('LIGHTHOUSE [—] · LCP [—]s · CLS [—]');
+      await expect(page.locator('#price')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
+      await expect(page.locator('#top .eb').first()).toHaveText(v.eyebrow);
+      await expect(page.locator('#top .eb').first()).not.toContainText('Pune');
       await expect(page.locator('.v-proj-h')).toHaveText(v.proj.title);
       await expect(page.locator('.am-label')).toHaveText(v.beaconLabel);
       await expect(page.locator('.am')).toHaveAttribute('aria-hidden', 'true');
@@ -109,22 +113,34 @@ for (const { path, key, page: pageKey } of PAGES) {
       for (const lang of ['en', 'mr', 'hi']) {
         await page.locator(`#v-lang button[data-value="${lang}"]`).click();
         await expect(page.locator('#top')).toHaveAttribute('lang', lang);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ),
+        ).toBeLessThanOrEqual(0);
       }
     });
 
-    test('links: work case study, WhatsApp text per vertical (§17.3)', async ({ page }) => {
+    test('links: work case study, See pricing per vertical, email in the CTA (FA §4)', async ({
+      page,
+    }) => {
       await page.goto(path);
-      const slug = v.site.brand
+      const slug = v.proj.title
         .toLowerCase()
-        .replace(/[[\]]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
       await expect(page.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
-      const wa = (await page.locator('#top .btn-wa').getAttribute('href')) ?? '';
-      expect(decodeURIComponent(wa)).toContain(
-        key === 'clinic' ? 'I run a clinic' : 'I run a coaching institute',
+      const pricing = page.locator('#top .v-btns a').nth(1);
+      await expect(pricing).toHaveText(v.hero.en.wa);
+      await expect(pricing).toHaveAttribute('href', `/pricing?v=${key}`);
+      await expect(page.locator('#cta a[href="mailto:careers.aerion@gmail.com"]')).toHaveText(
+        /Email us/,
       );
+      await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+      if (key === 'clinic') {
+        const src = page.locator('.v-care-note a');
+        await expect(src).toHaveAttribute('href', /static\.pib\.gov\.in/);
+      }
     });
   });
 }

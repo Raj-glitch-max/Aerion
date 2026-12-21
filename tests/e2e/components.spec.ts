@@ -104,7 +104,13 @@ test.describe('mobile menu (§7.3)', () => {
       'About',
       'Contact',
     ]);
-    await expect(page.locator('.mm-routes a')).toHaveCount(3);
+    // FA §4: the email address as a mailto button and a "Contact form" link; no WhatsApp, Call, hours
+    const routes = page.locator('.mm-routes a');
+    await expect(routes).toHaveCount(2);
+    await expect(routes.first()).toHaveAttribute('href', 'mailto:careers.aerion@gmail.com');
+    await expect(routes.first()).toContainText('careers.aerion@gmail.com');
+    await expect(routes.nth(1)).toHaveAttribute('href', '/contact');
+    await expect(routes.nth(1)).toContainText('Contact form');
   });
 });
 
@@ -138,7 +144,14 @@ test.describe('footer (§7.22)', () => {
       'Legal',
       'Contact',
     ]);
-    await expect(footer).toContainText('[Founder A] and [Founder B], Pune, Maharashtra.');
+    await expect(footer).toContainText(
+      'AERION is a founder-run business operated by Pranav Magar and Raj. Not yet incorporated.',
+    );
+    await expect(footer).toContainText(`© ${new Date().getFullYear()} AERION`);
+    await expect(footer.locator('[data-signoff]')).toHaveText("Building what's next.");
+    await expect(footer.locator('a[href="mailto:careers.aerion@gmail.com"]')).toHaveCount(1);
+    await expect(footer.locator('a[href="/contact"]').first()).toBeAttached();
+    await expect(footer).not.toContainText(/Mon–Sat|WhatsApp us|\+91/);
     await expect(footer).not.toContainText(/Pvt|LLP/);
     await footer.locator('[data-top]').scrollIntoViewIfNeeded();
     await footer.locator('[data-top]').click();
@@ -243,23 +256,25 @@ test.describe('form controls (§7.11)', () => {
     await expect(page.locator('#f-biz-err')).toContainText('Please fill this in.');
     await expect(page.locator('#f-consent')).toHaveAttribute('aria-invalid', 'true');
 
-    const wa = page.locator('#f-wa');
-    await wa.fill('12345');
-    await expect(page.locator('#f-wa-err')).toContainText('Please fill this in.'); // unchanged while typing
-    await wa.blur();
-    await expect(page.locator('#f-wa-err')).toContainText('Enter a 10-digit Indian mobile number.');
-    await wa.fill('98765 43210');
-    await wa.blur();
-    await expect(page.locator('#f-wa-err')).toBeHidden();
-    await expect(wa).not.toHaveAttribute('aria-invalid', 'true');
-    await expect(wa).toHaveAttribute('inputmode', 'tel');
-    await expect(wa).toHaveAttribute('autocomplete', 'tel');
+    const em = page.locator('#f-email');
+    await em.fill('12345');
+    await expect(page.locator('#f-email-err')).toContainText('Please fill this in.'); // unchanged while typing
+    await em.blur();
+    await expect(page.locator('#f-email-err')).toContainText(
+      'Enter an email address, like name@example.com.',
+    );
+    await em.fill('owner@example.com');
+    await em.blur();
+    await expect(page.locator('#f-email-err')).toBeHidden();
+    await expect(em).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(em).toHaveAttribute('inputmode', 'email');
+    await expect(em).toHaveAttribute('autocomplete', 'email');
   });
 
   test('a valid form submits', async ({ page }) => {
     await page.goto(KS);
     await page.locator('#f-biz').fill('Smile Dental');
-    await page.locator('#f-wa').fill('9876543210');
+    await page.locator('#f-email').fill('owner@example.com');
     await page.locator('#f-consent').check();
     await page.locator('form[data-validate] button[type=submit]').click();
     await expect(page.locator('#toasts')).toContainText('Form is valid');
@@ -319,7 +334,7 @@ test.describe('mocks, marquee, counter (§7.12–§7.15)', () => {
     await expect(log).toHaveAttribute('aria-live', 'polite');
     await expect(
       page.getByRole('img', {
-        name: 'Illustrative listing: Smile Dental, Kothrud, 4.8 stars from 126 reviews',
+        name: 'Illustrative listing: Smile Dental, 4.8 stars from 126 reviews',
       }),
     ).toBeVisible();
     await expect(page.locator('[data-report] .rm-mark')).toHaveAttribute('data-word', 'SAMPLE');
