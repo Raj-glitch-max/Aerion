@@ -1,0 +1,6 @@
+/* Visual baselines (§20.3): the paper grain is random-looking noise that bloats PNG baselines
+   and hides real diffs; everything else renders as shipped. */
+body,
+body::before {
+  background-image: none !important;
+}
