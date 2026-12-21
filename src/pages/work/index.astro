@@ -43,7 +43,9 @@ const count = (f: string) =>
     <ul class="wk-grid wk-full" role="list" aria-label="Projects" data-work-list>
       {PROJECTS.map((p) => (
         <li class="wk-card" data-cat={p.cat} data-reveal="item">
-          <ConceptSite p={p} long />
+          <div data-mask>
+            <ConceptSite p={p} long vt={`work:${p.slug}`} />
+          </div>
           <div class="wk-meta">
             <div class="wk-meta-l">
               <Tag>{p.tag}</Tag>
@@ -52,7 +54,7 @@ const count = (f: string) =>
               </h2>
             </div>
           </div>
-          <a class="ln wk-link" href={`/work/${p.slug}`}>
+          <a class="ln wk-link" href={`/work/${p.slug}`} data-vt-key={`work:${p.slug}`}>
             See the build <span aria-hidden="true">→</span>
             <span class="visually-hidden">: {p.title}</span>
           </a>

@@ -12,6 +12,8 @@ import Tag from '../../components/ui/Tag.astro';
 import Phone from '../../components/mock/Phone.astro';
 import Ticked from '../../components/mock/Ticked.astro';
 import ConceptSite from '../../components/work/ConceptSite.astro';
+import BeforeAfter from '../../components/work/BeforeAfter.astro';
+import polish from '@content/polish.json';
 import CtaBand from '../../components/sections/CtaBand.astro';
 import { PROJECTS, type WorkProject } from '../../data/work';
 import '../../styles/work.css';
@@ -33,6 +35,8 @@ interface Props {
 }
 const { p, prev, next } = Astro.props;
 const cs = p.cs;
+/** MP §6.2: between "The problem" and "What we built" where written, else after the hero shot */
+const ba = polish.BEFORE_AFTER.appliesTo.includes(p.slug);
 const [head, ...tail] = p.title.split(', ');
 const total = cs.flow ? 2 : 1;
 const STACK = [
@@ -52,7 +56,7 @@ const desc =
 <Base page="work" title={`${p.title} — AERION`} description={desc} ogType="article">
   <div class="cs">
     <header class="cs-head w">
-      <a class="ln cs-back" href="/work">
+      <a class="ln cs-back" href="/work" data-vt-key={`work:${p.slug}`}>
         <span aria-hidden="true">←</span> All work
       </a>
       <div class="cs-tags">
@@ -76,11 +80,11 @@ const desc =
 
     <div class="w cs-shot-w">
       <div class="cs-wide" role="img" aria-label={`Concept website for ${p.name}`}>
-        <ConceptSite p={p} class="sh cs-shot" />
+        <ConceptSite p={p} class="sh cs-shot" vt={`work:${p.slug}`} />
       </div>
     </div>
 
-    {(cs.business || cs.problem || cs.built) && (
+    {(cs.business || cs.problem) && (
       <div class="w cs-body">
         {cs.business && (
           <section class="cs-rd" aria-labelledby="cs-biz">
@@ -98,20 +102,29 @@ const desc =
             <p>{cs.problem}</p>
           </section>
         )}
-        {cs.built && (
-          <section class="cs-rd" aria-labelledby="cs-built">
-            <h2 class="h3" id="cs-built">
-              What we built
-            </h2>
-            <p>{cs.built}</p>
-          </section>
-        )}
+      </div>
+    )}
+
+    {ba && (
+      <div class="w cs-shot-w">
+        <BeforeAfter p={p} />
+      </div>
+    )}
+
+    {cs.built && (
+      <div class="w cs-body">
+        <section class="cs-rd" aria-labelledby="cs-built">
+          <h2 class="h3" id="cs-built">
+            What we built
+          </h2>
+          <p>{cs.built}</p>
+        </section>
       </div>
     )}
 
     {cs.notes && (
       <div class="w cs-shot-w">
-        <figure class="cs-wide cs-anno">
+        <figure class="cs-wide cs-anno" data-mask>
           <div class="br sh cs-anno-br" aria-hidden="true">
             <div class="br-bar">
               <span />

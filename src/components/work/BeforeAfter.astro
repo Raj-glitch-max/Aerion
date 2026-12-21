@@ -1,0 +1,87 @@
+---
+/**
+ * MP §6.2 before/after on case studies listed in `polish.json → BEFORE_AFTER.appliesTo`.
+ * The before layer is a bare listing (illustrative), the after layer the same concept frame as
+ * the hero, clipped from the left at --p% (the share showing "before"). The handle is a
+ * role=slider; `ba.ts` adds pointer drag, keys and the one-time intro sweep. Without JS it sits
+ * at 50 and the caption explains both sides. The listing name and category follow the project
+ * (D-104): BEFORE_AFTER.before is written for Smile Dental only.
+ */
+import polish from '@content/polish.json';
+import ConceptSite from './ConceptSite.astro';
+import type { WorkProject } from '../../data/work';
+
+interface Props {
+  p: WorkProject;
+}
+const { p } = Astro.props;
+const B = polish.BEFORE_AFTER;
+const own = p.name === B.before.name;
+const name = own ? B.before.name : p.name;
+const category = own ? B.before.category : p.vert;
+const text = (v: number) =>
+  B.valueText.replace('{before}', String(v)).replace('{after}', String(100 - v));
+---
+
+<figure class="cs-wide ba-fig" data-mask>
+  <div class="ba" style="--p:50" data-ba>
+    <div class="ba-before" aria-hidden="true">
+      <div class="ba-list">
+        <b class="ba-name">{name}</b>
+        <span class="ba-cat">{category}</span>
+        <dl>
+          {B.before.rows.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+    <div class="ba-after" aria-hidden="true">
+      <ConceptSite p={p} class="ba-site" />
+    </div>
+    <span class="tag ba-tag ba-tag-b" aria-hidden="true">
+      {B.beforeTag}
+    </span>
+    <span class="tag ba-tag ba-tag-a" aria-hidden="true">
+      {B.afterTag}
+    </span>
+    <div
+      class="ba-handle"
+      role="slider"
+      tabindex="0"
+      aria-label={B.label}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="50"
+      aria-valuetext={text(50)}
+      aria-describedby="ba-hint"
+      data-ba-handle
+      data-text={B.valueText}
+    >
+      <span class="ba-knob" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="20" height="20">
+          <path
+            d="M7 5l-4 5 4 5M13 5l4 5-4 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          ></path>
+        </svg>
+      </span>
+    </div>
+  </div>
+  <figcaption class="ba-cap">
+    {B.caption}{' '}
+    <span id="ba-hint" class="ba-hint">
+      {B.hint}
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  import { initBeforeAfter } from '../../lib/work/ba';
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach(initBeforeAfter);
+</script>

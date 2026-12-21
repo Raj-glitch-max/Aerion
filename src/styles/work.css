@@ -515,3 +515,190 @@
   grid-column: 1 / -1;
   min-width: 0;
 }
+
+/* ---------- MP §6.2 before / after ---------- */
+@property --p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 50;
+}
+.ba-fig {
+  margin: 0 auto;
+}
+.ba {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-touch) var(--r-touch) 0 0;
+  background: var(--paper-2);
+  color: var(--ink);
+  transition: --p var(--d-micro) var(--ease-out);
+  touch-action: pan-y;
+  user-select: none;
+}
+.ba.is-dragging {
+  transition: none;
+}
+.ba-before,
+.ba-after {
+  position: absolute;
+  inset: 0;
+}
+.ba-before {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding: 24px 0 24px 5%;
+}
+/* the listing sits in the left half, so it reads whole at the 50/50 rest position */
+.ba-list {
+  width: min(400px, 42%);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-touch);
+  background: var(--paper);
+}
+.ba-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+}
+.ba-cat {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.ba-list dl {
+  margin: 16px 0 0;
+}
+.ba-list dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.ba-list dt {
+  color: var(--ink-2);
+}
+.ba-list dd {
+  margin: 0;
+}
+.ba-after {
+  clip-path: inset(0 0 0 calc(var(--p) * 1%));
+  /* mirrors the listing: the concept frame sits in the right half, so both read whole at the
+     50/50 rest position and each side is a complete picture at 0 and 100 */
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  padding: 24px 5% 24px 0;
+  background: var(--paper);
+}
+.ba-after .ba-site {
+  width: min(440px, 44%);
+}
+.ba-after .ba-site .cs-frame {
+  aspect-ratio: 4 / 3;
+}
+.ba-tag {
+  position: absolute;
+  top: 12px;
+  z-index: 2;
+  background: var(--paper);
+}
+.ba-tag-b {
+  left: 12px;
+}
+.ba-tag-a {
+  right: 12px;
+}
+.ba-handle {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--p) * 1%);
+  z-index: 3;
+  width: 44px;
+  margin-left: -22px;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+}
+.ba-handle::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid var(--ink);
+}
+.ba-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+.ba-handle:focus-visible .ba-knob {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.ba-cap {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 599px) {
+  /* D-105: 16:10 is 220px tall at 390, too short for the listing's six rows */
+  .ba {
+    aspect-ratio: 4 / 5;
+  }
+  .ba-before {
+    padding: 56px 0 16px 12px;
+    align-items: start;
+  }
+  .ba-after {
+    padding: 56px 12px 16px 0;
+    align-items: start;
+  }
+  .ba-after .ba-site {
+    width: calc(50% - 20px);
+  }
+  .ba-after .ba-site .cs-frame {
+    aspect-ratio: auto;
+  }
+  .ba-after .cs-site {
+    gap: 14px;
+    padding: 12px;
+  }
+  .ba-after .cs-hero {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+  .ba-list {
+    width: calc(50% - 20px);
+    padding: 12px;
+  }
+  .ba-name {
+    font-size: 16px;
+  }
+  .ba-list dl div {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .ba-tag {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ba {
+    transition-duration: 1ms;
+  }
+}
