@@ -16,15 +16,47 @@ interface Boundary {
   toNight: boolean;
 }
 
+/*
+ * Where the colours are written (D-109). A custom property set on <html> is inherited by every
+ * element, so each scrub frame restyled the whole document (~2,200 elements, 50ms at 4× CPU).
+ * The colours now go only onto the surfaces near the viewport (`.sc-live`, at most a few
+ * sections), the body background is written directly (not inherited), and the grain's opacity
+ * lives in one constructed rule that matches body::before alone. `t` is exposed as
+ * `html[data-night-t]` for tests; no selector reads it.
+ */
+const live = new Set<HTMLElement>();
+let colours: string[] = [];
 let lastT = -1;
+let grain: CSSStyleRule | null = null;
+
+function paint(el: HTMLElement): void {
+  KEYS.forEach((k, i) => el.style.setProperty(`--${k}`, colours[i] ?? ''));
+}
+function unpaint(el: HTMLElement): void {
+  KEYS.forEach((k) => el.style.removeProperty(`--${k}`));
+}
+
 function write(t: number): void {
   const r = Math.round(t * 1000) / 1000;
   if (r === lastT) return;
   lastT = r;
-  const s = document.documentElement.style;
-  KEYS.forEach((k, i) => s.setProperty(`--${k}`, mix[i]?.(r) ?? ''));
-  s.setProperty('--night-t', String(r));
+  colours = mix.map((m) => m(r));
+  live.forEach(paint);
+  document.body.style.backgroundColor = colours[0] ?? '';
+  if (grain) grain.style.opacity = String(1 - r);
+  document.documentElement.dataset['nightT'] = String(r);
   document.querySelector('[data-nav]')?.classList.toggle('night', r > 0.5);
+}
+
+function grainRule(): CSSStyleRule | null {
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync('html.scrub body::before{opacity:1}');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    return (sheet.cssRules[0] as CSSStyleRule | undefined) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Surfaces in document order: main's sections and the footer. */
@@ -81,10 +113,22 @@ export function initNightScrub(): void {
   // Off-screen ones keep their own solid, self-consistent colours, so the static page state is
   // always truthful (for audits too) and the switch happens where nobody can see it (D-039).
   const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.target.classList.toggle('sc-live', e.isIntersecting)),
+    (entries) =>
+      entries.forEach((e) => {
+        const el = e.target as HTMLElement;
+        el.classList.toggle('sc-live', e.isIntersecting);
+        if (e.isIntersecting) {
+          live.add(el);
+          paint(el);
+        } else {
+          live.delete(el);
+          unpaint(el);
+        }
+      }),
     { rootMargin: '100% 0px 100% 0px' },
   );
   els.forEach((el) => io.observe(el));
+  grain = grainRule();
   document.documentElement.classList.add('scrub');
   compute();
   ScrollTrigger.addEventListener('refresh', compute);
