@@ -128,6 +128,9 @@ export const FOUNDERS = [
     name: '[Founder A]',
     role: 'CO-FOUNDER · ENGINEERING',
     line: 'Builds and ships every site.',
+    /** /about (§14.5): the longer role and bio from design/About.dc.html */
+    roleLong: 'CO-FOUNDER · ENGINEERING',
+    bio: "Builds and ships every site. [Two or three lines: background, what you've built before, why you care about local business.]",
     slot: 'Founder A portrait',
     photo: '',
     links: [
@@ -139,11 +142,41 @@ export const FOUNDERS = [
     name: '[Founder B]',
     role: 'CO-FOUNDER · AUTOMATION',
     line: 'Runs automation and your monthly care.',
+    roleLong: 'CO-FOUNDER · AUTOMATION AND CARE',
+    bio: "Runs automation and your monthly care. [Two or three lines: background, what you've built before, why you care about local business.]",
     slot: 'Founder B portrait',
     photo: '',
     links: [
       { label: 'LinkedIn', href: '[link]' },
       { label: 'GitHub', href: '[link]' },
     ],
+  },
+];
+
+/** §7.17 / §12.8 / §14.5 the four steps, shared by home 08 and /about 04. */
+export const HOW_STEPS = [
+  {
+    n: '01',
+    when: 'DAY 0',
+    title: 'Free audit',
+    body: 'We check your Google profile, website and WhatsApp setup and send a one-page report.',
+  },
+  {
+    n: '02',
+    when: 'WITHIN 24 HOURS',
+    title: 'Fixed quote',
+    body: 'One price, written scope, no hidden extras. 50% to start.',
+  },
+  {
+    n: '03',
+    when: 'DAY 1–7',
+    title: 'Live in 7 days',
+    body: 'We build, you review once, we launch. The balance is due on launch.',
+  },
+  {
+    n: '04',
+    when: 'EVERY MONTH',
+    title: 'Care',
+    body: 'Updates, backups, reminders running, and a one-page report.',
   },
 ];
