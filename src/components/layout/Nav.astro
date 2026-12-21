@@ -1,6 +1,9 @@
 ---
-/** §7.2 and §7.3 Navigation (desktop and mobile bar) with the Solutions mega panel. */
-import { CONTACT, NAV_LINKS, SOLUTION_PAGES, type PageKey } from '../../data/site';
+/**
+ * §7.2 and §7.3 Navigation (desktop and mobile bar) with the Solutions mega panel. Five items and
+ * one primary button, "Get a free audit →", hidden on /free-audit. No WhatsApp, no phone (FA §4).
+ */
+import { NAV_CTA, NAV_LINKS, SOLUTION_PAGES, type PageKey } from '../../data/site';
 import Icon from '../ui/Icon.astro';
 import Lockup from './Lockup.astro';
 import MegaMenu from './MegaMenu.astro';
@@ -9,8 +12,7 @@ interface Props {
   page: PageKey;
 }
 const { page } = Astro.props;
-const showWa = page !== 'about' && page !== 'contact';
-const showCall = page !== 'free-audit';
+const showCta = page !== 'free-audit';
 const solutionsActive = SOLUTION_PAGES.includes(page);
 /** §14.7 the 404 nav is the lockup alone: no links, no CTAs, no menu */
 const bare = page === '404';
@@ -40,14 +42,15 @@ const bare = page === '404';
     )}
     {!bare && (
       <div class="nav-r">
-        {showWa && (
-          <a href={CONTACT.waHref} class="ib ib-wa" aria-label="Chat on WhatsApp">
-            <Icon name="whatsapp" />
-          </a>
-        )}
-        {showCall && (
-          <a href="/contact#book" class="btn btn-sm dk" data-magnetic>
-            Book a call
+        {showCta && (
+          <a
+            href={NAV_CTA.href}
+            class="btn btn-sm dk"
+            data-magnetic
+            data-event="cta_audit_click"
+            data-section="nav"
+          >
+            {NAV_CTA.label}
             <Icon name="arrow" size={18} />
           </a>
         )}

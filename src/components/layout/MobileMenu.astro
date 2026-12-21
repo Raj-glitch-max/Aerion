@@ -1,6 +1,10 @@
 ---
-/** §7.3 Full-screen mobile menu (≤900px). Focus trap, Esc, inert page, scroll lock. */
-import { CONTACT, MOBILE_LINKS } from '../../data/site';
+/**
+ * §7.3 Full-screen mobile menu (≤900px). Focus trap, Esc, inert page, scroll lock. Bottom: the
+ * email address as a mailto button and a "Contact form" link. No WhatsApp, Call or hours (FA §4).
+ */
+import { MOBILE_LINKS } from '../../data/site';
+import { EMAIL, EMAIL_HREF } from '../../lib/site';
 import Icon from '../ui/Icon.astro';
 ---
 
@@ -17,18 +21,12 @@ import Icon from '../ui/Icon.astro';
     </ul>
   </nav>
   <div class="mm-routes">
-    <a href={CONTACT.waHref} class="btn btn2 btn-wa">
-      <Icon name="whatsapp" />
-      WhatsApp
-    </a>
-    <a href={CONTACT.telHref} class="btn btn2">
-      <Icon name="phone" />
-      Call
-    </a>
-    <a href={CONTACT.emailHref} class="btn btn2">
+    <a href={EMAIL_HREF} class="btn btn2 mm-email" data-event="email_click" data-section="menu">
       <Icon name="mail" />
-      Email
+      {EMAIL}
     </a>
-    <p class="mono small mm-hours">{CONTACT.hours}</p>
+    <a href="/contact" class="ln mm-form">
+      Contact form <span aria-hidden="true">→</span>
+    </a>
   </div>
 </div>

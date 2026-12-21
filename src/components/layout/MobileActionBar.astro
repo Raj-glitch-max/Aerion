@@ -1,19 +1,22 @@
 ---
-/** §7.4 Mobile action bar (≤900px): WhatsApp, Call, Free audit. Never on /free-audit. */
-import { CONTACT } from '../../data/site';
-import Icon from '../ui/Icon.astro';
+/**
+ * §7.4 Mobile action bar (≤900px): two cells, [Contact] (secondary) and [Get a free audit]
+ * (primary), from content/site.json. Not rendered on /free-audit or /contact (FA §4).
+ */
+import { ACTION_BAR } from '../../data/site';
 ---
 
-<nav class="mbar mb" aria-label="Quick actions" data-mbar>
-  <a href={CONTACT.waHref} class="btn btn2 btn-wa btn-sm">
-    <Icon name="whatsapp" />
-    WhatsApp
+<nav class="mbar mbar-2 mb" aria-label="Quick actions" data-mbar>
+  <a href={ACTION_BAR.secondary.href} class="btn btn2 btn-sm">
+    {ACTION_BAR.secondary.label}
   </a>
-  <a href={CONTACT.telHref} class="btn btn2 btn-sm">
-    Call
-  </a>
-  <a href="/free-audit" class="btn btn-sm">
-    Free audit
+  <a
+    href={ACTION_BAR.primary.href}
+    class="btn btn-sm"
+    data-event="cta_audit_click"
+    data-section="action-bar"
+  >
+    {ACTION_BAR.primary.label}
   </a>
 </nav>
 
