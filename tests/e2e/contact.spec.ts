@@ -120,8 +120,14 @@ test('?quote= prefills the summary from known ids only (§17.3)', async ({ page 
     await page.goto(`/contact?quote=${bad}`).then(() => expect(msg, bad).toHaveValue(''));
 });
 
-test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // only Chromium knows these permission names; Firefox and WebKit allow writeText on a click
+  if (browserName === 'chromium')
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/contact');
   const btn = page.getByRole('button', { name: 'Copy email address' });
   await expect(btn.locator('.iswap svg.is-on')).toHaveCount(1);
@@ -133,7 +139,8 @@ test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({ page, con
     btn.locator('[data-pulse], .pulse-ring').or(btn.and(page.locator('.pulse-static'))),
   ).toHaveCount(1);
   await expect(page.locator('.toast')).toHaveText(contact.email.copied);
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.email);
+  if (browserName === 'chromium')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.email);
   await expect(first).toHaveClass(/is-on/, { timeout: 3000 });
 });
 

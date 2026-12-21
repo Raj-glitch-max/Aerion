@@ -79,7 +79,7 @@ test('flow: five steps in one list, connectors between them (§14.2.2)', async (
   const dir = await page
     .locator('[data-flow]')
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(dir).toBe(test.info().project.name === 'mobile' ? 1 : 5);
+  expect(dir).toBe(test.info().project.name.endsWith('mobile') ? 1 : 5);
 });
 
 for (const motion of ['no-preference', 'reduce'] as const) {

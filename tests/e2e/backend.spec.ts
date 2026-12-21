@@ -319,7 +319,7 @@ test.describe('site forms (§17.1)', () => {
       expect(await hp.evaluate((e) => e.getBoundingClientRect().right)).toBeLessThan(0);
       await expect(f.locator('.form-nojs-err')).toBeHidden();
     }
-    // the placeholder key loads no third-party script
+    // on a local host the widget script never loads (the key is registered for the preview host)
     await page.locator('form[data-contact-form] input[name="name"]').focus();
     await page.waitForTimeout(200);
     expect(
@@ -352,7 +352,7 @@ test.describe('site forms (§17.1)', () => {
     await expect(page.locator('.toast')).toHaveCount(0);
   });
 
-  test('track() beacons to /api/e', async ({ page }) => {
+  test('track() beacons to /api/e', async ({ page, browserName }) => {
     const sent: string[] = [];
     await page.route('**/api/e', (r) => {
       sent.push(r.request().postData() ?? '');
@@ -367,6 +367,8 @@ test.describe('site forms (§17.1)', () => {
         (a as HTMLElement).click();
       });
     await expect.poll(() => sent.length).toBeGreaterThan(0);
+    // Playwright cannot read a sendBeacon body in WebKit; the request itself is the check there
+    if (browserName === 'webkit') return;
     const body = JSON.parse(sent[0] ?? '{}');
     expect(body).toMatchObject({ name: 'email_click', path: '/pricing' });
   });

@@ -109,12 +109,14 @@ test('8 sections in order, one H1, headings from the spec (§13)', async ({ page
 test('package columns: server prices, one RECOMMENDED, rows aligned across columns (§7.19)', async ({
   page,
 }, info) => {
+  // a layout check: measure without the entrance animation, which ends later in Firefox
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/pricing');
   await expect(page.locator('.p-price')).toHaveText(['₹9,999', '₹21,999', '₹37,999']);
   await expect(page.locator('.p-col .tag-rec')).toHaveCount(1);
   await expect(page.locator('.p-col').nth(1)).toHaveClass(/is-rec/);
   await expect(page.locator('.p-custom')).toContainText('from ₹40,000');
-  if (info.project.name !== 'desktop') return;
+  if (!info.project.name.endsWith('desktop')) return;
   const tops = await page
     .locator('.p-col')
     .evaluateAll((cols) =>
@@ -238,7 +240,7 @@ test('without JS the summary shows the default quote and working quote links (§
 test('mobile: the summary is a 64px bottom sheet; the action bar steps aside (§13, §15)', async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== 'mobile', 'mobile only');
+  test.skip(!info.project.name.endsWith('mobile'), 'mobile only');
   await page.goto('/pricing');
   await scrollToQuote(page);
   const bar = page.locator('[data-sum-toggle]');

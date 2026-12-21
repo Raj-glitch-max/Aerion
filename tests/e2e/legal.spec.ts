@@ -10,8 +10,9 @@ const PATHS: Record<string, string> = {
   grievance: '/grievance',
 };
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
-const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop layout');
-const mobileOnly = () => test.skip(test.info().project.name !== 'mobile', 'mobile layout');
+const desktopOnly = () =>
+  test.skip(!test.info().project.name.endsWith('desktop'), 'desktop layout');
+const mobileOnly = () => test.skip(!test.info().project.name.endsWith('mobile'), 'mobile layout');
 
 for (const doc of legal.DOCS) {
   const path = PATHS[doc.key] ?? '';

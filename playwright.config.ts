@@ -29,13 +29,15 @@ export default defineConfig({
       testIgnore: /hero3d\.spec|motion\/(doherty|frames)\.spec|visual\//,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    // §20.2/§20.3 cross-browser pass (Phase 14). Opt in with XBROWSER=1 once the host has the
-    // browsers' system libraries (`sudo npx playwright install-deps`); see PROGRESS blockers
+    // §20.2 cross-browser pass: the e2e, content and axe suites in Firefox and WebKit at 1440 and
+    // 390 (XBROWSER=1). The timing, frame and WebGL specs use Chromium-only CDP throttling and
+    // SwiftShader, so they stay on Chromium.
     ...(process.env['XBROWSER']
       ? (['firefox', 'webkit'] as const).flatMap((b) => [
           {
             name: `${b}-desktop`,
-            testMatch: /e2e\/(smoke|components|craft|motion|legal|pricing|interactions)\.spec/,
+            testMatch: /(e2e|content|a11y)\/.*\.spec/,
+            testIgnore: /hero3d|widows/,
             use: {
               ...devices[b === 'firefox' ? 'Desktop Firefox' : 'Desktop Safari'],
               viewport: { width: 1440, height: 900 },
@@ -43,11 +45,16 @@ export default defineConfig({
           },
           {
             name: `${b}-mobile`,
-            testMatch: /e2e\/(smoke|components|craft|motion)\.spec/,
+            testMatch: /(e2e|content|a11y)\/.*\.spec/,
+            testIgnore: /hero3d|widows/,
             use:
               b === 'webkit'
-                ? { ...devices['iPhone 14'] }
-                : { browserName: 'firefox' as const, viewport: { width: 390, height: 844 } },
+                ? { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } }
+                : {
+                    browserName: 'firefox' as const,
+                    viewport: { width: 390, height: 844 },
+                    hasTouch: true,
+                  },
           },
         ])
       : []),

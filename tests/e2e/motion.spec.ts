@@ -17,7 +17,7 @@ const PAGES = [
   '/privacy',
   KS,
 ];
-const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');
+const desktopOnly = () => test.skip(!test.info().project.name.endsWith('desktop'), 'desktop only');
 
 const ready = async (page: Page) =>
   expect(page.locator('html')).toHaveClass(/motion-ready/, { timeout: 5000 });
@@ -97,7 +97,7 @@ test('no JS: nothing hidden', async ({ browser }) => {
 test('Lenis: on with a fine pointer, off on touch (§8.4, §8.20)', async ({ page }) => {
   await page.goto(KS);
   await ready(page);
-  const isDesktop = test.info().project.name === 'desktop';
+  const isDesktop = test.info().project.name.endsWith('desktop');
   if (isDesktop) await expect(page.locator('html')).toHaveClass(/\blenis\b/);
   else await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
 });
@@ -165,8 +165,13 @@ test('night scrub: variables follow the boundary; nav turns night (§8.9)', asyn
     const el = document.getElementById('mocks');
     if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.5);
   });
-  await expect.poll(async () => Number(await v('--night-t'))).toBeGreaterThan(0.3);
-  expect(Number(await v('--night-t'))).toBeLessThan(0.7);
+  // poll the whole band: "> .3" alone was already true from the previous position (t = 1)
+  await expect
+    .poll(async () => {
+      const t = Number(await v('--night-t'));
+      return t > 0.3 && t < 0.7;
+    })
+    .toBe(true);
 });
 
 test('night scrub: no heading in the reading position mid-scrub (§8.9.7)', async ({ page }) => {

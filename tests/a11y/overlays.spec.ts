@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 test('axe: mega panel open (desktop)', async ({ page }) => {
-  test.skip(test.info().project.name !== 'desktop');
+  test.skip(!test.info().project.name.endsWith('desktop'));
   await page.goto('/dev/kitchen-sink');
   await page.locator('[data-mega-trigger]').click();
   await expect(page.locator('#mega')).toBeVisible();
@@ -16,7 +16,7 @@ test('axe: mega panel open (desktop)', async ({ page }) => {
 });
 
 test('axe: mobile menu open (mobile)', async ({ page }) => {
-  test.skip(test.info().project.name !== 'mobile');
+  test.skip(!test.info().project.name.endsWith('mobile'));
   await page.goto('/dev/kitchen-sink');
   await page.locator('[data-menu-trigger]').click();
   await expect(page.locator('#menu')).toBeVisible();

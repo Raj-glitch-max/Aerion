@@ -74,6 +74,10 @@ for (const { path, key, page: pageKey } of PAGES) {
     }) => {
       await page.goto(path);
       const sec = page.locator('#top');
+      // the heading reveal splits lines (copying data-h onto a piece) until it reverts: wait for
+      // the split (is-in) and then for the revert
+      await expect(page.locator('#v-h1')).toHaveClass(/is-in/);
+      await expect(page.locator('#v-h1 .ln-line')).toHaveCount(0);
       const enSize = await page
         .locator('#v-h1 [data-h="h1a"]')
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -94,6 +98,7 @@ for (const { path, key, page: pageKey } of PAGES) {
         });
       }
       // 104% of the Latin size (§4.4), and English labels keep their own lang
+      await expect(page.locator('#v-h1 .ln-line')).toHaveCount(0);
       const hiSize = await page
         .locator('#v-h1 [data-h="h1a"]')
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));

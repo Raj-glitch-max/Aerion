@@ -10,6 +10,10 @@ test('the last two words of a heading stay together; breaks and single words are
     '<h1>Get found.<br><span class="hw">Get <span class="sr">booked.</span></span> </h1>',
   );
   expect(widows('<h2>Word</h2>')).toBe('<h2>Word</h2>');
+  // a serif accent word starts the pair: wrap from its tag (Firefox broke after it)
+  expect(widows('<h1>\nFixed prices. <span class="sr">No</span> surprises.\n</h1>')).toBe(
+    '<h1>\nFixed prices. <span class="hw"><span class="sr">No</span> surprises.</span>\n</h1>',
+  );
   expect(widows('<h3><span>One</span> two</h3>')).toBe('<h3><span>One</span> two</h3>');
   expect(widows('<h2>on the <span class="sr">map and more</span></h2>')).toBe(
     '<h2>on the <span class="sr">map and more</span></h2>',

@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Phase 2: keyboard and behaviour for every §7 component (§16.1, §20.3).
 const KS = '/dev/kitchen-sink';
-const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop layout');
-const mobileOnly = () => test.skip(test.info().project.name !== 'mobile', 'mobile layout');
+const desktopOnly = () =>
+  test.skip(!test.info().project.name.endsWith('desktop'), 'desktop layout');
+const mobileOnly = () => test.skip(!test.info().project.name.endsWith('mobile'), 'mobile layout');
 const scrollTo = (page: Page, y: number) => page.evaluate((v) => window.scrollTo(0, v), y);
 
 test.describe('nav (§7.2)', () => {

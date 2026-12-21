@@ -25,7 +25,7 @@ test('5 sections in order with their headings (§14.5)', async ({ page }) => {
   await expect(page.locator('#ab-where-h')).toHaveText('Across India.');
 });
 
-test('founders: portrait or initials tile, name, role, full bio, leads (FA §1.1)', async ({
+test('founders: monogram, name, role, full bio, leads; no photos (FA §1.1, D-122)', async ({
   page,
 }) => {
   await page.goto('/about');
@@ -36,16 +36,10 @@ test('founders: portrait or initials tile, name, role, full bio, leads (FA §1.1
     await expect(c.locator('.ab-role')).toHaveText(f.monoRole);
     await expect(c.locator('.ab-founder-t > p')).toHaveText(f.bio);
     expect((await c.locator('.ab-leads li').allTextContents()).map(norm)).toEqual(f.leads);
-    const port = c.locator('.ab-port');
-    const box = (await port.boundingBox()) ?? { width: 0, height: 0 };
-    expect(Math.round(box.width)).toBe(220);
-    expect(Math.round((box.height / box.width) * 100) / 100).toBe(1.25);
-    // no photo supplied yet: the initials tile, never a broken image
-    if ((await port.locator('img').count()) === 0) {
-      await expect(port).toHaveClass(/fp-tile/);
-      await expect(port.locator('.fp-init')).toHaveText(f.initials);
-      await expect(port.locator('.fp-init')).toHaveAttribute('aria-label', f.photoAlt);
-    }
+    const mono = c.locator('.fm');
+    await expect(mono).toHaveText(f.initials);
+    await expect(mono).toHaveAttribute('aria-hidden', 'true');
+    await expect(c.locator('img')).toHaveCount(0);
   }
   await expect(page.locator('.ab-founder a')).toHaveCount(0); // no LinkedIn or GitHub (FA §3)
   expect((await page.locator('.ab-split dd').allTextContents()).map(norm)).toEqual([

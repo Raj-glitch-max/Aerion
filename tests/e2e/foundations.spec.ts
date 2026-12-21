@@ -11,14 +11,17 @@ const css = (page: Page, sel: string, prop: string, pseudo?: string) =>
 
 test.describe('type scale (§4.1)', () => {
   test('desktop 1440', async ({ page }) => {
+    // static values: no reveal (SplitText detaches .sr mid-reveal; Firefox then reads '')
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(KS);
-    expect(await css(page, '.d1', 'font-size')).toBe('103.68px'); // 7.2vw of 1440
+    // engines round vw sizes differently (103.667px in Firefox, 66.239998px in WebKit)
+    expect(parseFloat(await css(page, '.d1', 'font-size'))).toBeCloseTo(103.68, 1); // 7.2vw of 1440
     expect(await css(page, '.d1', 'font-weight')).toBe('580');
     expect(parseFloat(await css(page, '.d1', 'letter-spacing'))).toBeCloseTo(-0.045 * 103.68, 1);
     expect(await css(page, '.d1', 'font-family')).toMatch(/^Geist/);
-    expect(await css(page, '#type-h', 'font-size')).toBe('66.24px'); // 4.6vw
-    expect(await css(page, '.eb', 'font-family')).toMatch(/^"Geist Mono"/);
+    expect(parseFloat(await css(page, '#type-h', 'font-size'))).toBeCloseTo(66.24, 1); // 4.6vw
+    expect(await css(page, '.eb', 'font-family')).toMatch(/^"?Geist Mono"?,/);
     expect(await css(page, '.eb', 'text-transform')).toBe('uppercase');
     expect(await css(page, 'body', 'font-size')).toBe('17px');
     expect(await css(page, '.sr', 'color')).toBe('rgb(217, 64, 14)');
@@ -26,6 +29,8 @@ test.describe('type scale (§4.1)', () => {
   });
 
   test('mobile 390', async ({ page }) => {
+    // static values: no reveal (SplitText detaches .sr mid-reveal; Firefox then reads '')
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(KS);
     expect(await css(page, '.d1', 'font-size')).toBe('48px');
@@ -38,7 +43,7 @@ test.describe('type scale (§4.1)', () => {
     await page.goto(KS);
     const h = '[lang="mr"] h3';
     expect(await css(page, h, 'letter-spacing')).toMatch(/^(0px|normal)$/);
-    expect(await css(page, h, 'font-family')).toMatch(/^"Noto Sans Devanagari"/);
+    expect(await css(page, h, 'font-family')).toMatch(/^"?Noto Sans Devanagari"?,/);
     const p = page.locator('[lang="hi"] p:not(.eb)');
     const lh = await p.evaluate((el) => getComputedStyle(el).lineHeight);
     const fs = await p.evaluate((el) => getComputedStyle(el).fontSize);
@@ -65,7 +70,17 @@ test.describe('fonts (§4.6)', () => {
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
     expect(await page.locator('link[rel=preload][as=font]').count()).toBe(1);
-    expect(homeFonts.some((u) => u.includes('devanagari'))).toBe(true);
+    // Firefox serves the face from its cache on this second navigation without a request event,
+    // so read the face's own status
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.fonts].some(
+            (f) => /Noto Sans Devanagari/.test(f.family) && f.status === 'loaded',
+          ),
+        ),
+      )
+      .toBe(true);
   });
 });
 
@@ -73,8 +88,16 @@ test.describe('paper grain (§6.2)', () => {
   test('on at ≥768px, off below', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(KS);
-    expect(await css(page, 'body', 'background-image')).toContain('/textures/paper-grain.png');
-    expect(await css(page, 'body', 'background-size')).toBe('192px 192px');
+    // under the night scrub (html.scrub, set once the motion bundle runs) the grain moves to
+    // body::before so it can fade. Let the bundle settle, then read the layer in one pass.
+    await expect(page.locator('html')).toHaveClass(/motion-ready/);
+    const grain = await page.evaluate(() => {
+      const scrub = document.documentElement.classList.contains('scrub');
+      const cs = getComputedStyle(document.body, scrub ? '::before' : null);
+      return { scrub, image: cs.backgroundImage, size: cs.backgroundSize };
+    });
+    expect(grain.image, JSON.stringify(grain)).toContain('/textures/paper-grain.png');
+    expect(grain.size).toBe('192px 192px');
     await page.setViewportSize({ width: 767, height: 900 });
     expect(await css(page, 'body', 'background-image')).toBe('none');
   });

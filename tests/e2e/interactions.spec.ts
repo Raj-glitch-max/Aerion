@@ -152,7 +152,7 @@ test.describe('story (§8.10)', () => {
   test('desktop with motion: pins, steps follow scroll, Next/step rows jump', async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== 'desktop', 'desktop only');
+    test.skip(!info.project.name.endsWith('desktop'), 'desktop only');
     await page.goto('/');
     await ready(page);
     const story = page.locator('#story');
@@ -189,7 +189,7 @@ test.describe('story (§8.10)', () => {
   });
 
   test('mobile: snap track with a rail that follows scrollLeft', async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile', 'mobile only');
+    test.skip(!info.project.name.endsWith('mobile'), 'mobile only');
     await page.goto('/');
     const track = page.locator('[data-story-track]');
     await track.scrollIntoViewIfNeeded();
@@ -217,7 +217,7 @@ test.describe('work track (§8.11)', () => {
   test('desktop with motion: pinned, vertical scroll moves the cards, rail fills', async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== 'desktop', 'desktop only');
+    test.skip(!info.project.name.endsWith('desktop'), 'desktop only');
     await page.goto('/');
     await ready(page);
     const sec = page.locator('#work');

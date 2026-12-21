@@ -102,10 +102,11 @@ test.describe('homepage structure', () => {
     await expect(page.locator('#pricing .is-rec')).toContainText('Clinic Growth Kit');
   });
 
-  test('who-it-is-for tabs swap the browser mock', async ({ page, isMobile }) => {
+  test('who-it-is-for tabs swap the browser mock', async ({ page }) => {
     await page.goto('/');
     const tab1 = home.TABS[1] ?? { name: '', h: '' };
-    if (!isMobile) {
+    // by width, not isMobile (Firefox has no mobile emulation)
+    if ((page.viewportSize()?.width ?? 1440) >= 1024) {
       // ≥1024: the MP §6.3 image accordion (WHO_STYLE "accordion")
       await page.locator('#whoa-tab-1').click();
       await expect(page.locator('[data-who]')).toHaveAttribute('data-active', '1');
@@ -149,7 +150,7 @@ test.describe('homepage mobile', () => {
   test('hero h1, both buttons and the microline sit above the fold at 390×844', async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== 'mobile', 'mobile only');
+    test.skip(!info.project.name.endsWith('mobile'), 'mobile only');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     for (const loc of [
@@ -203,7 +204,7 @@ test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({
 });
 
 test('phones get the SVG and never download the poster (§10.1)', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobile', 'mobile only');
+  test.skip(!info.project.name.endsWith('mobile'), 'mobile only');
   const imgs: string[] = [];
   page.on('request', (r) => r.url().includes('maquette-poster') && imgs.push(r.url()));
   await page.goto('/');

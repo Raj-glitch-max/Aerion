@@ -89,7 +89,7 @@ test('/work without JS: every card shows, filters inert', async ({ browser }) =>
 });
 
 test('/work card hover scrolls the concept page (fine pointer)', async ({ page }) => {
-  test.skip(test.info().project.name !== 'desktop', 'fine pointer only');
+  test.skip(!test.info().project.name.endsWith('desktop'), 'fine pointer only');
   await page.goto('/work');
   const card = page.locator('.wk-card').first();
   await card.scrollIntoViewIfNeeded();
