@@ -14,7 +14,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "pretest": "astro build",
-    "test": "playwright test e2e",
+    "test": "playwright test e2e content motion",
     "pretest:a11y": "astro build",
     "test:a11y": "playwright test a11y",
     "prelhci": "astro build",

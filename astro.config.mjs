@@ -13,6 +13,8 @@ const EXCLUDE = /\/(dev\/|404)/;
 export default defineConfig({
   site: SITE,
   output: 'static',
+  // MP §3.3: hover or focus fetches the next page's HTML (no prerender speculation)
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) })],
   // Images are optimised at build time (no Cloudflare Images binding); prerendering runs in Node.
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),

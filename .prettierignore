@@ -16,3 +16,5 @@ test-results
 .lighthouseci
 .claude
 docs/*.md
+AERION_FINAL_ANSWERS.md
+AERION_MOTION_POLISH.md
