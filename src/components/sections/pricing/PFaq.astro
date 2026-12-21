@@ -11,6 +11,6 @@ const items = pricing.FAQ.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
     Pricing questions, <span class="sr">answered</span>.
   </h2>
   <div class="p-full" data-reveal="row">
-    <Accordion id="pfaq" items={items} page="pricing" />
+    <Accordion id="pfaq" items={items} page="pricing" ld />
   </div>
 </Section>

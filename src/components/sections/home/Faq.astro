@@ -1,18 +1,9 @@
 ---
-/** §12.12 FAQ: sticky heading, accordion (first open), FAQPage JSON-LD. */
+/** §12.12 FAQ: sticky heading, accordion (first open), FAQPage JSON-LD (Accordion `ld`). */
 import Section from '../../layout/Section.astro';
 import Accordion from '../../ui/Accordion.astro';
 import home from '@content/home.json';
 const items = home.FAQ.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
-const ld = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: items.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
 ---
 
 <Section id="faq" n={12} total={14} label="QUESTIONS" class="h-faq" labelledby="faq-h">
@@ -22,7 +13,6 @@ const ld = {
     </h2>
   </div>
   <div class="h-faq-r" data-reveal="row">
-    <Accordion id="faq" items={items} />
+    <Accordion id="faq" items={items} ld />
   </div>
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(ld)} />
 </Section>

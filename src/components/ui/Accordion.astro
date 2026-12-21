@@ -4,14 +4,17 @@
  * visible (components.css), so nothing is locked away before scripts load.
  */
 import { pad2 } from '../../lib/format';
+import { faqLd, ldJson } from '../../data/seo';
 interface Props {
   items: { q: string; a: string }[];
   id: string;
   /** page key for the `faq_open{page,index}` event (§17.5) */
   page?: string;
   class?: string;
+  /** emit FAQPage JSON-LD for these items (§18: every FAQ) */
+  ld?: boolean;
 }
-const { items, id, page = 'home', class: cls } = Astro.props;
+const { items, id, page = 'home', class: cls, ld = false } = Astro.props;
 ---
 
 <div class:list={['faq', cls]} data-acc data-page={page}>
@@ -67,3 +70,4 @@ const { items, id, page = 'home', class: cls } = Astro.props;
     );
   });
 </script>
+{ld && <script type="application/ld+json" is:inline set:html={ldJson(faqLd(items))} />}
