@@ -1,6 +1,10 @@
 ---
-/** §7.22 Footer (night, every page). The index row shows on Home only (`14 / 14`). */
-import { CONTACT, FOOTER_COLS } from '../../data/site';
+/**
+ * §7.22 Footer (night, every page), from content/site.json. The index row shows on Home only
+ * (`14 / 14`). Base row: the status line, then "© {year} AERION" and the sign-off (FA §1.4, §1.5).
+ */
+import { FOOTER_COLS } from '../../data/site';
+import { STATUS_LINE, SIGNOFF, EMAIL_HREF, copyright } from '../../lib/site';
 import Icon from '../ui/Icon.astro';
 import SectionIndex from './SectionIndex.astro';
 
@@ -8,8 +12,6 @@ interface Props {
   index?: { n: number; total: number } | undefined;
 }
 const { index } = Astro.props;
-const year = new Date().getFullYear();
-const legalLine = `AERION is a founder-run business operated by ${CONTACT.founders[0]} and ${CONTACT.founders[1]}, Pune, Maharashtra. Not yet incorporated.`;
 ---
 
 <footer class="ft nt" data-footer>
@@ -20,6 +22,13 @@ const legalLine = `AERION is a founder-run business operated by ${CONTACT.founde
         <div class="ftl">
           <p class="eb">{c.head}</p>
           <ul role="list">
+            {c.email && (
+              <li>
+                <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="footer">
+                  {c.email}
+                </a>
+              </li>
+            )}
             {c.links.map((l) => (
               <li>
                 <a class="ln" href={l.href}>
@@ -27,11 +36,6 @@ const legalLine = `AERION is a founder-run business operated by ${CONTACT.founde
                 </a>
               </li>
             ))}
-            {c.head === 'Contact' && (
-              <li>
-                <span class="ft-hours">{CONTACT.hours}</span>
-              </li>
-            )}
           </ul>
         </div>
       ))}
@@ -42,12 +46,15 @@ const legalLine = `AERION is a founder-run business operated by ${CONTACT.founde
   </div>
   <div class="w">
     <div class="ft-bottom">
-      <p>{legalLine}</p>
+      <p>{STATUS_LINE}</p>
       <p>
-        © {year} AERION ·
+        {copyright()} ·
         <button type="button" class="ln ft-top" data-top>
           Back to top <Icon name="arrow-up" size={14} />
         </button>
+      </p>
+      <p class="ft-sign" data-signoff>
+        {SIGNOFF}
       </p>
     </div>
   </div>
