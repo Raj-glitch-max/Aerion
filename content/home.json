@@ -29,8 +29,8 @@
       "answers": [
         "",
         "We're open Mon–Sat, 10 am–2 pm and 5–9 pm. Closed on Sunday.",
-        "Consultation is ₹[500]. Cleaning starts at ₹[1,200].",
-        "[Address], Kothrud, Pune. Tap here for directions."
+        "Consultation is ₹500. Cleaning starts at ₹1,200.",
+        "12 Station Road, near the main market. Tap here for directions."
       ],
       "again": "Start over",
       "online": "Assistant · online",
@@ -65,8 +65,8 @@
       "answers": [
         "",
         "सोमवार ते शनिवार, सकाळी 10 ते 2 आणि संध्याकाळी 5 ते 9. रविवारी बंद.",
-        "कन्सल्टेशन ₹[500]. क्लीनिंग ₹[1,200] पासून.",
-        "[पत्ता], कोथरूड, पुणे. दिशा पाहण्यासाठी इथे टॅप करा."
+        "कन्सल्टेशन ₹500. क्लीनिंग ₹1,200 पासून.",
+        "12 स्टेशन रोड, मुख्य बाजाराजवळ. दिशा पाहण्यासाठी इथे टॅप करा."
       ],
       "again": "पुन्हा सुरू करा",
       "online": "असिस्टंट · ऑनलाइन",
@@ -101,8 +101,8 @@
       "answers": [
         "",
         "हम सोमवार से शनिवार, सुबह 10 से 2 और शाम 5 से 9 बजे तक खुले हैं। रविवार बंद।",
-        "कंसल्टेशन ₹[500]। सफ़ाई ₹[1,200] से शुरू।",
-        "[पता], कोथरूड, पुणे। रास्ता देखने के लिए यहाँ टैप करें।"
+        "कंसल्टेशन ₹500। सफ़ाई ₹1,200 से शुरू।",
+        "12 स्टेशन रोड, मुख्य बाज़ार के पास। रास्ता देखने के लिए यहाँ टैप करें।"
       ],
       "again": "फिर से शुरू करें",
       "online": "असिस्टेंट · ऑनलाइन",
@@ -165,7 +165,7 @@
         },
         {
           "a": "Consultation",
-          "b": "₹[500]"
+          "b": "₹500"
         },
         {
           "a": "Next free slot",
@@ -215,11 +215,11 @@
       "rows": [
         {
           "a": "Misal pav",
-          "b": "₹[120]"
+          "b": "₹120"
         },
         {
           "a": "Thalipeeth",
-          "b": "₹[140]"
+          "b": "₹140"
         },
         {
           "a": "Table for 4",
@@ -238,7 +238,7 @@
       ],
       "link": "Talk to us →",
       "mockTag": "Services concept",
-      "mockH": "AC service in Baner",
+      "mockH": "AC service, same day",
       "rows": [
         {
           "a": "Missed call",
@@ -311,7 +311,7 @@
     ],
     [
       "What do I need to give you?",
-      "Your logo, photos (or we shoot them), doctor or course details, timings and fees. One 30-minute call covers it."
+      "Your logo, photos (or we shoot them), doctor or course details, timings and fees. One email covers it."
     ],
     [
       "Can the website and WhatsApp assistant work in Marathi or Hindi?",
@@ -319,7 +319,7 @@
     ],
     [
       "What does WhatsApp automation cost to run?",
-      "Meta charges per message; a reminder costs around 12 paise plus GST at its current India rate. We pass this through at cost."
+      "Meta charges per message; a reminder costs around 12 paise plus GST at its current India rate."
     ],
     [
       "Do you store patient or student data?",
@@ -330,25 +330,25 @@
       "You review the site once before launch and we fix what's in scope. The balance is due only when you approve the launch."
     ],
     [
-      "Do you work outside Pune?",
-      "Yes, anywhere in Maharashtra. Calls and WhatsApp work everywhere."
+      "Where do you work?",
+      "Across India. We work remotely with startups, small and medium-sized businesses and organizations throughout the country."
     ]
   ],
   "WORK": [
     {
-      "title": "Smile Dental, Kothrud",
+      "title": "Smile Dental",
       "vert": "Clinic",
       "name": "Smile Dental",
       "nav": "Doctors · Services · Visit",
-      "hero": "Gentle dental care in Kothrud.",
+      "hero": "Gentle dental care, close to home.",
       "cta": "Book on WhatsApp",
       "bg": "#F5F3EE",
       "fg": "#0B0B0A"
     },
     {
-      "title": "[Name] Classes, Karve Nagar",
+      "title": "Example Classes",
       "vert": "Coaching",
-      "name": "[Name] Classes",
+      "name": "Example Classes",
       "nav": "Courses · Batches · Results",
       "hero": "JEE and NEET batches that fit school hours.",
       "cta": "Book a demo class",
@@ -356,7 +356,7 @@
       "fg": "#F2EFE8"
     },
     {
-      "title": "Align Physio, Baner",
+      "title": "Align Physio",
       "vert": "Physiotherapy",
       "name": "Align Physio",
       "nav": "Treatments · Team · Visit",

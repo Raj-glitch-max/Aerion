@@ -68,15 +68,15 @@
       "done": "[fn] (a) => \"Confirmed ✓ \" + a[1] + \" \" + a[2] + \" with \" + a[0] + \".\\nWe'll remind you a day before.\"",
       "answers": [
         "We're open Mon–Sat, 10 am–2 pm and 5–9 pm. Closed on Sunday.",
-        "Consultation is ₹[500]. Cleaning starts at ₹[1,200].",
-        "[Address], Kothrud, Pune. Tap here for directions."
+        "Consultation is ₹500. Cleaning starts at ₹1,200.",
+        "12 Station Road, near the main market. Tap here for directions."
       ],
       "cta": "Want this for your clinic?"
     },
     "coaching": {
-      "name": "[Name] Classes",
-      "initial": "N",
-      "hi": "Namaste! Welcome to [Name] Classes (concept). How can I help?",
+      "name": "Example Classes",
+      "initial": "E",
+      "hi": "Namaste! Welcome to Example Classes (concept). How can I help?",
       "menu": [
         "Book a demo class",
         "Batch timings",
@@ -106,15 +106,15 @@
       "done": "[fn] (a) => \"Booked ✓ \" + a[0] + \" demo class, \" + a[1] + \" \" + a[2] + \".\\nWe'll remind you the day before.\"",
       "answers": [
         "Morning batch 7:00–9:00, evening batch 5:30–7:30, Monday to Saturday.",
-        "JEE 2028: ₹[amount] a year, in [3] instalments.",
-        "[Address], Karve Nagar, Pune. Tap here for directions."
+        "JEE 2028: ₹60,000 a year, in 3 instalments.",
+        "7 College Road, near the bus stand. Tap here for directions."
       ],
       "cta": "Want this for your institute?"
     },
     "restaurant": {
-      "name": "[Name] Kitchen",
-      "initial": "K",
-      "hi": "Namaste! Welcome to [Name] Kitchen (concept). How can I help?",
+      "name": "Example Kitchen",
+      "initial": "E",
+      "hi": "Namaste! Welcome to Example Kitchen (concept). How can I help?",
       "menu": [
         "Book a table",
         "Today's menu",
@@ -144,9 +144,9 @@
       ],
       "done": "[fn] (a) => \"Table for \" + a[0] + \" booked ✓ \" + a[1] + \" at \" + a[2] + \".\\nSee you then!\"",
       "answers": [
-        "Today's specials: misal pav, thalipeeth, puran poli. Full menu: [link]",
+        "Today's specials: misal pav, thalipeeth, puran poli.",
         "Open daily, 12–3 pm and 7–11 pm.",
-        "[Address], Baner, Pune. Tap here for directions."
+        "21 Lake Road, opposite the garden. Tap here for directions."
       ],
       "cta": "Want this for your restaurant?"
     }
@@ -174,7 +174,15 @@
     ],
     [
       "What does it cost to run?",
-      "Setup is a one-time fixed price. Meta charges per message, around 12 paise plus GST per reminder at the current India rate, passed through at cost."
+      "Setup is a one-time fixed price. Meta charges per message, around 12 paise plus GST per reminder at the current India rate."
     ]
-  ]
+  ],
+  "META": {
+    "utilityInr": 0.115,
+    "gstPercent": 18,
+    "checked": "December 2026",
+    "sourceLabel": "Meta: WhatsApp Business Platform pricing",
+    "sourceUrl": "https://developers.facebook.com/docs/whatsapp/pricing",
+    "note": "Rate per delivered utility message in India, before GST. Meta sets and can change it."
+  }
 }

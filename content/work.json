@@ -1,13 +1,13 @@
 {
   "PROJECTS": [
     {
-      "title": "Smile Dental, Kothrud",
+      "title": "Smile Dental",
       "vert": "Clinic",
       "cat": "Clinics",
       "tag": "CONCEPT PROJECT",
       "name": "Smile Dental",
       "nav": "Doctors · Services · Visit",
-      "hero": "Gentle dental care in Kothrud.",
+      "hero": "Gentle dental care, close to home.",
       "cta": "Book on WhatsApp",
       "bg": "#F5F3EE",
       "fg": "#0B0B0A",
@@ -25,7 +25,7 @@
         },
         {
           "a": "Consultation",
-          "b": "₹[500]"
+          "b": "₹500"
         },
         {
           "a": "OPD hours",
@@ -34,11 +34,11 @@
       ]
     },
     {
-      "title": "[Name] Classes, Karve Nagar",
+      "title": "Example Classes",
       "vert": "Coaching",
       "cat": "Coaching",
       "tag": "CONCEPT PROJECT",
-      "name": "[Name] Classes",
+      "name": "Example Classes",
       "nav": "Courses · Batches · Results",
       "hero": "JEE and NEET batches that fit school hours.",
       "cta": "Book a demo class",
@@ -62,12 +62,12 @@
         },
         {
           "a": "Fees",
-          "b": "₹[amount]/yr"
+          "b": "₹60,000/yr"
         }
       ]
     },
     {
-      "title": "Align Physio, Baner",
+      "title": "Align Physio",
       "vert": "Physiotherapy",
       "cat": "Clinics",
       "tag": "CONCEPT PROJECT",

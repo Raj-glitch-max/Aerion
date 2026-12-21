@@ -281,14 +281,7 @@
     [
       "Can I upgrade from Starter to Growth later?",
       "Yes. You pay the difference between the two packages, not the full price again."
-    ],
-    [
-      "Do you charge GST?",
-      "[Confirm your GST status and write the answer here.] Meta's message charges include GST, which we pass through at cost."
-    ],
-    [
-      "What if the project runs over 7 days?",
-      "If we're waiting on content from you, the clock pauses until it arrives. If the delay is on our side, [your make-good, e.g. first month of care free]."
     ]
-  ]
+  ],
+  "COMPARE_DIY_PRICE": "Monthly subscription, varies by builder"
 }

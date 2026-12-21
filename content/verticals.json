@@ -18,7 +18,7 @@
   "M": "[fn] (t, d) => ({ cls: \"bub me pop\", t, d: d || \"0s\", isBub: true })",
   "V": {
     "clinic": {
-      "eyebrow": "For clinics · Pune",
+      "eyebrow": "For clinics",
       "beaconLabel": "YOUR CLINIC · FOUND ON MAPS",
       "noun": "clinic",
       "kitName": "Clinic Growth Kit",
@@ -33,7 +33,7 @@
           "h1c": " no-shows.",
           "lead": "A fast clinic website, a Google profile that shows up in ‘near me’ searches, and WhatsApp booking with automatic reminders. Live in 7 days.",
           "cta": "Get my free clinic audit",
-          "wa": "Chat on WhatsApp",
+          "wa": "See pricing",
           "micro": "Clinic Growth Kit from ₹21,999"
         },
         "mr": {
@@ -43,7 +43,7 @@
           "h1c": " चुकलेल्या अपॉइंटमेंट.",
           "lead": "वेगवान क्लिनिक वेबसाइट, ‘जवळपास’ शोधांमध्ये दिसणारं Google प्रोफाइल, आणि आपोआप जाणाऱ्या रिमाइंडरसह WhatsApp बुकिंग. ७ दिवसांत लाइव्ह.",
           "cta": "माझं मोफत क्लिनिक ऑडिट मिळवा",
-          "wa": "WhatsApp वर बोला",
+          "wa": "किंमत पाहा",
           "micro": "क्लिनिक ग्रोथ किट ₹21,999 पासून"
         },
         "hi": {
@@ -53,14 +53,14 @@
           "h1c": " छूटी अपॉइंटमेंट।",
           "lead": "तेज़ क्लिनिक वेबसाइट, ‘near me’ सर्च में दिखने वाला Google प्रोफ़ाइल, और अपने-आप जाने वाले रिमाइंडर के साथ WhatsApp बुकिंग। 7 दिनों में लाइव।",
           "cta": "मेरा मुफ़्त क्लिनिक ऑडिट पाएँ",
-          "wa": "WhatsApp पर बात करें",
+          "wa": "कीमतें देखें",
           "micro": "क्लिनिक ग्रोथ किट ₹21,999 से"
         }
       },
       "site": {
         "brand": "Smile Dental",
         "nav": "Doctors · Services · Timings",
-        "title": "Gentle dental care in Kothrud.",
+        "title": "Gentle dental care, close to home.",
         "cta": "Book on WhatsApp",
         "rows": [
           {
@@ -165,10 +165,10 @@
         "query": "dentist near me",
         "sugg": [
           "dentist near me open now",
-          "dentist near me kothrud",
+          "dentist near me",
           "root canal near me"
         ],
-        "mapName": "Smile Dental, Kothrud",
+        "mapName": "Smile Dental",
         "mapMeta": "4.8 ★ · 126 reviews · Open until 9 pm",
         "mapAlt": "Illustrative listing: Smile Dental, 4.8 stars from 126 reviews"
       },
@@ -288,7 +288,7 @@
         }
       ],
       "proj": {
-        "title": "Smile Dental, Kothrud",
+        "title": "Smile Dental",
         "bg": "#F5F3EE",
         "fg": "#0B0B0A"
       },
@@ -324,18 +324,22 @@
         ],
         [
           "What do reminders cost to send?",
-          "Meta charges per message: around 12 paise plus GST per reminder at the current India rate. We pass it through at cost."
+          "Meta charges per message: around 12 paise plus GST per reminder at the current India rate."
         ],
         [
           "Do you store patient data?",
           "We don't store medical records. Booking details only (name, phone, time), with consent, and deleted when no longer needed."
         ]
       ],
-      "ctaSub": "Get a free audit of your clinic's Google profile, website and WhatsApp setup. Report on WhatsApp within 24 hours.",
-      "ctaBtn": "Get my free clinic audit"
+      "ctaSub": "Get a free audit of your clinic's Google profile, website and WhatsApp setup. Report by email within 24 hours.",
+      "ctaBtn": "Get my free clinic audit",
+      "careNoteSource": {
+        "label": "DPDP Rules, 2025 (PIB)",
+        "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf"
+      }
     },
     "coaching": {
-      "eyebrow": "For coaching institutes · Pune",
+      "eyebrow": "For coaching institutes",
       "beaconLabel": "YOUR INSTITUTE · DEMO CLASS BOOKED",
       "noun": "institute",
       "kitName": "Coaching Growth Kit",
@@ -350,7 +354,7 @@
           "h1c": ".",
           "lead": "Course and batch pages, demo-class booking on WhatsApp, and fee reminders that go out on their own. Live in 7 days.",
           "cta": "Get my free institute audit",
-          "wa": "Chat on WhatsApp",
+          "wa": "See pricing",
           "micro": "Coaching Growth Kit from ₹21,999"
         },
         "mr": {
@@ -360,7 +364,7 @@
           "h1c": " करा.",
           "lead": "कोर्स आणि बॅचची पेजेस, WhatsApp वर डेमो-क्लास बुकिंग, आणि आपोआप जाणारे फी रिमाइंडर. ७ दिवसांत लाइव्ह.",
           "cta": "माझं मोफत इन्स्टिट्यूट ऑडिट मिळवा",
-          "wa": "WhatsApp वर बोला",
+          "wa": "किंमत पाहा",
           "micro": "कोचिंग ग्रोथ किट ₹21,999 पासून"
         },
         "hi": {
@@ -370,12 +374,12 @@
           "h1c": " में।",
           "lead": "कोर्स और बैच पेज, WhatsApp पर डेमो-क्लास बुकिंग, और अपने-आप जाने वाले फ़ीस रिमाइंडर। 7 दिनों में लाइव।",
           "cta": "मेरा मुफ़्त इंस्टिट्यूट ऑडिट पाएँ",
-          "wa": "WhatsApp पर बात करें",
+          "wa": "कीमतें देखें",
           "micro": "कोचिंग ग्रोथ किट ₹21,999 से"
         }
       },
       "site": {
-        "brand": "[Name] Classes",
+        "brand": "Example Classes",
         "nav": "Courses · Batches · Faculty · Results",
         "title": "JEE and NEET batches that fit school hours.",
         "cta": "Book a demo class",
@@ -487,13 +491,13 @@
       "demo": {
         "query": "jee coaching near me",
         "sugg": [
-          "jee coaching karve nagar",
+          "jee coaching near me",
           "neet coaching near me",
-          "jee crash course pune"
+          "jee crash course"
         ],
-        "mapName": "[Name] Classes, Karve Nagar",
+        "mapName": "Example Classes",
         "mapMeta": "4.7 ★ · 58 reviews · Open until 8 pm",
-        "mapAlt": "Illustrative listing: [Name] Classes, 4.7 stars from 58 reviews"
+        "mapAlt": "Illustrative listing: Example Classes, 4.7 stars from 58 reviews"
       },
       "steps": [
         [
@@ -582,7 +586,7 @@
         },
         {
           "cls": "bub bot pop",
-          "t": "Fee reminder: instalment 2 of ₹[amount] is due on 20 January. Pay by UPI: [link]",
+          "t": "Fee reminder: instalment 2 of ₹20,000 is due on 20 January.",
           "d": ".9s",
           "isBub": true
         }
@@ -602,7 +606,7 @@
         }
       ],
       "proj": {
-        "title": "[Name] Classes, [area]",
+        "title": "Example Classes",
         "bg": "#0B0B0A",
         "fg": "#F2EFE8"
       },
@@ -642,10 +646,10 @@
         ],
         [
           "What does it cost to run?",
-          "The Coaching Growth Kit is ₹21,999 one-time, plus a care plan from ₹999 a month. Meta's message charges are passed through at cost."
+          "The Coaching Growth Kit is ₹21,999 one-time, plus a care plan from ₹999 a month. Meta's per-message charges are separate."
         ]
       ],
-      "ctaSub": "Get a free audit of your institute's Google profile, website and WhatsApp setup. Report on WhatsApp within 24 hours.",
+      "ctaSub": "Get a free audit of your institute's Google profile, website and WhatsApp setup. Report by email within 24 hours.",
       "ctaBtn": "Get my free institute audit"
     }
   }

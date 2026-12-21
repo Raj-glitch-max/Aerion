@@ -1,28 +1,57 @@
 {
-  "DAYS": [
-    [
-      "MON",
-      "22"
+  "hero": {
+    "eyebrow": "Contact",
+    "h1a": "Talk to the ",
+    "h1acc": "founders",
+    "h1b": ".",
+    "lead": "Send us a message or write to us by email. A founder reads every message and replies within one working day."
+  },
+  "form": {
+    "title": "Send a message",
+    "fields": [
+      {
+        "name": "name",
+        "label": "Your name",
+        "type": "text",
+        "autocomplete": "name",
+        "required": true
+      },
+      {
+        "name": "email",
+        "label": "Email",
+        "type": "email",
+        "autocomplete": "email",
+        "required": true
+      },
+      {
+        "name": "message",
+        "label": "Message",
+        "type": "textarea",
+        "max": 1000,
+        "required": true
+      }
     ],
-    [
-      "TUE",
-      "23"
-    ],
-    [
-      "WED",
-      "24"
-    ],
-    [
-      "THU",
-      "25"
-    ]
+    "consent": "I agree to be contacted about this message.",
+    "privacyLinkLabel": "Privacy policy",
+    "submit": "Send message",
+    "success": "Thanks. We'll reply within one working day."
+  },
+  "email": {
+    "label": "Email",
+    "value": "careers.aerion@gmail.com",
+    "hint": "Replies within one working day.",
+    "copy": "Copy email",
+    "copied": "Email copied"
+  },
+  "details": [
+    {
+      "label": "Area served",
+      "value": "Serving businesses across India. We work remotely with startups, small and medium-sized businesses and organizations throughout the country."
+    },
+    {
+      "label": "Email",
+      "value": "careers.aerion@gmail.com"
+    }
   ],
-  "TIMES": [
-    "10:00",
-    "11:30",
-    "12:15",
-    "3:00",
-    "4:30",
-    "6:00"
-  ]
+  "quotePrefill": "When /contact is opened from the Pricing configurator, the message field is prefilled from query parameters (selection ids only, never personal data) with the quote summary."
 }

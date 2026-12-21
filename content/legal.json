@@ -1,5 +1,6 @@
 {
-  "S": "[fn] (t, hint, subs) => ({ t, hint, subs: subs || [] })",
+  "UPDATED": "21 December 2026",
+  "VERSION": "1.0",
   "DOCS": [
     {
       "key": "privacy",
@@ -8,69 +9,84 @@
       "sections": [
         {
           "t": "Who we are",
-          "hint": "Founders' names, that AERION is not yet incorporated, address in Pune, how to contact us.",
-          "subs": []
+          "body": [
+            "AERION is a founder-run business operated by Pranav Magar and Raj. It is not yet incorporated. You can reach us at careers.aerion@gmail.com or through the contact form."
+          ]
         },
         {
           "t": "What we collect",
-          "hint": "Form fields (name, business, city, WhatsApp number), booking details handled for clients, basic site analytics.",
+          "body": [
+            "We collect only what you type into our forms, and basic visit counts.",
+            "Our site analytics don't use cookies and record page visits and button clicks without personal data."
+          ],
           "subs": [
             {
               "t": "From visitors",
-              "hint": "What the audit, contact and call forms collect.",
-              "subs": []
+              "body": [
+                "The audit form collects your business name, business type, city, an optional Google Maps link and your email address. The contact form collects your name, email address and message. We also record that you agreed to be contacted."
+              ]
             },
             {
               "t": "For clients' customers",
-              "hint": "Booking details processed on a client's behalf; no medical records.",
-              "subs": []
+              "body": [
+                "When we set up a WhatsApp assistant for a client, we handle booking details (a name, a phone number and an appointment time) on that client's behalf. The client decides what is collected and why. We don't store medical records."
+              ]
             }
           ]
         },
         {
           "t": "Why we use it",
-          "hint": "Each purpose, tied to the data it uses.",
-          "subs": []
+          "body": [
+            "We use audit details to run your audit and email you the report. We use contact details to reply to your message. We don't sell your details or add you to a mailing list."
+          ]
         },
         {
           "t": "Consent and withdrawing it",
-          "hint": "How consent is given, and how to withdraw it as easily.",
-          "subs": []
+          "body": [
+            "We contact you only because you asked us to, by submitting a form with the consent box ticked. You can withdraw consent at any time by emailing careers.aerion@gmail.com. Withdrawing is as easy as giving it, and we'll confirm when it's done."
+          ]
         },
         {
           "t": "Who we share it with",
-          "hint": "Processors such as hosting, database, WhatsApp Business Platform and payment provider; no selling of data.",
-          "subs": []
+          "body": [
+            "We use Cloudflare to host this site and to run our form endpoints and spam protection, Supabase to store form submissions in India (Mumbai), and an email service to tell us about new submissions. They process data for us. We don't sell your data or share it for advertising."
+          ]
         },
         {
           "t": "How long we keep it",
-          "hint": "Retention period for each kind of data, then deletion.",
-          "subs": []
+          "body": [
+            "We keep form submissions only as long as we need them to reply to you and, if you become a client, to run your project. After that we delete them. You can ask us to delete yours at any time."
+          ]
         },
         {
           "t": "Your rights",
-          "hint": "Access, correction, erasure and grievance redressal, and how to use each.",
-          "subs": []
+          "body": [
+            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. Email careers.aerion@gmail.com and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
+          ]
         },
         {
           "t": "Children's data",
-          "hint": "Verifiable parental consent before processing data of anyone under 18.",
-          "subs": []
+          "body": [
+            "Our forms are for business owners, not children, and we don't knowingly collect data from anyone under 18. When a client's assistant handles data of anyone under 18, such as a coaching institute's students, we build it so that verifiable parental consent is collected first."
+          ]
         },
         {
           "t": "Security",
-          "hint": "How data is protected, and what happens after a breach.",
-          "subs": []
+          "body": [
+            "Data travels over HTTPS and is stored with access limited to the founders, and the database blocks all public access. If we find a breach that affects you, we will tell you and the authorities as the law requires."
+          ]
         },
         {
           "t": "Changes to this policy",
-          "hint": "How and when you'll be told about changes.",
-          "subs": []
+          "body": [
+            "If we change this policy we will update the date at the top. For material changes we will email people who have sent us their details."
+          ]
         },
         {
-          "t": "Grievance officer",
-          "hint": "Name, email and response time.",
-          "subs": []
+          "t": "Grievance contact",
+          "body": [
+            "Write to careers.aerion@gmail.com with the subject “Privacy grievance”. More detail is on the Grievance page."
+          ]
         }
       ]
     },
@@ -81,122 +97,137 @@
       "sections": [
         {
           "t": "About these terms",
-          "hint": "Who the agreement is between, and when it applies.",
-          "subs": []
+          "body": [
+            "These terms are between you and AERION, a founder-run business operated by Pranav Magar and Raj. They apply when you accept one of our written quotes."
+          ]
         },
         {
           "t": "Our services",
-          "hint": "Websites, Google profile setup, WhatsApp automation and care plans.",
-          "subs": []
+          "body": [
+            "We build websites, set up Google Business Profiles, automate WhatsApp booking, reminders and review requests, and offer monthly care plans. What you receive is the scope written in your quote."
+          ]
         },
         {
           "t": "Quotes and scope",
-          "hint": "Written scope, what counts as a change, and how changes are quoted.",
-          "subs": []
+          "body": [
+            "Every project starts with a written quote that lists the scope and the price. If you ask for something outside that scope, we send a new written quote before we do it. We never invoice for work you haven't agreed."
+          ]
         },
         {
           "t": "Payment",
-          "hint": "50% advance, balance on launch, payment methods.",
-          "subs": []
+          "body": [
+            "50% of the quoted price is due to start. The balance is due when you approve the launch."
+          ]
         },
         {
           "t": "Delivery and review",
-          "hint": "The 7-day timeline, when the clock pauses, and the review round.",
-          "subs": []
+          "body": [
+            "The timeline in your quote starts when we have the content and access we need from you. If we are waiting for you, the clock pauses until it arrives. You review the site once before launch and we fix what is in scope."
+          ]
         },
         {
           "t": "Ownership",
-          "hint": "Domain, code, content and data belong to the client after full payment.",
-          "subs": []
+          "body": [
+            "After full payment, the domain, code, content and data belong to you. The domain is in your name, and you receive the code and the logins."
+          ]
         },
         {
           "t": "Care plans",
-          "hint": "What each plan covers, minimum terms and cancellation.",
-          "subs": []
+          "body": [
+            "Care plans are monthly, and what each one covers is listed on the Pricing page. Starter Presence requires a care plan for the first 6 months. Cancellation terms for a care plan are stated in your quote."
+          ]
         },
         {
           "t": "Third-party costs",
-          "hint": "Domains, Meta message charges and paid plugins at cost.",
-          "subs": []
+          "body": [
+            "Domain renewals, Meta's per-message WhatsApp charges and any paid plugins are charged by those providers and are not part of our fixed price."
+          ]
         },
         {
           "t": "Limits of liability",
-          "hint": "What we're responsible for, and what we're not.",
-          "subs": []
+          "body": [
+            "We can't guarantee search rankings, bookings or sales, because they depend on things we don't control. Nothing in these terms limits a liability that the law does not allow to be limited."
+          ]
         },
         {
           "t": "Ending the agreement",
-          "hint": "How either side can end it, and what happens to work and data.",
-          "subs": []
+          "body": [
+            "Either of us can end the agreement by writing to the other. We hand over the finished work you have paid for, and we delete your data on request."
+          ]
         },
         {
           "t": "Governing law",
-          "hint": "Indian law; courts in Pune.",
-          "subs": []
+          "body": [
+            "These terms are governed by Indian law."
+          ]
         }
       ]
     },
     {
       "key": "refund",
-      "name": "Refund & cancellation",
+      "name": "Refund",
       "title": "Refund and cancellation policy",
       "sections": [
         {
           "t": "Advance payment",
-          "hint": "What the 50% advance covers.",
-          "subs": []
+          "body": [
+            "The advance starts your project. It is stated in your quote together with the scope."
+          ]
         },
         {
-          "t": "Cancelling before work starts",
-          "hint": "Refund terms if you cancel before the build begins.",
-          "subs": []
-        },
-        {
-          "t": "Cancelling during the build",
-          "hint": "What's refunded, and what you receive.",
-          "subs": []
+          "t": "Cancelling before or during the build",
+          "body": [
+            "Refund terms for cancelling before the build starts, or while it is under way, are written into your quote before you pay anything, so you know them in advance."
+          ]
         },
         {
           "t": "After launch",
-          "hint": "Fixes within scope versus new work.",
-          "subs": []
+          "body": [
+            "You review the site once before launch, and we fix what is in scope. The balance is due only when you approve the launch. After launch, small text and photo changes are covered by your care plan's monthly updates, and new pages or features get a fixed quote first."
+          ]
         },
         {
           "t": "Care plans",
-          "hint": "Notice period and refunds for monthly plans.",
-          "subs": []
+          "body": [
+            "Care plans are monthly. To stop one, email us. The notice period and any refund are stated in your quote."
+          ]
         },
         {
           "t": "How to request a refund",
-          "hint": "Where to write, and how long it takes.",
-          "subs": []
+          "body": [
+            "Email careers.aerion@gmail.com with your project name and the reason. We reply within one working day."
+          ]
         }
       ]
     },
     {
       "key": "grievance",
-      "name": "Grievance contact",
+      "name": "Grievance",
       "title": "Grievance contact",
       "sections": [
         {
-          "t": "Grievance officer",
-          "hint": "Name, email, phone and working hours.",
-          "subs": []
+          "t": "Who to write to",
+          "body": [
+            "Grievances about your data or our services can be sent to careers.aerion@gmail.com."
+          ]
         },
         {
           "t": "How to raise a grievance",
-          "hint": "What to include, and the channels you can use.",
-          "subs": []
+          "body": [
+            "Write to us with the subject “Grievance”. Tell us your name, how to reach you, what happened and what you would like us to do. You can also use the contact form."
+          ]
         },
         {
           "t": "Response times",
-          "hint": "Acknowledgement and resolution timelines.",
-          "subs": []
+          "body": [
+            "We acknowledge every grievance within one working day and keep you updated until it is resolved."
+          ]
         },
         {
           "t": "If you're not satisfied",
-          "hint": "Next steps, including the Data Protection Board of India where it applies.",
-          "subs": []
+          "body": [
+            "If we haven't resolved your concern, you may approach the Data Protection Board of India where the law allows."
+          ]
         }
       ]
     }
