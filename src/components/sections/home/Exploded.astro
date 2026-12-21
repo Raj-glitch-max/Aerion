@@ -1,0 +1,128 @@
+---
+/**
+ * MP §6.1 exploded view, inside Home 05 under the H2. Three isometric sheets (bottom to top:
+ * WhatsApp booking, Google profile, website), each 12 units thick, drawn with the hero's
+ * projection (30°). The markup is the exploded end state, so no-JS, reduced motion and Save-Data
+ * see it as is; `exploded.ts` scrubs from stacked to exploded. The orange axis sits behind the
+ * sheets and shows only in the gaps. Labels are HTML: positioned beside each sheet at ≥1024,
+ * a three-row list below on smaller screens.
+ */
+import polish from '../../../../content/polish.json' with { type: 'json' };
+
+const X = polish.EXPLODED;
+const CX = 240; // centre x in the viewBox
+const S = 150; // sheet side in plane units
+const T = 12; // thickness
+const GAP = 96; // end-state lift per sheet: more than the half-diamond plus thickness, so the axis shows in each gap
+const C = 0.866;
+const BASE = 290; // bottom sheet's top-face centre y
+const oy = (i: number) => BASE - i * GAP - S / 2; // plane origin y for sheet i (end state)
+const H = S / 2; // half the diamond's height
+const W = S * C; // half the diamond's width
+const plane = `matrix(${C} 0.5 ${-C} 0.5 ${CX} 0)`;
+const faces = {
+  top: `${CX},0 ${CX + W},${H} ${CX},${2 * H} ${CX - W},${H}`,
+  left: `${CX - W},${H} ${CX},${2 * H} ${CX},${2 * H + T} ${CX - W},${H + T}`,
+  right: `${CX},${2 * H} ${CX + W},${H} ${CX + W},${H + T} ${CX},${2 * H + T}`,
+};
+const star = (x: number, y: number, r: number) =>
+  Array.from({ length: 10 }, (_, k) => {
+    const a = (Math.PI / 5) * k - Math.PI / 2;
+    const rr = k % 2 ? r * 0.45 : r;
+    return `${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+// label rows sit beside each sheet's centre in the end state (percent of the viewBox height)
+const VB_H = 420;
+const top = (i: number) => (((BASE - i * GAP) / VB_H) * 100).toFixed(2);
+---
+
+<div class="xv" data-exploded>
+  <div class="xv-stage">
+    <svg
+      class="xv-svg"
+      viewBox={`0 0 480 ${VB_H}`}
+      role="img"
+      aria-label={X.aria}
+      preserveAspectRatio="xMaxYMid meet"
+    >
+      <line
+        class="xv-axis"
+        x1={CX}
+        x2={CX}
+        y1={BASE}
+        y2={BASE - 2 * GAP}
+        data-xv-axis
+        vector-effect="non-scaling-stroke"
+      ></line>
+      {[0, 1, 2].map((i) => (
+        <g
+          class="xv-s"
+          data-i={i}
+          data-xv-sheet
+          data-y0={oy(0) - i * T}
+          data-y1={oy(i)}
+          transform={`translate(0 ${oy(i)})`}
+        >
+          <polygon class="xv-l" points={faces.left} />
+          <polygon class="xv-r" points={faces.right} />
+          <polygon class="xv-t" points={faces.top} />
+          <g transform={`${plane} scale(0.75)`} class="xv-art">
+            {i === 0 && (
+              <>
+                <rect x="16" y="18" width="110" height="26" rx="6" />
+                <rect x="74" y="54" width="110" height="26" rx="6" class="xv-wa" />
+                <rect x="16" y="90" width="110" height="26" rx="6" />
+                <rect x="16" y="140" width="50" height="22" rx="11" />
+                <rect x="75" y="140" width="50" height="22" rx="11" />
+                <rect x="134" y="140" width="50" height="22" rx="11" />
+              </>
+            )}
+            {i === 1 && (
+              <>
+                <path d="M30 18a10 10 0 0 1 10 10c0 8-10 18-10 18s-10-10-10-18a10 10 0 0 1 10-10z" />
+                <rect x="52" y="22" width="120" height="12" rx="2" />
+                {[0, 1, 2, 3, 4].map((k) => (
+                  <polygon points={star(58 + k * 20, 56, 7)} class="xv-o" />
+                ))}
+                {[0, 1, 2, 3].map((k) => (
+                  <>
+                    <rect x="20" y={84 + k * 24} width="120" height="10" rx="2" />
+                    <path d={`M160 ${89 + k * 24}l5 5 9-10`} class="xv-o" />
+                  </>
+                ))}
+              </>
+            )}
+            {i === 2 && (
+              <>
+                <rect x="14" y="14" width="172" height="20" rx="3" />
+                <circle cx="24" cy="24" r="3" />
+                <circle cx="34" cy="24" r="3" />
+                <circle cx="44" cy="24" r="3" />
+                <rect x="20" y="48" width="120" height="14" rx="2" />
+                <rect x="20" y="74" width="46" height="56" rx="3" />
+                <rect x="77" y="74" width="46" height="56" rx="3" />
+                <rect x="134" y="74" width="46" height="56" rx="3" />
+                <rect x="20" y="146" width="80" height="20" rx="4" />
+              </>
+            )}
+          </g>
+          <circle class="xv-dot" cx={CX} cy={H} r="3" data-xv-dot />
+        </g>
+      ))}
+    </svg>
+    <span class="tag xv-tag">{X.tag}</span>
+  </div>
+  <ol class="xv-labels" role="list">
+    {X.layers.map((l, k) => {
+      const i = 2 - k;
+      return (
+        <li class="xv-lb" data-i={i} data-xv-label style={`--top:${top(i)}%`}>
+          <span class="eb xv-n">
+            {l.n} {l.label.toUpperCase()}
+          </span>
+          <span class="xv-line">{l.line}</span>
+        </li>
+      );
+    })}
+  </ol>
+</div>

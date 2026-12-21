@@ -5,12 +5,14 @@ import Segmented from '../../ui/Segmented.astro';
 import Browser from '../../mock/Browser.astro';
 import Icon from '../../ui/Icon.astro';
 import Counter from '../../Counter.astro';
+import Exploded from './Exploded.astro';
 ---
 
 <Section id="kit" n={5} total={14} label="WHAT YOU GET" labelledby="kit-h">
   <h2 class="h2 h-kit-h" id="kit-h" data-split>
     One kit to get you <span class="sr">found</span>.
   </h2>
+  <Exploded />
   <div class="bento h-bento">
     <div class="tile cp t-a" data-reveal="item">
       <div class="t-head">
