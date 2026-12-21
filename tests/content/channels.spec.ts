@@ -17,6 +17,9 @@ const walk = (d: string): string[] =>
   });
 const files = () => walk(DIST).filter((f) => /\.(html|js|css|txt|xml|webmanifest|json)$/.test(f));
 const pages = () => walk(DIST).filter((f) => f.endsWith('.html') && !f.includes('/dev/'));
+const devPages = () => walk(DIST).filter((f) => f.endsWith('.html') && f.includes('/dev/'));
+// places are checked in any case (a "PUNE" coordinate line once slipped through)
+const PLACES = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi)\b/i;
 
 // words that must never render (FA §8); "Pune" etc. are checked case-sensitively as words
 const BANNED = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi|Pvt|LLP|Lorem|TBD|XXXX|Founder A|Founder B)\b/;
@@ -51,12 +54,19 @@ test('no placeholders or removed places in any built page (visible text and attr
       return `${document.body.textContent ?? ''}\n${attrs.join('\n')}\n${document.title}`;
     });
     for (const line of text.split('\n')) {
-      const m = line.match(BRACKET) ?? line.match(BANNED) ?? line.match(CHANNEL_COPY);
+      const m = line.match(BRACKET) ?? line.match(BANNED) ?? line.match(PLACES) ?? line.match(CHANNEL_COPY);
       if (m) bad.push(`${f.replace(DIST, '')}: ${m[0]}  «${line.trim().slice(0, 90)}»`);
     }
   }
   await page.close();
   expect([...new Set(bad)]).toEqual([]);
+});
+
+// the /dev pages ship (noindex) and show placeholder states on purpose, but never a place or
+// a Pvt/LLP name (FA §2)
+test('no places or company forms on the /dev pages either', () => {
+  const bad = devPages().filter((f) => PLACES.test(readFileSync(f, 'utf8')) || /\b(Pvt|LLP)\b/.test(readFileSync(f, 'utf8')));
+  expect(bad).toEqual([]);
 });
 
 test('no placeholders in content strings that scripts render (bot demos, data)', () => {
