@@ -150,3 +150,32 @@ test.describe('homepage mobile', () => {
     await ctx.close();
   });
 });
+
+// §9.11 / §10.1 hero poster markup and the phone SVG (the WebGL checks live in hero3d.spec.ts)
+test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({ page }) => {
+  await page.goto('/');
+  const img = page.locator('.maq-poster img');
+  await expect(img).toHaveAttribute('fetchpriority', 'high');
+  await expect(img).toHaveAttribute('width', '1600');
+  await expect(img).toHaveAttribute('height', '1300');
+  await expect(page.locator('.maq-poster source[type="image/avif"]')).toHaveAttribute(
+    'srcset',
+    /1024w.*1600w/,
+  );
+});
+
+test('phones get the SVG and never download the poster (§10.1)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'mobile only');
+  const imgs: string[] = [];
+  page.on('request', (r) => r.url().includes('maquette-poster') && imgs.push(r.url()));
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.h-maq svg')).toBeVisible();
+  await expect(page.locator('.maq')).toBeHidden();
+  expect(imgs).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { __hero?: { mode: string } }).__hero?.mode ?? 'svg',
+    ),
+  ).toBe('svg');
+});
