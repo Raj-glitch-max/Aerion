@@ -1,0 +1,84 @@
+---
+/** §14.1 Vertical template: /clinics and /coaching-institutes from content/verticals.json → V. */
+import Base from '../layouts/Base.astro';
+import '../styles/maquette.css';
+import '../styles/vertical.css';
+import VHero from '../components/sections/vertical/VHero.astro';
+import VProblems from '../components/sections/vertical/VProblems.astro';
+import VKit from '../components/sections/vertical/VKit.astro';
+import Story from '../components/sections/Story.astro';
+import VCare from '../components/sections/vertical/VCare.astro';
+import VProject from '../components/sections/vertical/VProject.astro';
+import VFaq from '../components/sections/vertical/VFaq.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import Button from '../components/ui/Button.astro';
+import { VERTICAL_PAGES, V } from '../data/verticals';
+import { waLink } from '../lib/wa';
+
+export function getStaticPaths() {
+  return VERTICAL_PAGES.map((p) => ({ params: { vertical: p.slug }, props: { meta: p } }));
+}
+interface Props {
+  meta: (typeof VERTICAL_PAGES)[number];
+}
+const { meta } = Astro.props;
+const v = V[meta.key];
+const steps = v.steps.map(([k, t], i) => ({
+  n: String(i + 1).padStart(2, '0'),
+  k: k ?? '',
+  t: t ?? '',
+}));
+const rating = /([\d.]+) ★ · (\d+) reviews · (.+)$/.exec(v.demo.mapMeta);
+const story = {
+  query: v.demo.query,
+  suggestions: v.demo.sugg,
+  listing: {
+    name: v.demo.mapName,
+    rating: rating?.[1] ?? '',
+    reviews: rating?.[2] ?? '',
+    meta: rating?.[3] ?? '',
+  },
+  site: {
+    brand: v.site.brand,
+    title: v.site.title,
+    hours: v.site.rows.at(-1) ? `${v.site.rows.at(-1)?.a} · ${v.site.rows.at(-1)?.b}` : '',
+    people: v.site.rows.slice(0, 2),
+  },
+  chat4: v.chat4,
+  chat5: v.chat5,
+};
+---
+
+<Base page={meta.page} deva title={meta.title} description={meta.description}>
+  <VHero v={v} page={meta.page} wa={meta.wa} />
+  <VProblems v={v} />
+  <VKit v={v} />
+  <Story n={4} total={8} label={v.storyEb.toUpperCase()} steps={steps} data={story}>
+    <!-- prettier-ignore -->
+    <Fragment slot="title">From invisible to <span class="sr">booked</span>, in five moments.</Fragment>
+  </Story>
+  <VCare v={v} />
+  <VProject v={v} />
+  <VFaq v={v} page={meta.page} />
+  <CtaBand n={8} total={8} section="cta" lead={v.ctaSub} eyebrow="Free audit · 24 hours">
+    <!-- prettier-ignore -->
+    <Fragment slot="title">Let's put your {v.noun}{' '}<span class="sr">on the map.</span></Fragment>
+    <Button
+      href={`/free-audit?type=${meta.key}`}
+      arrow
+      magnetic
+      data-event="cta_audit_click"
+      data-section="cta"
+    >
+      {v.ctaBtn}
+    </Button>
+    <Button
+      href={waLink(meta.wa)}
+      variant="whatsapp"
+      data-event="whatsapp_click"
+      data-section="cta"
+    >
+      Chat on WhatsApp
+    </Button>
+  </CtaBand>
+</Base>

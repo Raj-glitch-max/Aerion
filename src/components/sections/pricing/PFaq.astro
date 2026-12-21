@@ -2,7 +2,7 @@
 /** §13.7 Pricing FAQ: six items from pricing.json FAQ, first open, two columns at ≥901px. */
 import Section from '../../layout/Section.astro';
 import Accordion from '../../ui/Accordion.astro';
-import pricing from '@content/pricing.json';
+import pricing from '@content/pricing.json' with { type: 'json' };
 const items = pricing.FAQ.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
 ---
 

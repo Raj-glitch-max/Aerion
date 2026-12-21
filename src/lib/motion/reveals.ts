@@ -37,9 +37,22 @@ function prepHeading(el: HTMLElement): (tl: gsap.core.Timeline, at: number) => v
     },
   });
   done(el);
+  // A script that rewrites the heading (vertical hero language switch) first asks for the
+  // original markup back, so split line wrappers never get mixed into new copy (D-075).
+  el.addEventListener(
+    'aerion:unsplit',
+    () => {
+      if (finished) return;
+      finished = true;
+      gsap.killTweensOf(split.lines);
+      split.revert();
+    },
+    { once: true },
+  );
   return (tl, at) =>
     tl.call(
       () => {
+        if (finished) return;
         gsap.to(split.lines, {
           yPercent: 0,
           duration: 0.8,

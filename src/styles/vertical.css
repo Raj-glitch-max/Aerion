@@ -1,0 +1,491 @@
+/* §14.1 Vertical template (/clinics, /coaching-institutes). Values follow design/Clinics.dc.html. */
+.v-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.v-head {
+  grid-column: 1 / 9;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 820px;
+}
+
+/* 01 Hero */
+.v-hero {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(64px, 7vw, 104px);
+  overflow: hidden;
+}
+.v-top {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.v-hero-text {
+  grid-column: 1 / 7;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.v-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.v-micro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.v-visual {
+  grid-column: 7 / 13;
+  align-self: center;
+  position: relative;
+  min-width: 0;
+  padding-bottom: 72px;
+}
+.v-br {
+  width: 88%;
+}
+.v-site {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 13px;
+}
+.v-br .br-body {
+  padding: 24px;
+}
+.v-site-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.v-site-top span {
+  color: var(--ink-2);
+}
+.v-site-h {
+  max-width: 16ch;
+  font-size: clamp(24px, 2.6vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.v-site-btns {
+  display: flex;
+  gap: 8px;
+}
+.v-site-cta,
+.v-site-call {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.v-site-cta {
+  align-self: flex-start;
+  background: var(--ink);
+  color: var(--paper);
+}
+.v-site-call {
+  border: 1px solid var(--ink);
+}
+.v-site-rows {
+  display: flex;
+  flex-direction: column;
+  max-width: 62%;
+}
+.v-site-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.v-site-rows b {
+  font-weight: 500;
+}
+.v-site-rows .mono {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.v-ph {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 180px;
+}
+.v-ph .ph {
+  width: 180px;
+}
+.v-ph .ps {
+  height: 320px;
+}
+.v-ph .ch {
+  height: 52px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 12px;
+}
+.v-ph .ch-av {
+  width: 26px;
+  height: 26px;
+}
+.v-ph .ch-status {
+  font-size: 10px;
+}
+.v-ph .cb {
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 10px;
+}
+.v-ph .bub {
+  max-width: 90%;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+html.motion .v-pop {
+  animation: v-pop 600ms var(--ease-out) calc(var(--d, 0s) + 600ms) backwards;
+}
+@keyframes v-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.tick {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin: 0 1px;
+}
+
+/* §10.3 mini aerial */
+.am {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  max-width: 460px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.am-svg {
+  flex: none;
+}
+.am .bcn-stem {
+  stroke-width: 1.2;
+}
+.am-glow {
+  fill: var(--signal);
+  opacity: 0.14;
+}
+.am-label {
+  padding-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+
+/* 02 Problems */
+.v-prob-cols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+.v-prob-c {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+}
+.v-n {
+  font-size: 13px;
+}
+.v-prob-t,
+.v-kit-t {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.v-prob-c p,
+.v-kit-c p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+/* 03 Kit */
+.v-kit-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.v-kit-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.v-kit-cols {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+.v-kit-c {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 200px;
+  padding: 28px;
+}
+.v-kit-t {
+  font-size: 18px;
+}
+.v-kit-c p {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* 05 Care band */
+.v-care-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.v-care-note {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-touch);
+  font-size: 12px;
+  color: var(--on-night-2);
+}
+.v-care-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--night-line);
+}
+.v-care-list li {
+  display: flex;
+  gap: 16px;
+  padding: 28px 24px 28px 0;
+  border-bottom: 1px solid var(--night-line);
+}
+.v-care-list .mono {
+  padding-top: 3px;
+  font-size: 13px;
+  color: var(--signal);
+}
+.v-care-list p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* 06 Concept project + kit column */
+.v-proj-l {
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.v-proj-br .br-body {
+  min-height: 0;
+  padding: 0;
+}
+.v-proj-site {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 16 / 8;
+  padding: clamp(20px, 3vw, 40px);
+  background: var(--paper);
+  color: var(--ink);
+}
+.v-proj-site.nt {
+  background: var(--ink);
+  color: var(--on-night);
+}
+.v-proj-site.nt .v-site-top span {
+  color: var(--on-night-2);
+}
+.v-proj-site.nt .v-site-cta {
+  background: var(--paper);
+  color: var(--ink);
+}
+.v-proj-title {
+  max-width: 14ch;
+  font-size: clamp(24px, 3.4vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.v-proj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.v-proj-meta > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.v-proj-h {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.v-proj-m {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.v-proj-link,
+.v-kitcol-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.v-kitcol {
+  grid-column: 8 / 13;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding: 32px;
+  background: var(--ink);
+}
+.v-kitcol-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.v-kitcol-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.v-kitcol-price {
+  display: block;
+  font-size: clamp(48px, 5vw, 72px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.v-kitcol-once {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--on-night-2);
+}
+.v-kitcol-rows {
+  margin: 0;
+  padding: 0;
+}
+.v-kitcol-rows li {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--night-line);
+  font-size: 15px;
+}
+.v-kitcol-rows .ic {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal);
+}
+.v-kitcol-care {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.v-kitcol-care li {
+  padding: 8px 10px;
+  border: 1px solid var(--night-line);
+  border-radius: var(--r-touch);
+  font-size: 12px;
+}
+.v-kitcol-btn {
+  margin-top: auto;
+}
+.v-kitcol-link {
+  align-self: center;
+  font-size: 15px;
+  color: var(--on-night);
+}
+
+/* 07 FAQ: two columns at ≥901px, like /pricing */
+@media (min-width: 901px) {
+  .v-faq .faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+    align-items: start;
+  }
+}
+
+/* tablet: kit 2 columns, care 2 columns */
+@media (max-width: 1100px) {
+  .v-kit-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .v-prob-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-visual {
+    padding-bottom: 48px;
+  }
+  .v-kitcol {
+    padding: 24px;
+  }
+}
+@media (max-width: 600px) {
+  .v-kit-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v-br {
+    width: 92%;
+  }
+  .v-ph,
+  .v-ph .ph {
+    width: 150px;
+  }
+  .v-ph .ps {
+    height: 270px;
+  }
+  .v-site-rows {
+    max-width: 70%;
+  }
+  .am-svg {
+    width: 130px;
+    height: auto;
+  }
+}

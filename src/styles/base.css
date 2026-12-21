@@ -295,3 +295,8 @@ main:focus {
 .nt .sh {
   box-shadow: var(--outline-night-device);
 }
+
+/* keeps a hyphenated word whole ("no-shows") */
+.nw {
+  white-space: nowrap;
+}

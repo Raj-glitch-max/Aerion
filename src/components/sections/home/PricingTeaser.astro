@@ -6,7 +6,7 @@ import Segmented from '../../ui/Segmented.astro';
 import Tag from '../../ui/Tag.astro';
 import Counter from '../../Counter.astro';
 import home from '@content/home.json';
-import pricing from '@content/pricing.json';
+import pricing from '@content/pricing.json' with { type: 'json' };
 const VERTS = [
   { key: 'clinic', label: 'Clinic' },
   { key: 'coaching', label: 'Coaching' },
