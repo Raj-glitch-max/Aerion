@@ -1,0 +1,103 @@
+---
+/**
+ * §10.4 404 aerial: the AERION mark plan as four ink blocks with the beacon (glow, dot, stem,
+ * head) on the streets between them. §8.18: under motion it wanders once (north arm → the
+ * crossing in 900ms, a 300ms pause, → the east arm in 900ms) and settles; it never loops.
+ * Without motion or JS it sits at its settled position.
+ */
+---
+
+<div
+  class="p404"
+  role="img"
+  aria-label="The AERION mark drawn as four city blocks, with an orange beacon on the street between them"
+>
+  <svg viewBox="103 103 306 306" aria-hidden="true">
+    <rect x="103" y="103" width="145" height="145" rx="9"></rect>
+    <rect x="264" y="264" width="145" height="145" rx="9"></rect>
+    <path d="M264 103H399A10 10 0 0 1 409 113V248A145 145 0 0 1 264 103Z"></path>
+    <path d="M103 264A145 145 0 0 1 248 409H113A10 10 0 0 1 103 399Z"></path>
+  </svg>
+  <div class="p404-b" aria-hidden="true" data-wander>
+    <span class="p404-glow"></span>
+    <span class="p404-dot"></span>
+    <span class="p404-stem"></span>
+    <span class="p404-head"></span>
+  </div>
+</div>
+
+<style>
+  .p404 {
+    --s: clamp(240px, 28vw, 400px);
+    /* the street centre lines sit at the middle of the mark; the arms reach 42% out */
+    --arm: calc(var(--s) * 0.42);
+    position: relative;
+    width: var(--s);
+    height: var(--s);
+  }
+  .p404 svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--ink);
+  }
+  .p404-b {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: translate(var(--arm), 0);
+  }
+  .p404-b span {
+    position: absolute;
+    display: block;
+    background: var(--signal);
+  }
+  .p404-glow {
+    top: -24px;
+    left: -24px;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--r-circle);
+    background: radial-gradient(circle, rgb(255 90 31 / 0.12), rgb(255 90 31 / 0) 70%) !important;
+  }
+  .p404-dot {
+    top: -3px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--r-circle);
+  }
+  .p404-stem {
+    top: -40px;
+    left: -0.75px;
+    width: 1.5px;
+    height: 38px;
+  }
+  .p404-head {
+    top: -50px;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+  }
+  :global(html.motion) .p404-b {
+    animation: p404-wander 2100ms 500ms both;
+  }
+  @keyframes p404-wander {
+    0% {
+      transform: translate(0, calc(var(--arm) * -1));
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    42.857% {
+      transform: translate(0, 0);
+    }
+    57.143% {
+      transform: translate(0, 0);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: translate(var(--arm), 0);
+    }
+  }
+</style>
