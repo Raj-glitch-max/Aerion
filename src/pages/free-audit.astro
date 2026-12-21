@@ -1,0 +1,271 @@
+---
+/**
+ * §14.4 /free-audit: hero with the form, the twelve checks, the sample report, three steps and
+ * "Your data". No "Book a call" in the nav and no mobile action bar (Base/Nav, §7.2). `?type=`
+ * preselects the business type (D-090). Endpoint and no-JS fallback: Phase 11.
+ */
+import Base from '../layouts/Base.astro';
+import Section from '../components/layout/Section.astro';
+import Field from '../components/ui/Field.astro';
+import Select from '../components/ui/Select.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import ReportMock from '../components/mock/ReportMock.astro';
+import fa from '../../content/free-audit.json' with { type: 'json' };
+import { CONTACT } from '../data/site';
+import '../styles/audit.css';
+
+const TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'];
+const BULLETS = [
+  'Done by an engineer, not a tool',
+  '12 checks, top 3 fixes, plain language',
+  'Useful even if you never hire us',
+];
+const STEPS = [
+  ['01 · Today', 'Submit', 'Five fields. Under a minute.'],
+  ['02 · Same or next day', 'We audit', 'Manually, by an engineer, on a real phone.'],
+  [
+    '03 · Within 24 hours',
+    'Report on WhatsApp',
+    'One page, three fixes. No sales call unless you ask.',
+  ],
+] as const;
+---
+
+<Base
+  page="free-audit"
+  title="Free website and Google profile audit — AERION | Pune"
+  description="A free audit of your Google profile, website and WhatsApp setup by an AERION engineer in Pune: twelve checks, a score and the top three fixes, on WhatsApp within 24 hours."
+>
+  <Section id="top" n={1} total={5} label="FREE AUDIT" class="fa-hero" labelledby="fa-h1" data-hero>
+    <div class="fa-hero-l">
+      <p class="eb">Free audit · no obligation</p>
+      <h1 class="fa-h1" id="fa-h1" data-split>
+        Free website and Google profile <span class="sr">audit.</span>
+      </h1>
+      <p class="lead">
+        We check how easily customers can find you, trust you and book you, and send a one-page
+        report on WhatsApp within 24 hours.
+      </p>
+      <ul class="fa-bul" role="list" data-reveal="item">
+        {BULLETS.map((b) => (
+          <li>
+            <Icon name="check" size={20} />
+            {b}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="fa-form-wrap" data-form-wrap>
+      <form
+        class="fa-form"
+        action="/api/audit"
+        method="post"
+        aria-label="Request a free audit"
+        data-validate
+        data-audit-form
+        data-wa={CONTACT.waHref}
+        novalidate
+      >
+        <input type="hidden" name="source" value="free-audit" />
+        <input type="hidden" name="interest" value="" data-interest />
+        <Field
+          label="Business name"
+          name="biz"
+          required
+          autocomplete="organization"
+          enterkeyhint="next"
+        />
+        <Select label="Business type" name="type" options={TYPES} data-type-select />
+        <Field
+          label="City"
+          name="city"
+          value="Pune"
+          autocomplete="address-level2"
+          enterkeyhint="next"
+        />
+        <Field
+          label="Google Maps link"
+          name="maps"
+          helper="Optional. Helps us find the right listing."
+          type="url"
+          inputmode="url"
+          placeholder="https://maps.app.goo.gl/…"
+          enterkeyhint="next"
+        />
+        <Field
+          label="WhatsApp number"
+          name="wa"
+          helper="The report arrives here."
+          prefix="+91"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          required
+          data-mobile
+          enterkeyhint="send"
+        />
+        <Checkbox name="consent" required>
+          <!-- prettier-ignore -->
+          <span>I agree to be contacted about my audit. <a class="ln" href="#privacy">How we use this</a>.</span>
+        </Checkbox>
+        <div>
+          <Button type="submit" arrow data-submit>
+            Get my free audit
+          </Button>
+        </div>
+      </form>
+      <div class="fa-done" data-form-done hidden>
+        <span class="fa-done-mark" aria-hidden="true">
+          <Icon name="check" size={24} sw={2} />
+        </span>
+        <h2 class="h3" tabindex="-1">
+          Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
+        </h2>
+        <p>
+          Nothing else to do. If you'd rather talk now,{' '}
+          <a class="ln" href={CONTACT.waHref} data-event="whatsapp_click" data-section="free-audit">
+            message us on WhatsApp
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="checks"
+    n={2}
+    total={5}
+    label="WHAT WE CHECK"
+    class="fa-checks"
+    labelledby="fa-checks-h"
+  >
+    <div class="fa-head">
+      <p class="eb">What we check</p>
+      <h2 class="h2" id="fa-checks-h" data-split>
+        Twelve checks, in three <span class="sr">questions.</span>
+      </h2>
+    </div>
+    <div class="cols fa-groups">
+      {fa.GROUPS.map((g) => (
+        <div class="cp fa-group" data-reveal="item">
+          <p class="eb fa-group-h">
+            {g.n} · {g.name}
+          </p>
+          <h3 class="fa-q">{g.q}</h3>
+          <ul role="list">
+            {g.items.map((i) => (
+              <li>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d={i.icon} />
+                </svg>
+                {i.t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section
+    id="report"
+    n={3}
+    total={5}
+    label="WHAT YOU GET"
+    class="fa-report paper2"
+    labelledby="fa-report-h"
+  >
+    <div class="fa-report-l">
+      <p class="eb">What you get</p>
+      <h2 class="h2" id="fa-report-h" data-split>
+        One page. Three <span class="sr">fixes.</span>
+      </h2>
+      <p class="lead" data-reveal="lead">
+        A score, a red-amber-green view of the three areas, and the three changes that would help
+        most, in order. You can make them yourself.
+      </p>
+    </div>
+    <div class="fa-report-r" data-reveal="visual">
+      <ReportMock />
+    </div>
+  </Section>
+
+  <Section
+    id="steps"
+    n={4}
+    total={5}
+    label="HOW IT WORKS"
+    class="fa-steps"
+    aria-label="How the audit works"
+  >
+    <ol class="cols fa-steps-l" role="list">
+      {STEPS.map(([eb, t, d]) => (
+        <li class="cp" data-reveal="item">
+          <span class="eb">{eb}</span>
+          <b>{t}</b>
+          <span class="fa-step-d">{d}</span>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="privacy" n={5} total={5} label="YOUR DATA" class="fa-data" labelledby="fa-data-h">
+    <div class="fa-data-in">
+      <p class="eb">Your data</p>
+      <h2 class="h3" id="fa-data-h">
+        What happens to what you send us
+      </h2>
+      <dl class="fa-dl">
+        <div>
+          <dt>What we collect</dt>
+          <dd>
+            The five fields above. Nothing from your phone or browser beyond what any website
+            receives.
+          </dd>
+        </div>
+        <div>
+          <dt>Why</dt>
+          <dd>
+            To run your audit and send you the report. We don't sell it or add you to a mailing
+            list.
+          </dd>
+        </div>
+        <div>
+          <dt>How long</dt>
+          <dd>[Retention period], then deleted, unless you become a client.</dd>
+        </div>
+        <div>
+          <dt>Deleting it</dt>
+          <dd>
+            <!-- prettier-ignore -->
+            <span>Message "delete my data" on WhatsApp or email [email], and we'll confirm when it's done. Full details in the <a class="ln" href="/privacy">privacy policy</a>.</span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </Section>
+</Base>
+
+<script>
+  import { initValidation } from '../lib/ui/validate';
+  import { initSubmit } from '../lib/ui/submit';
+  import { presetType } from '../lib/audit/preset';
+  document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach((f) => {
+    presetType(f, location.search);
+    initValidation(f);
+    initSubmit(f, { event: 'audit_form_submit', waHref: f.dataset['wa'] ?? '' });
+  });
+</script>

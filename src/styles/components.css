@@ -1833,7 +1833,13 @@ html.menu-open .mbar {
   pointer-events: none;
 }
 
-/* §8.13 submit morph */
+/* §8.13 submit morph. The label span keeps the button's own layout (text, gap, arrow). */
+.btn-l {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  white-space: nowrap;
+}
 .btn.is-busy {
   position: relative;
   justify-content: center;
