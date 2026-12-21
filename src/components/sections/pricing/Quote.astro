@@ -11,7 +11,7 @@ import Toggle from '../../ui/Toggle.astro';
 import Stepper from '../../ui/Stepper.astro';
 import Icon from '../../ui/Icon.astro';
 import { inr } from '../../../lib/format';
-import { waLink } from '../../../lib/wa';
+import { EMAIL } from '../../../lib/site';
 import {
   ADDONS,
   BASE,
@@ -20,7 +20,8 @@ import {
   CITY_EACH,
   STEP_MAX,
   quote,
-  quoteMessage,
+  encodeQuote,
+  quoteMailto,
 } from '../../../lib/pricing/quote';
 
 const state = { vert: 'clinic' as const, pkg: 1, add: {}, pages: 0, city: 0 };
@@ -150,20 +151,21 @@ const names = NAMES.clinic;
             {inr(q.balance)}
           </span>
         </p>
-        <a
-          class="btn p-send"
-          href={waLink(quoteMessage(q))}
-          target="_blank"
-          rel="noopener"
-          data-send
-        >
-          Send this quote on WhatsApp
+        <a class="btn p-send" href={`/contact?quote=${encodeQuote(state)}`} data-send>
+          Request this quote
+          <Icon name="arrow" size={18} />
         </a>
-        <a class="ln p-call" href="/contact#book" data-event="book_call_click" data-section="quote">
-          Book a 15-min call
+        <a
+          class="ln p-call"
+          href={quoteMailto(EMAIL, q)}
+          data-mail
+          data-event="email_click"
+          data-section="quote"
+        >
+          Email this quote
         </a>
         <p class="p-fine">
-          Prices exclude domain renewal and Meta message charges, both passed through at cost.
+          Prices exclude domain renewal and Meta message charges, which you pay to them directly.
         </p>
       </div>
     </aside>

@@ -7,8 +7,10 @@
  */
 import { animate, tweenNumber, reduced, EASE_OUT } from '../ui/motion-lite';
 import { track } from '../analytics';
+import { pulse } from '../motion/micro';
 import { inr } from '../format';
-import { waLink } from '../wa';
+// a named JSON import: only the address is bundled
+import { email } from '../../../content/site.json';
 import {
   ADDONS,
   BASE,
@@ -16,7 +18,8 @@ import {
   PAGE_EACH,
   included,
   quote,
-  quoteMessage,
+  encodeQuote,
+  quoteMailto,
   type QuoteState,
   type Vert,
 } from './quote';
@@ -36,6 +39,7 @@ export function initQuote(root: HTMLElement): void {
   const balEl = $('[data-balance]');
   const live = $('[data-total-live]');
   const send = $<HTMLAnchorElement>('[data-send]');
+  const mail = $<HTMLAnchorElement>('[data-mail]');
   const pagesHint = root.querySelector<HTMLElement>('#q-pages-l + [data-hint]');
   const cityHint = root.querySelector<HTMLElement>('#q-city-l + [data-hint]');
   const shown = { total: 0, advance: 0 };
@@ -117,7 +121,8 @@ export function initQuote(root: HTMLElement): void {
 
     const q = quote(s);
     renderLines(q);
-    if (send) send.href = waLink(quoteMessage(q));
+    if (send) send.href = `/contact?quote=${encodeQuote(s)}`;
+    if (mail) mail.href = quoteMailto(email, q);
     if (balEl) balEl.textContent = inr(q.balance);
     if (q.total !== prev.total || q.advance !== prev.advance) {
       void Promise.all([
@@ -166,6 +171,11 @@ export function initQuote(root: HTMLElement): void {
   send?.addEventListener('click', () => {
     const q = quote(s);
     track('configurator_quote_sent', { pkg: s.pkg, total: q.total });
+  });
+  // MP §5.1: "Email this quote" is a commit action; the click event itself is delegated (email_click)
+  mail?.addEventListener('click', () => {
+    pulse(mail);
+    track('configurator_quote_sent', { pkg: s.pkg, total: quote(s).total });
   });
 
   // ≤900px bottom sheet: collapsed to its 64px bar until opened (only with JS; §8.1)

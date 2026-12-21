@@ -70,8 +70,43 @@ export function quote(s: QuoteState): Quote {
 /** §17.3 configurator message format */
 export function quoteMessage(q: Quote): string {
   return [
-    "Hi AERION, here's my quote from your website:",
-    ...q.lines.map((l) => `• ${l.name} — ${inr(l.price)}`),
+    'Hi AERION, here is my quote from your website:',
+    ...q.lines.map((l) => `• ${l.name}: ${inr(l.price)}`),
     `Total: ${inr(q.total)} (50% to start: ${inr(q.advance)})`,
   ].join('\n');
 }
+
+/**
+ * §17.3 `/contact?quote=<ids>`: vertical, package index, extra pages, city pages, then the add-on
+ * ids, comma-separated. No personal data. `decodeQuote` checks every value against the known ids
+ * and returns null for anything it does not recognise.
+ */
+export function encodeQuote(s: QuoteState): string {
+  const add = ADDONS.filter((a) => s.add[a.id] && !included(s.pkg, a)).map((a) => a.id);
+  return [s.vert, s.pkg, clampStep(s.pages), clampStep(s.city), ...add].join(',');
+}
+
+export function decodeQuote(raw: string | null): QuoteState | null {
+  if (!raw || raw.length > 200) return null;
+  const [vert, pkg, pages, city, ...rest] = raw.split(',');
+  if (!VERTS.includes(vert as Vert)) return null;
+  const int = (v: string | undefined, max: number): number | null =>
+    v !== undefined && /^\d{1,2}$/.test(v) && Number(v) <= max ? Number(v) : null;
+  const p = int(pkg, BASE.length - 1);
+  const x = int(pages, STEP_MAX);
+  const c = int(city, STEP_MAX);
+  if (p === null || x === null || c === null) return null;
+  const ids = new Set(ADDONS.map((a) => a.id));
+  if (!rest.every((id) => ids.has(id))) return null;
+  return {
+    vert: vert as Vert,
+    pkg: p,
+    pages: x,
+    city: c,
+    add: Object.fromEntries(rest.map((id) => [id, true])),
+  };
+}
+
+/** "Email this quote" (§17.3): subject "Quote request", body = the summary */
+export const quoteMailto = (email: string, q: Quote): string =>
+  `mailto:${email}?subject=${encodeURIComponent('Quote request')}&body=${encodeURIComponent(quoteMessage(q))}`;

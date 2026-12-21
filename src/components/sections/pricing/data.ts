@@ -3,6 +3,7 @@
  * design/Pricing.dc.html (CLAUDE.md: copy not in content/ comes from the design file). Care-plan
  * values are [confirm] and the DIY price and Meta rate are [verify] (§13, LAUNCH_CHECKLIST).
  */
+import pricing from '../../../../content/pricing.json' with { type: 'json' };
 export const VERT_OPTIONS = [
   { label: 'Clinic', value: 'clinic' },
   { label: 'Coaching', value: 'coaching' },
@@ -41,7 +42,7 @@ export const COMPARE = {
   aside:
     'A DIY builder is the cheapest way online. If you have the time to do it all yourself, it might be the right call.',
   rows: [
-    ['Price', '₹149–449 / month', 'Varies widely', '₹9,999–37,999 one-time + care'],
+    ['Price', pricing.COMPARE_DIY_PRICE, 'Varies widely', '₹9,999–37,999 one-time + care'],
     [
       'Who does the work',
       'You do everything yourself',
@@ -62,10 +63,10 @@ export const COMPARE = {
 };
 
 export const COSTS = [
-  ['Domain renewal', 'At cost, yearly'],
+  ['Domain renewal', 'Yearly, paid to the registrar'],
   ['Meta WhatsApp message charges', '~12 paise + GST / reminder'],
-  ['Paid plugins or software you choose', 'At cost'],
-  ['Printing (QR standees, cards)', 'At cost'],
+  ['Paid plugins or software you choose', 'Paid to the vendor'],
+  ['Printing (QR standees, cards)', 'Paid to the printer'],
 ];
 
 export const PAYMENT = [
