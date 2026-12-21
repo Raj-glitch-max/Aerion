@@ -1,0 +1,47 @@
+---
+/** §14.2.3 Use cases, paper-2: six compartments from USES (icon, title, description). */
+import Section from '../../layout/Section.astro';
+import wa from '@content/whatsapp-automation.json' with { type: 'json' };
+---
+
+<Section
+  id="uses"
+  n={3}
+  total={9}
+  label="WHAT IT HANDLES"
+  tone="paper2"
+  class="wa-uses"
+  labelledby="uses-h"
+>
+  <div class="v-head">
+    <p class="eb" data-reveal="lead">
+      What it handles
+    </p>
+    <h2 class="h2" id="uses-h" data-split>
+      Six jobs your staff <span class="sr">shouldn't</span> do.
+    </h2>
+  </div>
+  <ul class="cols wa-uses-grid v-full" role="list">
+    {wa.USES.map((u) => (
+      <li class="cp" data-reveal="item">
+        <svg
+          class="ic"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d={u.icon} />
+        </svg>
+        <h3 class="t20">{u.t}</h3>
+        <p>{u.d}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
