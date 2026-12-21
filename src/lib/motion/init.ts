@@ -14,6 +14,7 @@ import { initStoryPin } from './story';
 import { initWorkTrack } from './work';
 import { initKit } from './kit';
 import { initPinDrop } from './pinDrop';
+import { initHero } from './hero';
 
 let started = false;
 
@@ -26,6 +27,7 @@ export async function init(): Promise<void> {
   if (!motionAllowed()) return;
   startClock();
   initAnchors();
+  initHero();
   initStoryPin();
   initWorkTrack();
   initNightScrub();
