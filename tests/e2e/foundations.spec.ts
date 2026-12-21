@@ -110,13 +110,14 @@ test.describe('grid (§5)', () => {
     await page.goto(KS);
     await expect(page.locator('.ks-vis .dk')).toBeHidden();
     await expect(page.locator('.ks-vis .mb')).toBeVisible();
-    // poll: under a loaded CI box the resize can land a frame after the first read
+    // Layout width (offsetWidth), not the painted box: a below-the-fold reveal element waits at
+    // its 0.985 start scale, which getBoundingClientRect includes (the D-074 flake)
     await expect
       .poll(
         async () =>
           new Set(
             await page.$$eval('.ks-split > div', (els) =>
-              els.map((e) => Math.round(e.getBoundingClientRect().width)),
+              els.map((e) => (e as HTMLElement).offsetWidth),
             ),
           ).size,
       )

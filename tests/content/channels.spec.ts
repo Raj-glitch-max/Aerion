@@ -21,6 +21,10 @@ const pages = () => walk(DIST).filter((f) => f.endsWith('.html') && !f.includes(
 // words that must never render (FA §8); "Pune" etc. are checked case-sensitively as words
 const BANNED = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi|Pvt|LLP|Lorem|TBD|XXXX|Founder A|Founder B)\b/;
 const BRACKET = /\[[^\]\n]{1,80}\]/;
+// FA §4 / CLAUDE.md: WhatsApp and calls are never a way to reach AERION (the product and the
+// clients' chat mockups say "Book on WhatsApp" etc., which name the client, not "us")
+const CHANNEL_COPY =
+  /\b((send|message|text|ping|write|reach|contact|tell)( it| this)?( to)? us (on|via|over|through) WhatsApp|WhatsApp us|chat (with us )?on WhatsApp|call us|book a (\d+-min )?call)\b/i;
 
 test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailto is the one address', () => {
   const bad: string[] = [];
@@ -47,7 +51,7 @@ test('no placeholders or removed places in any built page (visible text and attr
       return `${document.body.textContent ?? ''}\n${attrs.join('\n')}\n${document.title}`;
     });
     for (const line of text.split('\n')) {
-      const m = line.match(BRACKET) ?? line.match(BANNED);
+      const m = line.match(BRACKET) ?? line.match(BANNED) ?? line.match(CHANNEL_COPY);
       if (m) bad.push(`${f.replace(DIST, '')}: ${m[0]}  «${line.trim().slice(0, 90)}»`);
     }
   }
@@ -60,7 +64,7 @@ test('no placeholders in content strings that scripts render (bot demos, data)',
   const visit = (v: unknown, path: string) => {
     // "[fn] (a) => …" strings are function templates (src/lib/content.ts), not copy
     if (typeof v === 'string' && !v.startsWith('[fn]')) {
-      const m = v.match(BRACKET) ?? v.match(BANNED);
+      const m = v.match(BRACKET) ?? v.match(BANNED) ?? v.match(CHANNEL_COPY);
       if (m) bad.push(`${path}: ${m[0]}`);
     } else if (Array.isArray(v)) v.forEach((x, i) => visit(x, `${path}[${i}]`));
     else if (v && typeof v === 'object')

@@ -102,6 +102,16 @@ test('Lenis: on with a fine pointer, off on touch (§8.4, §8.20)', async ({ pag
   else await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
 });
 
+test('Lenis: off below the capability line, native scroll (D-110)', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 2 }),
+  );
+  await page.goto(KS);
+  await ready(page);
+  await expect(page.locator('html')).toHaveClass(/\bmotion\b/);
+  await expect(page.locator('html')).not.toHaveClass(/\blenis\b/);
+});
+
 test('Lenis stops while the mega panel is open (§8.4)', async ({ page }) => {
   desktopOnly();
   await page.goto(KS);
@@ -128,8 +138,18 @@ test('anchor links scroll, focus the target and update the hash (§8.4)', async 
 test('night scrub: variables follow the boundary; nav turns night (§8.9)', async ({ page }) => {
   await page.goto(KS);
   await ready(page);
+  // D-109: t on html[data-night-t]; the colours on the live surfaces and the body background
   const v = (name: string) =>
-    page.evaluate((n) => document.documentElement.style.getPropertyValue(n).trim(), name);
+    page.evaluate(
+      (n) =>
+        n === '--night-t'
+          ? (document.documentElement.dataset['nightT'] ?? '')
+          : n === '--bg'
+            ? getComputedStyle(document.body).backgroundColor
+            : (document.querySelector<HTMLElement>('.sc-live')?.style.getPropertyValue(n).trim() ??
+              ''),
+      name,
+    );
   await expect(page.locator('html')).toHaveClass(/\bscrub\b/);
   expect(await v('--night-t')).toBe('0');
   // put the night section's top at the top of the viewport: past the 30% end, t = 1
@@ -151,6 +171,8 @@ test('night scrub: variables follow the boundary; nav turns night (§8.9)', asyn
 
 test('night scrub: no heading in the reading position mid-scrub (§8.9.7)', async ({ page }) => {
   desktopOnly();
+  // ~330 scroll steps × 2 frames on the full homepage: a harness timeout, not a budget
+  test.setTimeout(120_000);
   await page.goto('/');
   await ready(page);
   const offenders = await page.evaluate(async () => {
@@ -159,7 +181,7 @@ test('night scrub: no heading in the reading position mid-scrub (§8.9.7)', asyn
     for (let y = 0; y <= document.documentElement.scrollHeight; y += 40) {
       window.scrollTo(0, y);
       await frame();
-      const t = Number(document.documentElement.style.getPropertyValue('--night-t'));
+      const t = Number(document.documentElement.dataset['nightT']);
       if (t <= 0.3 || t >= 0.7) continue;
       document.querySelectorAll('main h1, main h2').forEach((h) => {
         const r = h.getBoundingClientRect();

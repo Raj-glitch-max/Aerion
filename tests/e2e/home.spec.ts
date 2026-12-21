@@ -102,15 +102,24 @@ test.describe('homepage structure', () => {
     await expect(page.locator('#pricing .is-rec')).toContainText('Clinic Growth Kit');
   });
 
-  test('who-it-is-for tabs swap the browser mock', async ({ page }) => {
+  test('who-it-is-for tabs swap the browser mock', async ({ page, isMobile }) => {
     await page.goto('/');
     const tab1 = home.TABS[1] ?? { name: '', h: '' };
+    if (!isMobile) {
+      // ≥1024: the MP §6.3 image accordion (WHO_STYLE "accordion")
+      await page.locator('#whoa-tab-1').click();
+      await expect(page.locator('[data-who]')).toHaveAttribute('data-active', '1');
+      await expect(page.locator('#whoa-panel-1')).toContainText(tab1.h);
+      await expect(page.locator('#whoa-panel-1 .who-body')).toBeVisible();
+      await expect(page.locator('#whoa-panel-0 .who-body')).toBeHidden();
+      return;
+    }
     const mocks = page.locator('[data-who-mock]');
     await expect(mocks.nth(0)).toBeVisible();
     await page.getByRole('tab', { name: tab1.name }).click();
     await expect(mocks.nth(1)).toBeVisible();
     await expect(mocks.nth(0)).toBeHidden();
-    await expect(page.getByRole('tabpanel')).toContainText(tab1.h);
+    await expect(page.locator('#who-panel-1')).toContainText(tab1.h);
   });
 
   test('kit preview toggle switches the browser to mobile width', async ({ page }) => {
