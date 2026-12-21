@@ -3,9 +3,10 @@
  * (§19): render as is, never invent. Tracked in docs/LAUNCH_CHECKLIST.md.
  */
 import home from '../../content/home.json';
+import { WA_BASE } from '../lib/wa';
 
 export const CONTACT = {
-  waHref: 'https://wa.me/91XXXXXXXXXX',
+  waHref: WA_BASE,
   telHref: 'tel:+91XXXXXXXXXX',
   phoneLabel: '+91 [phone]',
   emailHref: 'mailto:[email]',
