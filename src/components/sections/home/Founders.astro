@@ -1,6 +1,11 @@
 ---
-/** §12.11 Founders. Portraits, names and links are [placeholders] until the founders supply them. */
+/**
+ * §12.11 Founders from content/founders.json (FA §1.1): portrait (initials tile when the photo is
+ * missing), name, mono role and the `short` line, verbatim. No LinkedIn or GitHub links (none were
+ * supplied). H2 says "founders", not "engineers": Pranav leads operations (D-097).
+ */
 import Section from '../../layout/Section.astro';
+import Portrait from '../../founders/Portrait.astro';
 import { FOUNDERS } from '../../../data/site';
 const principles = [
   'Fixed prices, always written.',
@@ -19,43 +24,18 @@ const principles = [
   labelledby="fd-h"
 >
   <h2 class="h2 h-fd-h" id="fd-h" data-split>
-    Two engineers. <span class="sr">No</span> middlemen.
+    Two founders. <span class="sr">No</span> middlemen.
   </h2>
   <p class="lead h-fd-lead" data-reveal="lead">
-    You talk to the people who build your site. Not a call centre, not a reseller.
+    You deal with the founders directly. Not a call centre, not a reseller.
   </p>
   {FOUNDERS.map((f) => (
     <article class="cp h-founder" data-reveal="item">
-      <div class="h-portrait">
-        {f.photo ? (
-          <img
-            src={f.photo}
-            alt={`Portrait of ${f.name}`}
-            width="440"
-            height="550"
-            loading="lazy"
-          />
-        ) : (
-          <span>{f.slot}</span>
-        )}
-      </div>
+      <Portrait photo={f.photo} alt={f.photoAlt} initials={f.initials} class="h-portrait" />
       <div class="h-founder-t">
         <h3 class="t20">{f.name}</h3>
-        <span class="mono h-role">{f.role}</span>
-        <p>{f.line}</p>
-        <div class="h-links">
-          {f.links.map((l) =>
-            l.href.startsWith('http') ? (
-              <a class="ln" href={l.href} rel="me noopener">
-                {l.label}
-              </a>
-            ) : (
-              <span class="ln-ph" title="Link to be added">
-                {l.label} {l.href}
-              </span>
-            ),
-          )}
-        </div>
+        <span class="mono h-role">{f.monoRole}</span>
+        <p>{f.short}</p>
       </div>
     </article>
   ))}
