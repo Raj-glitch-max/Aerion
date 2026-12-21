@@ -2,9 +2,11 @@
  * §17.1 Cloudflare Turnstile. The widget script loads only on the first focus inside a form, so
  * it costs nothing on page load (§16.2). It renders "interaction-only": invisible unless
  * Cloudflare wants a check. The token lands in the form as `cf-turnstile-response`, which the
- * Worker verifies. Until the site key is set (LAUNCH_CHECKLIST) nothing loads.
+ * Worker verifies. The widget is registered for the preview host (aerion.aerion-site.workers.dev;
+ * add the production domain to it at launch). On a local host nothing loads: the key is not valid
+ * there, and the tests stay offline.
  */
-export const TURNSTILE_SITE_KEY = '[turnstile-site-key]';
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAG6v1FB-tuNSVtlS';
 const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 interface Turnstile {
@@ -29,7 +31,9 @@ function load(): Promise<Turnstile | null> {
   return loading;
 }
 
-export const turnstileReady = (key: string) => key !== '' && !key.startsWith('[');
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
+export const turnstileReady = (key: string) =>
+  key !== '' && !key.startsWith('[') && !LOCAL.test(location.hostname);
 
 export function initTurnstile(form: HTMLFormElement): void {
   const mount = form.querySelector<HTMLElement>('[data-turnstile]');
