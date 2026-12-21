@@ -244,43 +244,16 @@ html.motion .maq:not(.is-live) .maq-label {
 .h-prob .w {
   align-items: start;
 }
-.h-prob-l {
-  grid-column: 1 / 8;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-.h-stat {
-  margin: 0;
-  font-weight: 580;
-  font-size: clamp(64px, 10vw, 160px);
-  line-height: 0.9;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.h-stat-cap {
-  max-width: 420px;
-  margin: 0;
-  font-size: var(--body);
-  line-height: 1.6;
-}
-.h-src {
-  margin: 0;
-  font-size: 14px;
-  color: var(--ink-2);
-}
-.h-prob-r {
-  grid-column: 8 / 13;
-  display: flex;
-  flex-direction: column;
+.h-prob-rows {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   min-width: 0;
 }
 .h-prow {
   display: flex;
+  flex-direction: column;
   gap: 16px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
+  padding: 24px;
 }
 .h-prow .ic {
   flex: none;
@@ -295,11 +268,22 @@ html.motion .maq:not(.is-live) .maq-label {
   font-size: 15px;
 }
 .h-fix {
-  align-self: center;
+  grid-column: 1 / -1;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+@media (max-width: 900px) {
+  .h-prob-rows {
+    grid-template-columns: 1fr;
+  }
+  .h-prow {
+    flex-direction: row;
+    padding: 20px 16px;
+  }
 }
 
 /* 05 Kit (§12.5) */
@@ -726,10 +710,6 @@ html.motion .maq:not(.is-live) .maq-label {
   color: var(--ink-2);
   font-weight: 400;
 }
-.h-card-m {
-  font-size: 12px;
-  color: var(--ink-2);
-}
 .h-card > .ln {
   align-self: flex-start;
   font-weight: 500;
@@ -873,26 +853,6 @@ html.motion .maq:not(.is-live) .maq-label {
   padding: 24px;
   border: 1px solid var(--line);
 }
-.h-portrait {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 5;
-  background: var(--line);
-  color: var(--ink-2);
-  font-size: 14px;
-  text-align: center;
-}
-.h-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
-  transition: filter 600ms var(--ease-out);
-}
-.h-founder:hover .h-portrait img,
-.h-founder:focus-within .h-portrait img {
-  filter: grayscale(0);
-}
 .h-founder-t {
   display: flex;
   flex-direction: column;
@@ -907,13 +867,6 @@ html.motion .maq:not(.is-live) .maq-label {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.6;
-}
-.h-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 4px;
-  font-size: 14px;
 }
 .h-princ {
   grid-column: 1 / -1;

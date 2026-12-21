@@ -4,12 +4,11 @@
 import Base from '../layouts/Base.astro';
 import Button from '../components/ui/Button.astro';
 import Pin404 from '../components/maquette/Pin404.astro';
-import { CONTACT } from '../data/site';
 ---
 
 <Base
   page="404"
-  title="Page not found — AERION | Pune"
+  title="Page not found — AERION"
   description="This page isn't on the map. The link may be old, or the page moved."
   noindex
 >
@@ -28,13 +27,8 @@ import { CONTACT } from '../data/site';
           <Button href="/pricing" variant="secondary">
             Pricing
           </Button>
-          <Button
-            href={CONTACT.waHref}
-            variant="whatsapp"
-            data-event="whatsapp_click"
-            data-section="404"
-          >
-            Chat on WhatsApp
+          <Button href="/contact" variant="secondary">
+            Contact
           </Button>
         </div>
       </div>

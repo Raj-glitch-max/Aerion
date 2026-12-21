@@ -95,7 +95,7 @@ const durations = [
   ['--d-press', '80ms'],
   ['--d-micro', '160ms'],
   ['--d-ui', '280ms'],
-  ['--d-pill', '320ms'],
+  ['--d-pill', '300ms'],
   ['--d-fade', '600ms'],
   ['--d-reveal', '800ms'],
   ['--d-draw', '900ms'],
@@ -233,7 +233,7 @@ const tabs = home.TABS;
           <p class="eb">Long-form body · .long</p>
           <p class="mono small ks-spec">clamp(18px,1.3vw,20px) · 1.60 · --body-ink</p>
           <p class="long">
-            A clinic in Kothrud can be excellent and still be invisible from above. The site, the
+            A neighbourhood clinic can be excellent and still be invisible from above. The site, the
             profile and the WhatsApp line are what light it up.
           </p>
         </div>
@@ -665,7 +665,7 @@ const tabs = home.TABS;
       <Field
         label="City"
         name="city"
-        value="Pune"
+        value="Example City"
         autocomplete="address-level2"
         enterkeyhint="next"
       />
@@ -678,15 +678,13 @@ const tabs = home.TABS;
         enterkeyhint="next"
       />
       <Field
-        label="WhatsApp number"
-        name="wa"
+        label="Email"
+        name="email"
         helper="The report arrives here."
-        prefix="+91"
-        type="tel"
-        inputmode="tel"
-        autocomplete="tel"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
         required
-        data-mobile
         enterkeyhint="send"
       />
       <Checkbox name="consent" required>
@@ -763,7 +761,7 @@ const tabs = home.TABS;
       </Phone>
     </div>
     <div class="ks-c4 ks-stack">
-      <ProfileCard name="Smile Dental, Kothrud" rating="4.8" reviews="126" meta="Open until 9 pm" />
+      <ProfileCard name="Smile Dental" rating="4.8" reviews="126" meta="Open until 9 pm" />
     </div>
   </Section>
 
@@ -787,7 +785,7 @@ const tabs = home.TABS;
             <b>Smile Dental</b>
             <span>Doctors · Services · Visit</span>
           </div>
-          <b class="ks-site-h">Gentle dental care in Kothrud.</b>
+          <b class="ks-site-h">Gentle dental care, close to home.</b>
           <div class="ks-row">
             <span class="mk-btn fill">Book on WhatsApp</span>
             <span class="mk-btn line">Call</span>

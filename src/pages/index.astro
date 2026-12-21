@@ -24,16 +24,16 @@ const clinic = verticals.V.clinic;
 const steps = home.STEPS.map(([n, k, t]) => ({ n: n ?? '', k: k ?? '', t: t ?? '' }));
 const story = {
   query: 'dentist near me',
-  suggestions: ['dentist near me open now', 'dentist near me kothrud', 'root canal near me'],
+  suggestions: ['dentist near me open now', 'dental clinic near me', 'root canal near me'],
   listing: {
-    name: 'Smile Dental, Kothrud',
+    name: 'Smile Dental',
     rating: '4.8',
     reviews: '126',
     meta: 'Open until 9 pm',
   },
   site: {
     brand: 'Smile Dental',
-    title: 'Gentle dental care in Kothrud.',
+    title: 'Gentle dental care, close to home.',
     hours: 'Mon–Sat · 10–2 and 5–9',
     people: [
       { a: 'Dr. Mehta', b: 'Orthodontics' },
@@ -49,8 +49,8 @@ const story = {
   ld={[professionalServiceLd('/')]}
   page="home"
   deva
-  title="AERION — Websites & WhatsApp Booking for Clinics | Pune"
-  description="We build your website, set up your Google Business Profile and automate WhatsApp bookings and reminders for clinics and coaching institutes in Pune."
+  title="AERION — Websites & WhatsApp Booking for Clinics and Coaching Institutes"
+  description="We build your website, set up your Google Business Profile and automate WhatsApp bookings and reminders for clinics and coaching institutes across India."
   footerIndex={{ n: 14, total: 14 }}
 >
   <Hero />
