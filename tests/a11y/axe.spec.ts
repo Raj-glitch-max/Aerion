@@ -2,7 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // §16.1 / §20.3: zero axe violations on every page. The list grows as pages are built.
-const PAGES = ['/', '/pricing', '/clinics', '/coaching-institutes', '/dev/kitchen-sink'];
+const PAGES = [
+  '/',
+  '/pricing',
+  '/clinics',
+  '/coaching-institutes',
+  '/whatsapp-automation',
+  '/dev/kitchen-sink',
+];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 for (const path of PAGES) {
@@ -31,6 +38,18 @@ for (const path of PAGES) {
         if (el) window.scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.1);
       }, i);
       await page.waitForTimeout(1400);
+      // "as seen" means settled: let finite animations (e.g. a play-once hero chat) finish
+      await page.waitForFunction(
+        () =>
+          document
+            .getAnimations()
+            .every(
+              (a) =>
+                a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity,
+            ),
+        undefined,
+        { timeout: 8000 },
+      );
       await page.evaluate((idx) => {
         const list = document.querySelectorAll('main > .sec, main > section, footer');
         list[idx]?.setAttribute('data-axe-scope', '');

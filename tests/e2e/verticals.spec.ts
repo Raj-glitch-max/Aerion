@@ -131,6 +131,6 @@ for (const { path, key, page: pageKey } of PAGES) {
 
 test('“no-shows” never breaks at its hyphen', async ({ page }) => {
   await page.goto('/clinics');
-  await expect(page.locator('#v-h1 .nw')).toHaveText('no-shows.');
-  await expect(page.locator('#v-h1 .nw')).toHaveCSS('white-space', 'nowrap');
+  await expect(page.locator('#v-h1 .nw', { hasText: /\S/ })).toHaveText('no-shows.');
+  await expect(page.locator('#v-h1 .nw', { hasText: /\S/ })).toHaveCSS('white-space', 'nowrap');
 });
