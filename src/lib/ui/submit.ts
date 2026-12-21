@@ -2,13 +2,15 @@
  * §8.13 Form submit morph. Runs after validation (validate.ts stops invalid submits first).
  * The button narrows to a 52px circle, a hairline spinner shows if the request passes 400ms,
  * success draws a ✓ and crossfades the compartment to the confirmation (focus moves to its
- * heading), failure morphs back and shows a toast with a WhatsApp link. Reduced motion: the
+ * heading), failure morphs back and shows a toast with an email link. Reduced motion: the
  * button text changes to "Sending…" and then the confirmation shows. Without JS the form posts
  * normally and the Worker redirects back to the confirmation (D-095).
  */
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
+// a named JSON import: only the address is bundled, not the whole site.json
+import { email } from '../../../content/site.json';
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
 
@@ -22,7 +24,6 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export interface SubmitOpts {
   /** analytics event fired on success, with source_page and the form's `type` (§17) */
   event?: string;
-  waHref?: string;
 }
 
 export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
@@ -136,8 +137,8 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         return;
       }
       toast("Couldn't send. Please try again, or", 8000, {
-        href: opts.waHref ?? 'https://wa.me/',
-        label: 'message us on WhatsApp.',
+        href: `mailto:${email}`,
+        label: 'email us instead.',
       });
       return;
     }

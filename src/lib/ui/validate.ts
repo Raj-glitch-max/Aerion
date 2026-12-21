@@ -2,14 +2,14 @@
  * §7.11 Validation: on blur and on submit, never while typing. Errors go in the field's
  * `.err` element (linked by aria-describedby) and set aria-invalid. Messages: D-026.
  */
-export const IN_MOBILE = /^[6-9]\d{9}$/;
+/** a plain email check; the Worker validates again (§17.1: max 254, lower-cased) */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const MESSAGES = {
   required: 'Please fill this in.',
-  mobile: 'Enter a 10-digit Indian mobile number.',
+  email: 'Enter an email address, like name@example.com.',
   url: 'Enter a full link, starting with https://',
   consent: 'Please tick this box to continue.',
-  contact: 'Enter a 10-digit WhatsApp number or an email address.',
 } as const;
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -21,16 +21,12 @@ export function check(el: Control): string {
     return el.required && !el.checked ? MESSAGES.consent : '';
   }
   if (!v) return el.required ? MESSAGES.required : '';
-  if (el.dataset['mobile'] !== undefined && !IN_MOBILE.test(v.replace(/\s+/g, ''))) {
-    return MESSAGES.mobile;
-  }
-  // "WhatsApp or email" (§14.6): either a 10-digit Indian mobile (+91 optional) or an email
   if (
-    el.dataset['contact'] !== undefined &&
-    !IN_MOBILE.test(v.replace(/[\s-]+/g, '').replace(/^(\+?91)(?=\d{10}$)/, '')) &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    el instanceof HTMLInputElement &&
+    el.type === 'email' &&
+    (v.length > 254 || !EMAIL_RE.test(v))
   ) {
-    return MESSAGES.contact;
+    return MESSAGES.email;
   }
   if (el instanceof HTMLInputElement && el.type === 'url' && !/^https?:\/\/\S+\.\S+/.test(v)) {
     return MESSAGES.url;

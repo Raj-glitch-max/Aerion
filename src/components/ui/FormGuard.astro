@@ -6,6 +6,7 @@
  * Worker's redirect targets (`#<anchor>-error`, shown with :target, D-095).
  */
 import { TURNSTILE_SITE_KEY } from '../../lib/ui/turnstile';
+import { EMAIL_HREF } from '../../lib/site';
 
 interface Props {
   anchor: 'audit' | 'contact';
@@ -21,5 +22,9 @@ const page = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') 
 </div>
 <div class="ts" data-turnstile={TURNSTILE_SITE_KEY}></div>
 <p class="form-nojs-err" id={`${anchor}-error`} role="alert">
-  Couldn't send. Please try again, or message us on WhatsApp.
+  Couldn't send. Please try again, or{' '}
+  <a class="ln" href={EMAIL_HREF}>
+    email us instead
+  </a>
+  .
 </p>
