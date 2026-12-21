@@ -15,6 +15,8 @@ const PAGES = [
   '/about',
   '/contact',
   '/404',
+  '/privacy',
+  '/grievance',
   '/dev/kitchen-sink',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];

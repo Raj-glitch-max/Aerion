@@ -14,6 +14,7 @@ const PAGES = [
   '/about',
   '/contact',
   '/404',
+  '/privacy',
   KS,
 ];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');

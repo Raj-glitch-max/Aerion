@@ -1,0 +1,109 @@
+import { test, expect } from '@playwright/test';
+import legal from '../../content/legal.json' with { type: 'json' };
+
+// Phase 10f: /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18).
+const PATHS: Record<string, string> = {
+  privacy: '/privacy',
+  terms: '/terms',
+  refund: '/refund-policy',
+  grievance: '/grievance',
+};
+const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
+const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop layout');
+const mobileOnly = () => test.skip(test.info().project.name !== 'mobile', 'mobile layout');
+
+for (const doc of legal.DOCS) {
+  const path = PATHS[doc.key] ?? '';
+  test(`${path}: chips, title, placeholder note, every clause from legal.json`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const chips = page.locator('.lg-docs a');
+    await expect(chips).toHaveCount(4);
+    await expect(page.locator('.lg-docs a[aria-current="page"]')).toHaveText(doc.name);
+    await expect(page.locator('h1')).toHaveText(doc.title);
+    await expect(page.locator('.lg-meta')).toHaveText('LAST UPDATED [DATE] · VERSION [1.0]');
+    await expect(page.locator('.lg-doc > p.phd').first()).toContainText(
+      'Placeholder structure only.',
+    );
+    const h2 = (await page.locator('.lg-doc h2').allTextContents()).map(norm);
+    expect(h2).toEqual(doc.sections.map((s, i) => `${String(i + 1).padStart(2, '0')} ${s.t}`));
+    for (const s of doc.sections) await expect(page.getByText(`[${s.hint}]`)).toBeAttached();
+    const subs = doc.sections.flatMap((s) => s.subs);
+    await expect(page.locator('.lg-doc h3')).toHaveCount(subs.length);
+  });
+}
+
+test('eyebrow stays 12px inside .doc (§14.8)', async ({ page }) => {
+  await page.goto('/privacy');
+  await expect(page.locator('.lg-doc > p.eb')).toHaveCSS('font-size', '12px');
+  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('font-size', '17px');
+});
+
+test('grievance page names a Grievance Officer (IT Rules 2021 / DPDP)', async ({ page }) => {
+  await page.goto('/grievance');
+  await expect(page.locator('.lg-officer')).toHaveText(
+    'Grievance Officer: [Name, email, response time]',
+  );
+});
+
+test('desktop TOC: sticky at 104px, scroll-spy follows the reading band', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/privacy');
+  const toc = page.locator('[data-toc]');
+  await expect(toc).toBeVisible();
+  await expect(toc).toHaveCSS('position', 'sticky');
+  await expect(toc).toHaveCSS('top', '104px');
+  await expect(toc.locator('a')).toHaveCount(11);
+  await expect(toc.locator('a[aria-current="location"]')).toHaveAttribute('href', '#privacy-1');
+  await page.locator('#privacy-6').evaluate((h) => {
+    const y = h.getBoundingClientRect().top + scrollY - innerHeight * 0.32;
+    window.scrollTo(0, y);
+  });
+  await expect(toc.locator('a[aria-current="location"]')).toHaveAttribute('href', '#privacy-6');
+  // the active link gets ink text and an ink rule
+  await expect(toc.locator('a[aria-current="location"]')).toHaveCSS('color', 'rgb(11, 11, 10)');
+});
+
+test('TOC click scrolls the clause under the nav', async ({ page }) => {
+  desktopOnly();
+  await page.goto('/terms');
+  await page.locator('[data-toc] a[href="#terms-4"]').click();
+  await expect
+    .poll(() => page.locator('#terms-4').evaluate((h) => Math.round(h.getBoundingClientRect().top)))
+    .toBeLessThan(110);
+  await expect(page).toHaveURL(/#terms-4$/);
+});
+
+test('mobile: the TOC is a collapsible "On this page"', async ({ page }) => {
+  mobileOnly();
+  await page.goto('/refund-policy');
+  await expect(page.locator('[data-toc]')).toBeHidden();
+  const det = page.locator('details.lg-toc-m');
+  await expect(det).toBeVisible();
+  await expect(det.locator('a').first()).toBeHidden();
+  await det.locator('summary').click();
+  await expect(det.locator('a')).toHaveCount(6);
+  await expect(det.locator('a').first()).toBeVisible();
+});
+
+test('print: only the document, black on white at 11pt (§14.8)', async ({ page }) => {
+  await page.goto('/privacy');
+  await page.emulateMedia({ media: 'print' });
+  for (const sel of ['header.nav', 'footer', '[data-toc]', '.lg-toc-m', '.lg-docs'])
+    await expect(page.locator(sel).first(), sel).toBeHidden();
+  await expect(page.locator('.mbar')).toBeHidden();
+  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('color', 'rgb(11, 11, 10)');
+  await expect(page.locator('.lg-doc section p.phd').first()).toHaveCSS('font-size', /^14\.6/);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('no overflow at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const p of Object.values(PATHS)) {
+    await page.goto(p);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(
+      360,
+    );
+  }
+});
