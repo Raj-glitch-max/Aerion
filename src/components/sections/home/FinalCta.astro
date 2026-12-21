@@ -8,6 +8,7 @@ import Select from '../../ui/Select.astro';
 import Checkbox from '../../ui/Checkbox.astro';
 import Button from '../../ui/Button.astro';
 import NightMaquette from '../../maquette/NightMaquette.astro';
+import DoneBeacon from '../../ui/DoneBeacon.astro';
 import { EMAIL_HREF } from '../../../lib/site';
 ---
 
@@ -20,7 +21,7 @@ import { EMAIL_HREF } from '../../../lib/site';
   class="h-cta"
   labelledby="audit-h"
   data-reveal-start="top 60%"
-  data-reveal-delay="0.8"
+  data-reveal-delay="1"
 >
   <div slot="bg" class="h-cta-bg" aria-hidden="true">
     <NightMaquette pin uid="cta-n" />
@@ -84,6 +85,7 @@ import { EMAIL_HREF } from '../../../lib/site';
         </div>
       </form>
       <div class="h-done" id="audit-sent" data-form-done hidden>
+        <DoneBeacon />
         <h3 class="h3" tabindex="-1">
           Got it. You'll hear from us by email within 24 hours.
         </h3>

@@ -4,6 +4,7 @@
  * "Your data". No "Book a call" in the nav and no mobile action bar (Base/Nav, §7.2). `?type=`
  * preselects the business type (D-090). Endpoint and no-JS fallback: Phase 11.
  */
+import DoneBeacon from '../components/ui/DoneBeacon.astro';
 import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Field from '../components/ui/Field.astro';
@@ -110,6 +111,7 @@ const STEPS = C.steps;
         </div>
       </form>
       <div class="fa-done" id="audit-sent" data-form-done hidden>
+        <DoneBeacon />
         <span class="fa-done-mark" aria-hidden="true">
           <Icon name="check" size={24} sw={2} />
         </span>

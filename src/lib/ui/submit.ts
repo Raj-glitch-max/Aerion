@@ -13,6 +13,7 @@ import { track } from '../analytics';
 import { email } from '../../../content/site.json';
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
+import { pulse } from '../motion/micro';
 
 const SPIN =
   '<svg class="btn-spin" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="13.4 40" /></svg>';
@@ -68,6 +69,7 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
     if (pending) return;
     pending = true;
     btn.setAttribute('aria-disabled', 'true');
+    form.setAttribute('aria-busy', 'true'); // MP §11 doherty: pending is announced at once
     const still = reduced();
     let spinTimer = 0;
     if (still) label.textContent = 'Sending…';
@@ -127,6 +129,7 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
     }
     clearTimeout(spinTimer);
     btn.querySelector('.btn-spin')?.remove();
+    form.removeAttribute('aria-busy');
     if (!ok) {
       await morphBack();
       btn.removeAttribute('aria-disabled');
@@ -158,8 +161,12 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
           easing: EASE_OUT,
           fill: 'both',
         });
-      await wait(700);
-    }
+      await wait(400);
+      // MP §7.3: the ✓ is complete; confirm it with one pulse, then crossfade 300ms later
+      btn.style.overflow = 'visible';
+      pulse(btn, { scale: 1.6 });
+      await wait(300);
+    } else pulse(btn); // reduced motion: the 1.5s static outline
     if (done) {
       if (!still)
         await animate(form, [{ opacity: 1 }, { opacity: 0 }], {
@@ -179,6 +186,13 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         ],
         { duration: 400, easing: EASE_OUT },
       );
+      const stem = done.querySelector<HTMLElement>('[data-done-bcn] i');
+      const head = done.querySelector<HTMLElement>('[data-done-bcn] b');
+      if (stem && head && !still) {
+        const o = { duration: 400, delay: 200, easing: EASE_OUT, fill: 'backwards' } as const;
+        void animate(stem, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], o);
+        void animate(head, [{ transform: 'translateY(28px)' }, { transform: 'none' }], o);
+      }
       (done.querySelector<HTMLElement>('[tabindex="-1"]') ?? done).focus();
     }
   });

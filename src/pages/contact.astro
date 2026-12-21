@@ -4,6 +4,7 @@
  * address with a copy button), then the details row (Area served, Email). No WhatsApp, phone,
  * scheduler, hours or map. `?topic=` and `?quote=` prefill the message (§17.3, D-092).
  */
+import DoneBeacon from '../components/ui/DoneBeacon.astro';
 import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Field from '../components/ui/Field.astro';
@@ -114,6 +115,7 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
             </div>
           </form>
           <div class="ct-done" id="contact-sent" data-form-done hidden>
+            <DoneBeacon />
             <p class="h3" tabindex="-1">
               {form.success}
             </p>
