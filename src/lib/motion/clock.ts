@@ -10,6 +10,8 @@ import Lenis from 'lenis';
 import { registerScroller } from './scroll';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+// MP §11 loops.spec: automated test browsers can inspect the global timeline
+if (navigator.webdriver) (window as unknown as { gsap: typeof gsap }).gsap = gsap;
 CustomEase.create('aOut', '.22,1,.36,1');
 CustomEase.create('aInOut', '.65,0,.35,1');
 gsap.defaults({ ease: 'aOut', overwrite: 'auto' });
@@ -28,7 +30,12 @@ const NAV_OFFSET = -88;
 
 export function startClock(): void {
   const fine = matchMedia('(pointer: fine)').matches;
-  if (!fine || lenis) return;
+  // D-110 (MP §12): smoothing moves every scroll frame onto the main thread; a device below
+  // the hero's capability line (§9.11: < 4 cores, or Save-Data) keeps the threaded native scroll
+  const capable =
+    (navigator.hardwareConcurrency ?? 2) >= 4 &&
+    !document.documentElement.classList.contains('save-data');
+  if (!fine || !capable || lenis) return;
   const l = new Lenis({ lerp: 0.1, smoothWheel: true, syncTouch: false, wheelMultiplier: 1 });
   lenis = l;
   l.on('scroll', ScrollTrigger.update);
