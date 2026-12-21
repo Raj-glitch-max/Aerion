@@ -13,7 +13,7 @@ type Props = {
 } & Omit<HTMLAttributes<'button'>, 'class'>;
 
 const { icon, label, href, square = false, class: cls, ...rest } = Astro.props;
-const classes = ['ib', icon === 'whatsapp' && 'ib-wa', square && 'ib-sq', cls];
+const classes = ['ib', square && 'ib-sq', cls];
 ---
 
 {href ? (

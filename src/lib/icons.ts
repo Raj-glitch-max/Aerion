@@ -8,7 +8,6 @@ export type IconName =
   | 'chevron'
   | 'plus'
   | 'minus'
-  | 'whatsapp'
   | 'phone'
   | 'mail'
   | 'menu'
