@@ -1,0 +1,43 @@
+---
+/** §13.6 What's not included / Payment and policies: two hairline columns. */
+import Section from '../../layout/Section.astro';
+import { pad2 } from '../../../lib/format';
+import { COSTS, PAYMENT } from './data';
+---
+
+<Section id="costs" n={6} total={8} label="COSTS AND PAYMENT" class="p-costs">
+  <div class="p-costs-col">
+    <p class="eb" data-reveal="lead">
+      What's not included
+    </p>
+    <h2 class="h3 p-costs-h" data-split>
+      Costs you pay to others, at cost.
+    </h2>
+    <ul class="p-list" role="list" data-reveal="item">
+      {COSTS.map(([k, v]) => (
+        <li>
+          <span>{k}</span>
+          <span class="mono">{v}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="p-costs-col">
+    <p class="eb" data-reveal="lead">
+      Payment and policies
+    </p>
+    <h2 class="h3 p-costs-h" data-split>
+      Half to start. Half when you approve.
+    </h2>
+    <ol class="p-list p-steps" role="list" data-reveal="item">
+      {PAYMENT.map((t, i) => (
+        <li>
+          <span class="mono">{pad2(i + 1)}</span>
+          <span>{t}</span>
+        </li>
+      ))}
+    </ol>
+    <!-- prettier-ignore -->
+    <p class="p-pay" data-reveal="lead">Pay by UPI, cards and net banking via [Razorpay]. Read the <a class="ln" href="/refund-policy">refund and cancellation policy</a>.</p>
+  </div>
+</Section>

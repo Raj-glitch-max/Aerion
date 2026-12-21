@@ -1,0 +1,16 @@
+---
+/** §13.7 Pricing FAQ: six items from pricing.json FAQ, first open, two columns at ≥901px. */
+import Section from '../../layout/Section.astro';
+import Accordion from '../../ui/Accordion.astro';
+import pricing from '@content/pricing.json';
+const items = pricing.FAQ.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
+---
+
+<Section id="questions" n={7} total={8} label="QUESTIONS" class="p-faq" labelledby="pfaq-h">
+  <h2 class="h2 p-faq-h" id="pfaq-h" data-split>
+    Pricing questions, <span class="sr">answered</span>.
+  </h2>
+  <div class="p-full" data-reveal="row">
+    <Accordion id="pfaq" items={items} page="pricing" />
+  </div>
+</Section>
