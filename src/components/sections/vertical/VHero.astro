@@ -1,0 +1,115 @@
+---
+/**
+ * §14.1.1 Vertical hero: eyebrow + language switch (English · मराठी · हिंदी), H1, lead, buttons,
+ * microline, mini aerial; on the right the concept site in a browser frame with the hero chat
+ * phone over its bottom right. The switch re-renders hero[lang] and sets `lang` on the section.
+ */
+import Section from '../../layout/Section.astro';
+import Segmented from '../../ui/Segmented.astro';
+import Button from '../../ui/Button.astro';
+import Browser from '../../mock/Browser.astro';
+import Phone from '../../mock/Phone.astro';
+import Ticked from '../../mock/Ticked.astro';
+import AerialMini from './AerialMini.astro';
+import Nw from '../../ui/Nw.astro';
+import type { Vertical } from '../../../data/verticals';
+import { waLink } from '../../../lib/wa';
+interface Props {
+  v: Vertical;
+  page: string;
+  wa: string;
+}
+const { v, page, wa } = Astro.props;
+const h = v.hero.en;
+const LANGS = [
+  { label: 'English', value: 'en', lang: 'en' },
+  { label: 'मराठी', value: 'mr', lang: 'mr' },
+  { label: 'हिंदी', value: 'hi', lang: 'hi' },
+];
+const initial = v.site.brand.replace(/[^\p{L}\p{N}]/gu, '').charAt(0);
+const chatLabel = `Illustrative WhatsApp chat: ${v.heroChat.map((m) => m.t).join(' / ')}`;
+---
+
+<Section
+  id="top"
+  n={1}
+  total={8}
+  label="OVERVIEW"
+  class="v-hero"
+  labelledby="v-h1"
+  data-hero
+  data-vhero={JSON.stringify(v.hero)}
+  data-page={page}
+>
+  <div class="v-top">
+    <p class="eb" lang="en">
+      {v.eyebrow}
+    </p>
+    <Segmented label="Page language" id="v-lang" options={LANGS} />
+  </div>
+  <div class="v-hero-text" data-langs>
+    <!-- prettier-ignore -->
+    <h1 class="d1" id="v-h1" data-split><span data-h="h1a"><Nw t={h.h1a} /></span> <br /><span data-h="h1b"><Nw t={h.h1b} /></span><span class="sr" data-h="acc"><Nw t={h.acc} /></span><span data-h="h1c"><Nw t={h.h1c} /></span></h1>
+    <p class="lead" data-h="lead">
+      {h.lead}
+    </p>
+    <div class="v-btns">
+      <Button href="#cta" arrow magnetic data-event="cta_audit_click" data-section="hero">
+        <span data-h="cta">{h.cta}</span>
+      </Button>
+      <Button href={waLink(wa)} variant="whatsapp" data-event="whatsapp_click" data-section="hero">
+        <span data-h="wa">{h.wa}</span>
+      </Button>
+    </div>
+    <p class="mono v-micro" data-h="micro">
+      {h.micro}
+    </p>
+    <AerialMini label={v.beaconLabel} />
+  </div>
+  <div
+    lang="en"
+    class="v-visual"
+    role="img"
+    aria-label={`Concept website for ${v.site.brand}, with a WhatsApp chat on a phone`}
+  >
+    <div aria-hidden="true">
+      <Browser class="v-br">
+        <div class="v-site">
+          <div class="v-site-top">
+            <b>{v.site.brand}</b>
+            <span>{v.site.nav}</span>
+          </div>
+          <b class="v-site-h">{v.site.title}</b>
+          <div class="v-site-btns">
+            <span class="v-site-cta">{v.site.cta}</span>
+            <span class="v-site-call">Call</span>
+          </div>
+          <div class="v-site-rows">
+            {v.site.rows.map((r) => (
+              <div>
+                <b>{r.a}</b>
+                <span class="mono">{r.b}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Browser>
+      <Phone class="v-ph" chat={{ name: v.site.brand, initial }} label={chatLabel}>
+        {v.heroChat.map((m) => (
+          <div
+            class:list={['bub', m.cls.includes(' me') ? 'me' : 'bot', 'v-pop']}
+            style={`--d:${m.d}`}
+          >
+            <Ticked t={m.t} />
+          </div>
+        ))}
+      </Phone>
+    </div>
+  </div>
+</Section>
+
+<script>
+  import { initVHero } from '../../../lib/vertical/hero';
+  const sec = document.querySelector<HTMLElement>('[data-vhero]');
+  if (sec) initVHero(sec);
+</script>
