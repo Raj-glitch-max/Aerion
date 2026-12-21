@@ -16,6 +16,7 @@ import Footer from '../components/layout/Footer.astro';
 import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Toast from '../components/ui/Toast.astro';
 import type { PageKey } from '../data/site';
+import { SITE_URL, abs, ogSlug, organizationLd, ldJson } from '../data/seo';
 
 interface Props {
   title: string;
@@ -27,6 +28,10 @@ interface Props {
   page: PageKey;
   /** footer index row, Home only (§7.22) */
   footerIndex?: { n: number; total: number };
+  /** page JSON-LD beyond the Organization every page carries (§18) */
+  ld?: Record<string, unknown>[];
+  /** og:type; case studies are articles */
+  ogType?: 'website' | 'article';
 }
 
 const {
@@ -37,7 +42,13 @@ const {
   lang = 'en-IN',
   page,
   footerIndex,
+  ld = [],
+  ogType = 'website',
 } = Astro.props;
+// §18: one canonical per page, no trailing slash; the OG image is the page's own (§14.9)
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonical = abs(path);
+const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
 ---
 
 <!doctype html>
@@ -48,9 +59,35 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex ? (
+      <meta name="robots" content="noindex, nofollow" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="AERION" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#F5F3EE" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <script type="application/ld+json" is:inline set:html={ldJson(organizationLd())} />
+    {ld.map((x) => (
+      <script type="application/ld+json" is:inline set:html={ldJson(x)} />
+    ))}
     <link rel="preload" href="/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin />
     {deva && <style is:inline set:html={devaFace} />}
   </head>
