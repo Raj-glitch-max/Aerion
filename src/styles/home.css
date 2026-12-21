@@ -62,12 +62,17 @@
 }
 .h-hero-host {
   grid-column: 6 / 13;
+  grid-row: 1 / -1;
+  align-self: stretch;
   position: relative;
   min-width: 0;
-  padding: 18px 0 30px;
+  /* §9.13: the host runs the full height of the hero, padding included */
+  margin: -20px 0 calc(-1 * clamp(40px, 5vw, 64px));
   pointer-events: none;
+  container-type: size;
 }
 .h-maq {
+  display: none;
   width: 100%;
 }
 .h-maq svg {
@@ -76,6 +81,85 @@
   height: auto;
   -webkit-mask-image: radial-gradient(ellipse 78% 74% at 58% 46%, var(--ink) 52%, transparent 100%);
   mask-image: radial-gradient(ellipse 78% 74% at 58% 46%, var(--ink) 52%, transparent 100%);
+}
+/* §9.2 the poster and the canvas share one box and one mask, so they melt into the page */
+.maq {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: min(100cqw, 100cqh * 1600 / 1300);
+  aspect-ratio: 1600 / 1300;
+  translate: 0 -50%;
+}
+.maq-poster,
+.maq-poster img,
+.maq-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.maq-poster,
+.maq-canvas {
+  /* §9.2 mask plus a vertical fade (D-055): the fitted camera crops the model top and bottom */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, var(--ink) 24%),
+    radial-gradient(130% 110% at 68% 42%, var(--ink) 52%, transparent 86%),
+    linear-gradient(to bottom, transparent 0, var(--ink) 14%, var(--ink) 86%, transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, var(--ink) 24%),
+    radial-gradient(130% 110% at 68% 42%, var(--ink) 52%, transparent 86%),
+    linear-gradient(to bottom, transparent 0, var(--ink) 14%, var(--ink) 86%, transparent 100%);
+  mask-composite: intersect;
+}
+/* §9.8 labels: an anchor on the beacon head, a 1px leader, the card beside it */
+.maq-label {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  transition: opacity 280ms var(--ease-out);
+}
+.maq.is-live .maq-label {
+  left: 0 !important;
+  top: 0 !important;
+}
+.maq-label::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 1px;
+  background: var(--ink-3);
+}
+.maq-label > span {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  translate: 0 -50%;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 11px/1.2 var(--f-mono);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.maq-label.is-left::before {
+  left: -14px;
+}
+.maq-label.is-left > span {
+  left: auto;
+  right: 14px;
+}
+.maq-label.is-wait {
+  opacity: 0;
+}
+html.motion .maq:not(.is-live) .maq-label {
+  animation: bcn-label 280ms var(--ease-out) calc(var(--d) + 500ms) backwards;
 }
 .h-x1 {
   left: 0;
@@ -103,7 +187,24 @@
     min-height: 0;
   }
   .h-hero-host {
+    grid-row: auto;
+    margin: 0;
     padding: 8px 0 24px;
+    container-type: normal;
+  }
+  .maq {
+    position: relative;
+    top: auto;
+    width: 100%;
+    translate: none;
+  }
+}
+@media (max-width: 767px) {
+  .maq {
+    display: none;
+  }
+  .h-maq {
+    display: block;
   }
   .h-maq svg {
     max-height: 340px;
@@ -1477,4 +1578,17 @@
 }
 .h-done .h3:focus {
   outline: none;
+}
+.h-hero .idx {
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
+}
+.h-hero-text {
+  grid-row: 2;
+}
+@media (max-width: 900px) {
+  .h-hero-host {
+    grid-row: 3;
+  }
 }

@@ -1,9 +1,14 @@
 ---
-/** §12.1 Hero (§9.13 layout). The maquette host is the SVG until Phase 6 adds the 3D scene. */
+/** §12.1 Hero (§9.13 layout). ≥768px: the poster (same pixels as the first live frame, §9.12)
+ *  with HTML labels; ≥1024px on capable devices the live canvas mounts over it (motion/hero.ts).
+ *  <768px: the isometric SVG (§10.1). */
 import Section from '../../layout/Section.astro';
 import Button from '../../ui/Button.astro';
 import IsoMaquette from '../../maquette/IsoMaquette.astro';
 import { CONTACT } from '../../../data/site';
+import poster from '../../../data/poster-labels.json';
+// 1×1 transparent GIF: phones (<768px) show the SVG and never download the poster
+const NONE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const ARIA =
   'Aerial model of a neighbourhood where local businesses light up as they are found and booked.';
 ---
@@ -49,6 +54,37 @@ const ARIA =
     <span class="xh h-x3" aria-hidden="true"></span>
     <span class="xh h-x4" aria-hidden="true"></span>
     <IsoMaquette uid="hero" class="h-maq" />
+    <div class="maq" data-maq>
+      <picture class="maq-poster">
+        <source media="(max-width: 767px)" srcset={NONE} />
+        <source
+          type="image/avif"
+          srcset="/hero/maquette-poster-1024.avif 1024w, /hero/maquette-poster-1600.avif 1600w"
+          sizes="(min-width: 901px) 60vw, 100vw"
+        />
+        <source
+          type="image/webp"
+          srcset="/hero/maquette-poster-1024.webp 1024w, /hero/maquette-poster-1600.webp 1600w"
+          sizes="(min-width: 901px) 60vw, 100vw"
+        />
+        <img
+          src="/hero/maquette-poster-1600.webp"
+          width={poster.width}
+          height={poster.height}
+          alt=""
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      {poster.labels.map((l, k) => (
+        <span
+          class:list={['maq-label', (l.side === 'left' || l.x > 75) && 'is-left']}
+          style={`left:${l.x}%;top:${l.y}%;--d:${(0.4 + k * 2 * 0.45).toFixed(2)}s`}
+        >
+          <span>{l.text}</span>
+        </span>
+      ))}
+    </div>
     <span class="coords h-coords" aria-hidden="true">
       18.52° N · 73.86° E — PUNE
     </span>
