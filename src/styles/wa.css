@@ -112,7 +112,8 @@ html.motion .wa-pop {
   font-size: 12px;
 }
 .is-core .flow-n {
-  color: var(--signal);
+  /* §20.1.5, D-116: the drawn connectors and their dots carry the orange */
+  color: var(--on-night-2);
 }
 .flow-t {
   font-size: var(--body);

@@ -111,15 +111,22 @@
 .p-txt {
   font-size: 13px;
 }
+.p-sum-bar-n {
+  font-variant-numeric: tabular-nums lining-nums;
+}
 .p-yes {
   display: inline-flex;
   color: var(--signal-ink);
   vertical-align: -3px;
 }
-.nt .p-yes,
-.is-rec .p-yes,
 .t .is-us .p-yes {
   color: var(--signal);
+}
+/* inverted (night) columns: on-night ticks; the RECOMMENDED tag and the button are the orange
+   (§7 "--ink fill, on-night text, a --signal button"; §20.1.5, D-116) */
+.nt .p-yes,
+.is-rec .p-yes {
+  color: var(--on-night);
 }
 .p-dash {
   display: inline-block;

@@ -58,6 +58,11 @@ h2,
 h3 {
   text-wrap: balance;
 }
+/* §20.1.2 (D-117): the build wraps a heading's last two words in .hw; src/lib/ui/widows.ts
+   keeps the pair on one line wherever it fits the heading's box */
+.hw.on {
+  white-space: nowrap;
+}
 p {
   text-wrap: pretty;
   hyphens: manual;

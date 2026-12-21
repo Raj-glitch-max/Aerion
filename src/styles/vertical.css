@@ -283,7 +283,7 @@ html.motion .v-pop {
 .v-care-list .mono {
   padding-top: 3px;
   font-size: 13px;
-  color: var(--signal);
+  color: var(--on-night-2); /* §20.1.5, D-116 */
 }
 .v-care-list p {
   margin: 0;
@@ -407,7 +407,7 @@ html.motion .v-pop {
 .v-kitcol-rows .ic {
   flex: none;
   margin-top: 2px;
-  color: var(--signal);
+  color: var(--on-night); /* the inverted column's ticks, as on /pricing (D-116) */
 }
 .v-kitcol-care {
   display: flex;

@@ -65,9 +65,13 @@
   font-size: 12px;
   letter-spacing: 0.08em;
 }
-.story-step[aria-current='step'] .story-k,
-.story-card .story-k {
+.story-step[aria-current='step'] .story-k {
   color: var(--signal);
+}
+/* the track's cards all show at once: their keys stay quiet, the rail and its beacon head carry
+   the orange (§20.1.5, D-116) */
+.story-card .story-k {
+  color: var(--on-night-2);
 }
 .story-t {
   font-size: var(--body);
