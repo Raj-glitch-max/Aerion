@@ -106,6 +106,8 @@ const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
     {page !== 'free-audit' && page !== 'contact' && page !== '404' && <MobileActionBar />}
     <Toast />
     <script>
+      import { initWidows } from '../lib/ui/widows';
+      initWidows();
       import '../lib/motion/boot';
       import { initSharedElements } from '../lib/motion/vt';
       import { initClickEvents } from '../lib/analytics';
