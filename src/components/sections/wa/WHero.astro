@@ -1,0 +1,89 @@
+---
+/**
+ * §14.2.1 Hero, night, split 7/5. The phone plays a finished 11 pm booking once on load
+ * (messages rise at 600ms intervals, only under html.motion; static and complete otherwise).
+ */
+import Section from '../../layout/Section.astro';
+import Button from '../../ui/Button.astro';
+import Phone from '../../mock/Phone.astro';
+import DayChip from '../../mock/DayChip.astro';
+import Ticked from '../../mock/Ticked.astro';
+import Icon from '../../ui/Icon.astro';
+import { HERO } from './data';
+import { waLink, WA_TEXT } from '../../../lib/wa';
+const c = HERO.chat;
+const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c.slots.join(', ')} / ${c.pick} / ${c.booked} ${c.bookedRest}`;
+---
+
+<Section
+  id="top"
+  n={1}
+  total={9}
+  label="WHATSAPP AUTOMATION"
+  tone="night"
+  class="wa-hero"
+  labelledby="wa-h1"
+  data-hero
+>
+  <div class="wa-hero-text">
+    <p class="eb">{HERO.eyebrow}</p>
+    <h1 class="d1" id="wa-h1" data-split>
+      Your WhatsApp, <span class="sr">answering</span> at <span class="nw">11 pm.</span>
+    </h1>
+    <p class="lead">{HERO.lead}</p>
+    <div class="wa-btns">
+      <a href="#demo" class="btn" data-magnetic>
+        See it work
+        <Icon name="arrow-down" size={18} />
+      </a>
+      <Button
+        href={waLink(WA_TEXT.generic)}
+        variant="whatsapp"
+        data-event="whatsapp_click"
+        data-section="hero"
+      >
+        Chat on WhatsApp
+      </Button>
+    </div>
+    <p class="mono wa-micro">{HERO.micro}</p>
+  </div>
+  <div class="wa-hero-visual" role="img" aria-label={label}>
+    <div aria-hidden="true">
+      <Phone
+        night
+        chat={{ name: c.name, tag: 'CONCEPT', status: 'Assistant · online' }}
+        label="Illustrative conversation"
+        class="wa-hero-phone"
+      >
+        <DayChip>{c.day}</DayChip>
+        <div class="bub me wa-pop" style="--d:0s">
+          {c.ask}
+        </div>
+        <div class="bub bot wa-pop" style="--d:.6s">
+          {c.offer}
+        </div>
+        <div class="wa-slots wa-pop" style="--d:1.2s">
+          {c.slots.map((t, i) => (
+            <span class:list={['wa-slot', i === 0 && 'is-on']}>{t}</span>
+          ))}
+        </div>
+        <div class="bub me wa-pop" style="--d:1.8s">
+          {c.pick}
+        </div>
+        <div class="bub bot wa-pop" style="--d:2.4s">
+          <b>
+            <Ticked t={c.booked} />
+          </b>{' '}
+          {c.bookedRest}
+        </div>
+        <span class="mono wa-read wa-pop" style="--d:3s">
+          {c.read}
+          <span class="wa-dbl">
+            <Icon name="check" size={12} sw={2} />
+            <Icon name="check" size={12} sw={2} />
+          </span>
+        </span>
+      </Phone>
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,45 @@
+---
+/**
+ * §14.2.2 Flow diagram: five node compartments joined by `--signal` connectors. Horizontal at
+ * ≥901px, vertical below. Each node after the first carries its incoming connector, so the list
+ * stays a real five-item <ol>. Motion (flow.ts): connectors draw scrubbed, a dot travels each
+ * once, nodes rise 12px as their connector arrives (§8.18). Without motion everything is drawn.
+ */
+import Section from '../../layout/Section.astro';
+import { FLOW } from './data';
+---
+
+<Section id="how" n={2} total={9} label="HOW IT WORKS" class="wa-flow" labelledby="flow-h">
+  <div class="v-head">
+    <p class="eb" data-reveal="lead">
+      How it works
+    </p>
+    <h2 class="h2" id="flow-h" data-split>
+      One message in. A booked, <span class="sr">reminded</span> customer out.
+    </h2>
+  </div>
+  <ol class="flow v-full" role="list" data-flow>
+    {FLOW.map((f, i) => (
+      <li class="flow-step">
+        {i > 0 && (
+          <span class="wire" aria-hidden="true">
+            <svg class="wire-h">
+              <line x1="0" y1="50%" x2="100%" y2="50%" class="wire-base" />
+              <line x1="0" y1="50%" x2="100%" y2="50%" class="wire-on" pathLength="1" />
+            </svg>
+            <svg class="wire-v">
+              <line x1="50%" y1="0" x2="50%" y2="100%" class="wire-base" />
+              <line x1="50%" y1="0" x2="50%" y2="100%" class="wire-on" pathLength="1" />
+            </svg>
+            <i class="wire-dot" />
+          </span>
+        )}
+        <div class:list={['flow-node', i === 1 && 'is-core']} data-flow-node>
+          <span class="mono flow-n">{String(i + 1).padStart(2, '0')}</span>
+          <b class="flow-t">{f.t}</b>
+          <span class="flow-d">{f.d}</span>
+        </div>
+      </li>
+    ))}
+  </ol>
+</Section>
