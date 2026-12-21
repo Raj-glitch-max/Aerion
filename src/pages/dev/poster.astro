@@ -1,0 +1,53 @@
+---
+/**
+ * §9.12 Dev-only poster stage: mounts the maquette exactly as the first live frame (tilt 0,
+ * parallax 0, all beacons lit) at 1600 × 1300, DPR 1, for scripts/render-poster.ts.
+ * noindex, never linked, excluded from the sitemap.
+ */
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Poster stage</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      #stage {
+        width: 1600px;
+        height: 1300px;
+      }
+      #stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      import { createMaquette } from '../../lib/three/maquette';
+      const stage = document.getElementById('stage');
+      if (stage) {
+        const maq = createMaquette({ host: stage, dpr: 1, shadowSize: 2048 });
+        stage.appendChild(maq.canvas);
+        maq.resize();
+        maq.requestRender();
+        maq.frame(0);
+        const labels = maq.labelPoints();
+        (window as unknown as { __poster: unknown }).__poster = {
+          labels,
+          stats: maq.stats(),
+          width: 1600,
+          height: 1300,
+        };
+      }
+    </script>
+  </body>
+</html>
