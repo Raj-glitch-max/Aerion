@@ -2,13 +2,14 @@
 /**
  * §8.16 CTA band for inner pages: night, the night aerial at 35% behind the heading with the pin
  * drop, the heading line-reveal at ~900ms, then the lead and the actions. Default actions are
- * "Get my free audit →" (/free-audit) and "Chat on WhatsApp"; pass a default slot to replace them.
+ * "Get my free audit →" (/free-audit) and an "Email us" text link (mailto, FA §4); pass a
+ * default slot to replace them.
  * Usage: <CtaBand n={8} total={8} section="pricing" lead="…"><Fragment slot="title">…</Fragment></CtaBand>
  */
 import Section from '../layout/Section.astro';
 import Button from '../ui/Button.astro';
 import NightMaquette from '../maquette/NightMaquette.astro';
-import { waLink } from '../../lib/wa';
+import { EMAIL_HREF } from '../../lib/site';
 import '../../styles/maquette.css';
 import '../../styles/cta.css';
 interface Props {
@@ -20,7 +21,6 @@ interface Props {
   lead: string;
   /** analytics `section` value */
   section: string;
-  waText?: string;
 }
 const {
   id = 'cta',
@@ -30,7 +30,6 @@ const {
   eyebrow,
   lead,
   section,
-  waText,
 } = Astro.props;
 ---
 
@@ -75,14 +74,9 @@ const {
           >
             Get my free audit
           </Button>
-          <Button
-            href={waLink(waText)}
-            variant="whatsapp"
-            data-event="whatsapp_click"
-            data-section={section}
-          >
-            Chat on WhatsApp
-          </Button>
+          <a class="ln cta-mail" href={EMAIL_HREF} data-event="email_click" data-section={section}>
+            Email us <span aria-hidden="true">→</span>
+          </a>
         </>
       )}
     </div>

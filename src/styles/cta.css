@@ -39,12 +39,24 @@
 .cta-acts {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 12px 24px;
+}
+/* secondary "Email us" text link (FA §4): a full 44px row target */
+.cta-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--on-night);
 }
 @media (max-width: 600px) {
   .cta-acts {
     flex-direction: column;
     align-self: stretch;
+  }
+  .cta-mail {
+    align-self: center;
   }
 }
