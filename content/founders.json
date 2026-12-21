@@ -1,0 +1,52 @@
+{
+  "founders": [
+    {
+      "id": "pranav-magar",
+      "name": "Pranav Magar",
+      "designation": "Co-founder & Operations Lead",
+      "monoRole": "CO-FOUNDER · OPERATIONS LEAD",
+      "short": "Pranav oversees AERION's business operations, recruitment, team management, market research, business development and organizational strategy.",
+      "bio": "Pranav oversees AERION's business operations, recruitment, team management, market research, business development and organizational strategy. He focuses on building the company's operational foundation, developing relationships with businesses and coordinating the people and processes that drive AERION forward.",
+      "leads": [
+        "Business operations and administration",
+        "Recruitment and talent acquisition",
+        "Human resources and team management",
+        "Market research and business strategy",
+        "Business development and client relationships",
+        "Company planning and organizational growth",
+        "Project coordination and operational management"
+      ],
+      "photo": "/founders/pranav-magar.jpg",
+      "photoAlt": "Portrait of Pranav Magar, Co-founder and Operations Lead",
+      "initials": "PM"
+    },
+    {
+      "id": "raj",
+      "name": "Raj",
+      "designation": "Co-founder & Technology Lead",
+      "monoRole": "CO-FOUNDER · TECHNOLOGY LEAD",
+      "short": "Raj leads AERION's entire technology and software development function.",
+      "bio": "Raj leads AERION's entire technology and software development function. He is responsible for technical architecture, software engineering, application development, AI integration, infrastructure and the development of digital products. He focuses on transforming business requirements into reliable, scalable and practical technology solutions.",
+      "leads": [
+        "Software and application development",
+        "Technical architecture and engineering",
+        "AI and machine learning solutions",
+        "Web and mobile application development",
+        "SaaS and digital product development",
+        "Backend, database and API development",
+        "Cloud infrastructure and DevOps",
+        "Software testing, deployment and maintenance",
+        "Technical research and innovation"
+      ],
+      "photo": "/founders/raj-founder.jpg",
+      "photoAlt": "Portrait of Raj, Co-founder and Technology Lead",
+      "initials": "R"
+    }
+  ],
+  "split": {
+    "pranav": "Leads operations, recruitment, business development, research, administration and team coordination.",
+    "raj": "Leads the complete technical side: software development, engineering, architecture, AI, infrastructure and product development.",
+    "together": "Both founders take part in major business decisions, company strategy and client relationships."
+  },
+  "photoRules": "One portrait per founder, reused on the homepage and About. Black and white by default, colour on hover and focus. If the file is missing at build time, render the initials tile (hairline square, mono initials) instead of a broken image."
+}

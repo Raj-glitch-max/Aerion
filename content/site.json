@@ -1,0 +1,143 @@
+{
+  "name": "AERION",
+  "email": "careers.aerion@gmail.com",
+  "taglineHero": "Get found. Get booked.",
+  "signoff": "Building what's next.",
+  "areaServed": "Serving businesses across India. We work remotely with startups, small and medium-sized businesses and organizations throughout the country.",
+  "areaServedShort": "Across India",
+  "statusLine": "AERION is a founder-run business operated by Pranav Magar and Raj. Not yet incorporated.",
+  "responseTimes": {
+    "contactMessage": "one working day",
+    "auditReport": "24 hours",
+    "quote": "24 hours"
+  },
+  "nav": {
+    "links": [
+      {
+        "label": "Solutions",
+        "menu": true
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing"
+      },
+      {
+        "label": "Work",
+        "href": "/work"
+      },
+      {
+        "label": "About",
+        "href": "/about"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact"
+      }
+    ],
+    "cta": {
+      "label": "Get a free audit",
+      "href": "/free-audit"
+    }
+  },
+  "mobileActionBar": {
+    "primary": {
+      "label": "Get a free audit",
+      "href": "/free-audit"
+    },
+    "secondary": {
+      "label": "Contact",
+      "href": "/contact"
+    },
+    "hideOn": [
+      "/free-audit",
+      "/contact"
+    ]
+  },
+  "footer": {
+    "columns": [
+      {
+        "h": "Solutions",
+        "links": [
+          [
+            "Clinics",
+            "/clinics"
+          ],
+          [
+            "Coaching institutes",
+            "/coaching-institutes"
+          ],
+          [
+            "WhatsApp automation",
+            "/whatsapp-automation"
+          ]
+        ]
+      },
+      {
+        "h": "Company",
+        "links": [
+          [
+            "About",
+            "/about"
+          ],
+          [
+            "Work",
+            "/work"
+          ],
+          [
+            "Pricing",
+            "/pricing"
+          ],
+          [
+            "Contact",
+            "/contact"
+          ]
+        ]
+      },
+      {
+        "h": "Legal",
+        "links": [
+          [
+            "Privacy",
+            "/privacy"
+          ],
+          [
+            "Terms",
+            "/terms"
+          ],
+          [
+            "Refund & cancellation",
+            "/refund-policy"
+          ],
+          [
+            "Grievance contact",
+            "/grievance"
+          ]
+        ]
+      },
+      {
+        "h": "Contact",
+        "email": "careers.aerion@gmail.com",
+        "links": [
+          [
+            "Contact form",
+            "/contact"
+          ]
+        ]
+      }
+    ],
+    "copyright": "© {year} AERION"
+  },
+  "dpdp": {
+    "line": "Designed for DPDP readiness ahead of May 2027.",
+    "sourceLabel": "DPDP Rules, 2025 (PIB)",
+    "sourceUrl": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf"
+  },
+  "metaRate": {
+    "utilityInr": 0.115,
+    "gstPercent": 18,
+    "checked": "December 2026",
+    "sourceLabel": "Meta: WhatsApp Business Platform pricing",
+    "sourceUrl": "https://developers.facebook.com/docs/whatsapp/pricing",
+    "note": "Rate per delivered utility message in India, before GST. Meta sets and can change it."
+  }
+}

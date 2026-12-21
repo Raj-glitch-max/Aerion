@@ -1,0 +1,78 @@
+{
+  "_note": "Copy and switches for the motion-polish features in AERION_MOTION_POLISH.md. Every string here is final. Nothing is a placeholder.",
+  "WHO_STYLE": "accordion",
+  "EXPLODED": {
+    "aria": "Exploded view of the AERION kit: the website on top, the Google profile in the middle and WhatsApp booking at the bottom.",
+    "tag": "ILLUSTRATIVE",
+    "layers": [
+      {
+        "n": "01",
+        "label": "Website",
+        "line": "Service pages, timings, a map and click-to-call."
+      },
+      {
+        "n": "02",
+        "label": "Google profile",
+        "line": "Set up right, so people find you on Search and Maps."
+      },
+      {
+        "n": "03",
+        "label": "WhatsApp booking",
+        "line": "Booking, reminders and review requests."
+      }
+    ]
+  },
+  "BEFORE_AFTER": {
+    "appliesTo": [
+      "smile-dental",
+      "example-classes",
+      "align-physio"
+    ],
+    "label": "Compare before and after",
+    "hint": "Drag, or use the arrow keys.",
+    "beforeTag": "BEFORE · ILLUSTRATIVE",
+    "afterTag": "AFTER · CONCEPT",
+    "caption": "A typical starting point for a local business, next to the concept build. Both sides are illustrative.",
+    "valueText": "Showing {before}% before and {after}% after",
+    "before": {
+      "name": "Smile Dental",
+      "category": "Dentist",
+      "rows": [
+        [
+          "Website",
+          "Not added"
+        ],
+        [
+          "Photos",
+          "0"
+        ],
+        [
+          "Opening hours",
+          "Not set"
+        ],
+        [
+          "Booking",
+          "Phone calls only"
+        ]
+      ]
+    }
+  },
+  "PULSE": {
+    "_note": "Where pulse(el) is called. Commit actions only. Never on toggles, tabs, filters or accordions.",
+    "calls": [
+      "form_success",
+      "copy_email",
+      "email_quote_click",
+      "bot_booking_confirmed",
+      "pin_landing"
+    ]
+  },
+  "LABELS": {
+    "marqueePause": "Pause",
+    "marqueePlay": "Play",
+    "copyEmail": "Copy email address",
+    "copied": "Copied",
+    "sheetOpen": "Show quote details",
+    "sheetClose": "Hide quote details"
+  }
+}
