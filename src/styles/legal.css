@@ -101,15 +101,6 @@
   font-size: 0.8em;
   color: var(--ink-2);
 }
-.doc p.phd {
-  padding: 6px 0 6px 16px;
-  border-left: 1px solid var(--line);
-  color: var(--ink-2);
-}
-.doc p.lg-officer {
-  font-weight: 500;
-  color: var(--ink);
-}
 .lg-foot {
   margin-top: 56px;
   padding-top: 24px;
@@ -209,7 +200,6 @@
     font-size: 11pt;
   }
   .doc p,
-  .doc p.phd,
   .doc p.lg-meta,
   .doc p.eb,
   .lg-foot,

@@ -1,6 +1,9 @@
 /** §14.8 legal documents from content/legal.json, with their URL, clause ids and numbers. */
 import legal from '../../content/legal.json' with { type: 'json' };
 
+export const UPDATED = legal.UPDATED;
+export const VERSION = legal.VERSION;
+
 export const LEGAL_PATH: Record<string, string> = {
   privacy: '/privacy',
   terms: '/terms',
@@ -18,7 +21,10 @@ export const DOCS = legal.DOCS.map((d) => {
       ...s,
       n: String(i + 1).padStart(2, '0'),
       id: `${d.key}-${i + 1}`,
-      subs: s.subs.map((u, j) => ({ ...u, n: `${i + 1}.${j + 1}` })),
+      subs: ('subs' in s && s.subs ? s.subs : []).map((u, j) => ({
+        ...u,
+        n: `${i + 1}.${j + 1}`,
+      })),
     })),
   };
 });

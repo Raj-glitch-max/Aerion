@@ -1,16 +1,21 @@
 ---
 /**
  * §14.8 one legal document: document chips, the sticky TOC with scroll-spy (desktop) or an
- * "On this page" <details> (mobile), and the article at a 680px measure. The clause text is
- * placeholder structure from content/legal.json until the founders supply the real text (§19).
+ * "On this page" <details> (mobile), and the article at a 680px measure. The text is
+ * content/legal.json verbatim (FA §3 item 8); the email inside it becomes a mailto link.
  */
-import { DOCS, type LegalDoc } from '../../data/legal';
-import { CONTACT } from '../../data/site';
+import { DOCS, UPDATED, VERSION, type LegalDoc } from '../../data/legal';
+import { EMAIL, EMAIL_HREF } from '../../lib/site';
 import '../../styles/legal.css';
 interface Props {
   doc: LegalDoc;
 }
 const { doc } = Astro.props;
+/** a paragraph as HTML: text escaped, the email address turned into a mailto link */
+const esc = (t: string): string =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const LINK = `<a class="ln" href="${EMAIL_HREF}" data-event="email_click" data-section="legal">${esc(EMAIL)}</a>`;
+const html = (t: string): string => esc(t).split(esc(EMAIL)).join(LINK);
 ---
 
 <div class="w lg">
@@ -56,38 +61,32 @@ const { doc } = Astro.props;
     <article class="doc lg-doc" aria-labelledby="lg-h1">
       <p class="eb">Legal</p>
       <h1 id="lg-h1">{doc.title}</h1>
-      <p class="mono lg-meta">LAST UPDATED [DATE] · VERSION [1.0]</p>
-      <p class="phd">
-        Placeholder structure only. The founders will supply the final legal text; headings show
-        what each section needs to cover.
+      <p class="mono lg-meta">
+        LAST UPDATED {UPDATED.toUpperCase()} · VERSION {VERSION}
       </p>
-      {doc.sections.map((s, i) => (
+      {doc.sections.map((s) => (
         <section aria-labelledby={s.id} data-clause>
           <h2 id={s.id}>
             <span class="mono lg-n">{s.n}</span>
             {s.t}
           </h2>
-          {doc.key === 'grievance' && i === 0 && (
-            <p class="lg-officer">Grievance Officer: [Name, email, response time]</p>
-          )}
-          <p class="phd">[{s.hint}]</p>
+          {s.body.map((t) => (
+            <p set:html={html(t)} />
+          ))}
           {s.subs.map((u) => (
             <>
               <h3>
                 <span class="mono">{u.n}</span> {u.t}
               </h3>
-              <p class="phd">[{u.hint}]</p>
+              {u.body.map((t) => (
+                <p set:html={html(t)} />
+              ))}
             </>
           ))}
         </section>
       ))}
-      <div class="lg-foot">
-        Questions about this page?{' '}
-        <a class="ln" href="/contact">
-          Contact us
-        </a>{' '}
-        or write to the grievance officer at {CONTACT.emailLabel}.
-      </div>
+      <!-- prettier-ignore -->
+      <div class="lg-foot">Questions about this page? <a class="ln" href="/contact">Contact us</a> or write to us at <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="legal">{EMAIL}</a>.</div>
     </article>
   </div>
 </div>
