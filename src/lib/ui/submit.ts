@@ -4,11 +4,13 @@
  * success draws a ✓ and crossfades the compartment to the confirmation (focus moves to its
  * heading), failure morphs back and shows a toast with a WhatsApp link. Reduced motion: the
  * button text changes to "Sending…" and then the confirmation shows. Without JS the form posts
- * normally (Phase 11 fallback).
+ * normally and the Worker redirects back to the confirmation (D-095).
  */
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
+import { show } from './validate';
+import { initTurnstile } from './turnstile';
 
 const SPIN =
   '<svg class="btn-spin" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="13.4 40" /></svg>';
@@ -24,6 +26,7 @@ export interface SubmitOpts {
 }
 
 export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
+  initTurnstile(form);
   const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   const wrap = form.closest<HTMLElement>('[data-form-wrap]');
   const done = wrap?.querySelector<HTMLElement>('[data-form-done]');
@@ -94,6 +97,11 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
       spinTimer = window.setTimeout(() => btn.insertAdjacentHTML('beforeend', SPIN), 400);
     }
     let ok: boolean;
+    // §17.1: a 400 names the field the server rejected; show it there instead of the toast
+    let fieldErr: {
+      el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      message: string;
+    } | null = null;
     try {
       const res = await fetch(form.action, {
         method: 'POST',
@@ -101,6 +109,18 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         headers: { Accept: 'application/json' },
       });
       ok = res.ok;
+      if (res.status === 400) {
+        const body = (await res.json().catch(() => null)) as {
+          field?: string;
+          message?: string;
+        } | null;
+        const el = body?.field
+          ? form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+              `[name="${CSS.escape(body.field)}"]`,
+            )
+          : null;
+        if (el && body?.message && el.type !== 'hidden') fieldErr = { el, message: body.message };
+      }
     } catch {
       ok = false;
     }
@@ -110,6 +130,11 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
       await morphBack();
       btn.removeAttribute('aria-disabled');
       pending = false;
+      if (fieldErr) {
+        show(fieldErr.el, fieldErr.message);
+        fieldErr.el.focus();
+        return;
+      }
       toast("Couldn't send. Please try again, or", 8000, {
         href: opts.waHref ?? 'https://wa.me/',
         label: 'message us on WhatsApp.',

@@ -38,7 +38,7 @@ export function check(el: Control): string {
   return '';
 }
 
-function show(el: Control, msg: string): void {
+export function show(el: Control, msg: string): void {
   const id = el
     .getAttribute('aria-describedby')
     ?.split(' ')

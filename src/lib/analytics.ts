@@ -1,7 +1,8 @@
 /**
- * Analytics events (§17). `track()` records an event and announces it as `aerion:track` on
- * document; the beacon to /api/e is attached in Phase 11. Clicks on `[data-event]` elements are
- * tracked by delegation with their `data-section`.
+ * Analytics events (§17.5). `track()` records an event, announces it as `aerion:track` on
+ * document and beacons it to the first-party Worker at /api/e (no cookies; the Worker keeps only
+ * the listed props). Clicks on `[data-event]` elements are tracked by delegation with their
+ * `data-section`.
  */
 export type Props = Record<string, string | number | boolean>;
 
@@ -15,6 +16,12 @@ export function track(name: string, props: Props = {}): void {
   const e = { name, props, t: Date.now() };
   (window.__aerionEvents ??= []).push(e);
   document.dispatchEvent(new CustomEvent('aerion:track', { detail: e }));
+  try {
+    const body = JSON.stringify({ name, props, path: location.pathname });
+    navigator.sendBeacon('/api/e', new Blob([body], { type: 'text/plain' }));
+  } catch {
+    // analytics never breaks the page
+  }
 }
 
 let delegated = false;
