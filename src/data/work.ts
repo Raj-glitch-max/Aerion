@@ -1,7 +1,9 @@
 /**
- * §14.3 Work data: PROJECTS from content/work.json plus a slug per project, its CTA noun, and the
- * case-study copy. Only Smile Dental has written case-study copy (design/CaseStudy.dc.html); the
- * other concepts render `[placeholders]` until the founders write them (§19, D-087).
+ * §14.3 Work data: PROJECTS from content/work.json plus a slug per project (from its title:
+ * smile-dental, example-classes, align-physio, smile-dental-assistant), its CTA noun, and the
+ * case-study copy. Only Smile Dental has written case-study copy (design/CaseStudy.dc.html). The
+ * other concepts have none, so their pages leave the reading sections out instead of showing
+ * placeholders (AERION_FINAL_ANSWERS.md rule 1, D-097).
  */
 import work from '../../content/work.json' with { type: 'json' };
 import { slug } from '../lib/format';
@@ -19,9 +21,10 @@ export interface CaseStudy {
   tags: string[];
   lead: string;
   noun: string;
-  business: string;
-  problem: string;
-  built: string;
+  /** reading sections: only where written copy exists */
+  business?: string;
+  problem?: string;
+  built?: string;
   /** annotated screenshot (Smile Dental only) */
   notes?: string[];
   flow?: Flow;
@@ -46,7 +49,7 @@ const SMILE: CaseStudy = {
   lead: 'A two-doctor dental clinic we invented to show what a 7-day Clinic Growth Kit looks like, end to end.',
   noun: 'clinic',
   business:
-    'Smile Dental is a concept: two dentists, one chair each, a receptionist, and a street-facing clinic in Kothrud. Most patients live within three kilometres and find a dentist by searching on their phone.',
+    'Smile Dental is a concept: two dentists, one chair each, a receptionist, and a street-facing clinic. Most patients live within three kilometres and find a dentist by searching on their phone.',
   problem:
     'We modelled the problems we hear most from clinic owners. The Google profile had old timings. There was no website, so patients called, and reception missed calls during OPD hours. Booked patients sometimes never showed up, because nobody reminded them.',
   built:
@@ -60,32 +63,29 @@ const SMILE: CaseStudy = {
   flow: SMILE_FLOW,
 };
 
-const PLACEHOLDER = (what: string) => `[${what}: the founders write this for the concept build.]`;
-
-const pending = (tags: string[], noun: string): CaseStudy => ({
+/** a concept without written case-study copy: its lead says only what the concept is */
+const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
   tags,
-  lead: PLACEHOLDER('One-line summary'),
+  lead: `A ${what} we invented to show what the AERION kit looks like for a ${noun}.`,
   noun,
-  business: PLACEHOLDER('The business'),
-  problem: PLACEHOLDER('The problem'),
-  built: PLACEHOLDER('What we built'),
 });
 
-/** case-study copy by project name */
+/** case-study copy by project title */
 const CASES: Record<string, CaseStudy> = {
   'Smile Dental': SMILE,
-  '[Name] Classes': pending(['CONCEPT PROJECT', 'COACHING'], 'institute'),
-  'Align Physio': pending(['CONCEPT PROJECT', 'PHYSIOTHERAPY'], 'clinic'),
-  'WhatsApp · Smile Dental': {
-    ...pending(['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'], 'business'),
+  'Example Classes': concept(['CONCEPT PROJECT', 'COACHING'], 'institute', 'coaching institute'),
+  'Align Physio': concept(['CONCEPT PROJECT', 'PHYSIOTHERAPY'], 'clinic', 'physiotherapy clinic'),
+  'Smile Dental assistant': {
+    ...concept(['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'], 'business', 'WhatsApp assistant'),
+    lead: 'The WhatsApp assistant from the Smile Dental concept: it books, reminds and asks for reviews.',
     flow: SMILE_FLOW,
   },
 };
 
 export const PROJECTS = work.PROJECTS.map((p) => {
-  const cs = CASES[p.name];
-  if (!cs) throw new Error(`no case study entry for ${p.name}`);
-  return { ...p, slug: slug(p.name), cs };
+  const cs = CASES[p.title];
+  if (!cs) throw new Error(`no case study entry for ${p.title}`);
+  return { ...p, slug: slug(p.title), cs };
 });
 export type WorkProject = (typeof PROJECTS)[number];
 

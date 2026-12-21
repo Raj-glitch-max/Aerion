@@ -146,10 +146,6 @@
   font-weight: 400;
   color: var(--ink-2);
 }
-.wk-m {
-  font-size: 12px;
-  color: var(--ink-2);
-}
 .wk-link {
   align-self: flex-start;
   font-weight: 500;
