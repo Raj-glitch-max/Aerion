@@ -48,9 +48,10 @@ test('the exploded view sits at its end state', async ({ page, browser }) => {
     p.$$eval('[data-xv-sheet]', (els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   await page.goto('/');
   await page.locator('[data-exploded]').scrollIntoViewIfNeeded();
+  const vp = page.viewportSize();
   const ctx = await browser.newContext({
     javaScriptEnabled: false,
-    viewport: page.viewportSize() ?? undefined,
+    ...(vp ? { viewport: vp } : {}),
   });
   const nojs = await ctx.newPage();
   await nojs.goto('/');
