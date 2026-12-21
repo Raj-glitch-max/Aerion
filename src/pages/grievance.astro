@@ -1,0 +1,14 @@
+---
+/** §14.8 grievance: content/legal.json DOCS["grievance"]. */
+import Base from '../layouts/Base.astro';
+import LegalDoc from '../components/legal/LegalDoc.astro';
+import { docByKey } from '../data/legal';
+---
+
+<Base
+  page="legal"
+  title="Grievance contact — AERION | Pune"
+  description="How to raise a grievance with AERION, Pune: our grievance officer's contact details, what to include, response times and your next steps if unresolved."
+>
+  <LegalDoc doc={docByKey('grievance')} />
+</Base>

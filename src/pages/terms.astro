@@ -1,0 +1,14 @@
+---
+/** §14.8 terms: content/legal.json DOCS["terms"]. */
+import Base from '../layouts/Base.astro';
+import LegalDoc from '../components/legal/LegalDoc.astro';
+import { docByKey } from '../data/legal';
+---
+
+<Base
+  page="legal"
+  title="Terms of service — AERION | Pune"
+  description="Terms for AERION websites, Google profiles, WhatsApp automation and care plans: written scope, payment, 7-day delivery, ownership and ending it."
+>
+  <LegalDoc doc={docByKey('terms')} />
+</Base>

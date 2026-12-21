@@ -1,0 +1,14 @@
+---
+/** §14.8 privacy: content/legal.json DOCS["privacy"]. */
+import Base from '../layouts/Base.astro';
+import LegalDoc from '../components/legal/LegalDoc.astro';
+import { docByKey } from '../data/legal';
+---
+
+<Base
+  page="legal"
+  title="Privacy policy — AERION | Pune"
+  description="How AERION in Pune collects, uses, keeps and deletes the data you send us, your rights under the DPDP Act, and how to reach our grievance officer."
+>
+  <LegalDoc doc={docByKey('privacy')} />
+</Base>
