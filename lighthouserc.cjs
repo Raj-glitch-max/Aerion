@@ -1,7 +1,7 @@
 // §16.2 budgets as Lighthouse CI hard gates (§20.3). Mobile by default; AERION_LH_PRESET=desktop for desktop.
-// URLs grow as pages land: home now; pricing (Phase 7), clinics (Phase 8), free-audit (Phase 10).
+// URLs grow as pages land: home and pricing now, clinics (Phase 8), free-audit (Phase 10).
 const desktop = process.env.AERION_LH_PRESET === 'desktop';
-const PAGES = ['/'];
+const PAGES = ['/', '/pricing'];
 
 module.exports = {
   ci: {

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 // §16.1 / §20.3: zero axe violations on every page. The list grows as pages are built.
-const PAGES = ['/', '/dev/kitchen-sink'];
+const PAGES = ['/', '/pricing', '/dev/kitchen-sink'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
 for (const path of PAGES) {
