@@ -1098,3 +1098,6 @@ html.motion .maq:not(.is-live) .maq-label {
     grid-row: 3;
   }
 }
+.h-done:target {
+  display: grid !important;
+}

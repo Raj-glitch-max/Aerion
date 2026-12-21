@@ -7,6 +7,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Field from '../components/ui/Field.astro';
+import FormGuard from '../components/ui/FormGuard.astro';
 import Checkbox from '../components/ui/Checkbox.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
@@ -143,6 +144,7 @@ const MAX = 1000;
             novalidate
           >
             <input type="hidden" name="source" value="contact" />
+            <FormGuard anchor="contact" />
             <input type="hidden" name="topic" value="" />
             <Field label="Your name" name="name" required autocomplete="name" enterkeyhint="next" />
             <Field
@@ -183,7 +185,7 @@ const MAX = 1000;
               </Button>
             </div>
           </form>
-          <div class="ct-done" data-form-done hidden>
+          <div class="ct-done" id="contact-sent" data-form-done hidden>
             <p class="h3" tabindex="-1">
               Thanks. We'll reply within one working day.
             </p>

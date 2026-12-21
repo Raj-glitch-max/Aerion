@@ -7,6 +7,7 @@
 import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Field from '../components/ui/Field.astro';
+import FormGuard from '../components/ui/FormGuard.astro';
 import Select from '../components/ui/Select.astro';
 import Checkbox from '../components/ui/Checkbox.astro';
 import Button from '../components/ui/Button.astro';
@@ -69,6 +70,7 @@ const STEPS = [
         novalidate
       >
         <input type="hidden" name="source" value="free-audit" />
+        <FormGuard anchor="audit" />
         <input type="hidden" name="interest" value="" data-interest />
         <Field
           label="Business name"
@@ -116,20 +118,15 @@ const STEPS = [
           </Button>
         </div>
       </form>
-      <div class="fa-done" data-form-done hidden>
+      <div class="fa-done" id="audit-sent" data-form-done hidden>
         <span class="fa-done-mark" aria-hidden="true">
           <Icon name="check" size={24} sw={2} />
         </span>
         <h2 class="h3" tabindex="-1">
           Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
         </h2>
-        <p>
-          Nothing else to do. If you'd rather talk now,{' '}
-          <a class="ln" href={CONTACT.waHref} data-event="whatsapp_click" data-section="free-audit">
-            message us on WhatsApp
-          </a>
-          .
-        </p>
+        <!-- prettier-ignore -->
+        <p>Nothing else to do. If you'd rather talk now, <a class="ln" href={CONTACT.waHref} data-event="whatsapp_click" data-section="free-audit">message us on WhatsApp</a>.</p>
       </div>
     </div>
   </Section>

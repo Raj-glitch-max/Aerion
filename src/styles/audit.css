@@ -208,3 +208,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.fa-done:target {
+  display: flex !important;
+}

@@ -1925,3 +1925,30 @@ html.motion .btn-spin {
 .ln-ph {
   border-bottom: 1px dotted currentColor;
 }
+
+/* §17.1 form plumbing (FormGuard.astro) */
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ts:empty {
+  display: none;
+}
+/* no-JS: the Worker redirects to #audit-error / #contact-error */
+.form-nojs-err {
+  display: none;
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 2px solid currentColor;
+  font-size: 15px;
+}
+.form-nojs-err:target {
+  display: block;
+}
+/* no-JS: …?sent=1#audit-sent shows the confirmation in the form's place */
+[data-form-wrap]:has([data-form-done]:target) > form {
+  display: none;
+}

@@ -3,6 +3,7 @@
  *  the endpoint and no-JS fallback: Phase 11. */
 import Section from '../../layout/Section.astro';
 import Field from '../../ui/Field.astro';
+import FormGuard from '../../ui/FormGuard.astro';
 import Select from '../../ui/Select.astro';
 import Checkbox from '../../ui/Checkbox.astro';
 import Button from '../../ui/Button.astro';
@@ -44,6 +45,7 @@ import { CONTACT } from '../../../data/site';
         novalidate
       >
         <input type="hidden" name="source" value="home" />
+        <FormGuard anchor="audit" />
         <Field
           label="Business name"
           name="biz"
@@ -84,7 +86,7 @@ import { CONTACT } from '../../../data/site';
           </Button>
         </div>
       </form>
-      <div class="h-done" data-form-done hidden>
+      <div class="h-done" id="audit-sent" data-form-done hidden>
         <h3 class="h3" tabindex="-1">
           Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
         </h3>
