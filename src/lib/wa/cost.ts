@@ -5,8 +5,9 @@
 import wa from '../../../content/whatsapp-automation.json' with { type: 'json' };
 import { inr, inr2, num } from '../format';
 
-export const RATE = wa.RATE;
-export const GST = 0.18;
+/** the one Meta rate constant (FA §7): content/whatsapp-automation.json → META */
+export const RATE = wa.META.utilityInr;
+export const GST = wa.META.gstPercent / 100;
 export const REM = { min: 0, max: 3000, step: 50, initial: 500 } as const;
 
 export interface Cost {

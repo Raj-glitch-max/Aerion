@@ -9,6 +9,8 @@ import { COST } from './data';
 import { REM, costText } from '../../../lib/wa/cost';
 const t = costText(REM.initial);
 const pct = (REM.initial - REM.min) / (REM.max - REM.min);
+import wa from '@content/whatsapp-automation.json';
+const META = wa.META;
 ---
 
 <Section id="cost" n={5} total={9} label="RUNNING COST" class="wa-cost" labelledby="cost-h">
@@ -65,7 +67,14 @@ const pct = (REM.initial - REM.min) / (REM.max - REM.min);
       </span>
     </div>
     <p class="visually-hidden" aria-live="polite" data-total-live></p>
-    <p class="wa-note">{COST.note}</p>
+    <p class="wa-note">
+      ₹{META.utilityInr} per delivered utility message in India, before GST. Meta sets this rate and
+      can change it. Checked {META.checked}.{' '}
+      <a class="ln" href={META.sourceUrl} rel="noopener" target="_blank">
+        {META.sourceLabel}
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </p>
   </div>
 </Section>
 

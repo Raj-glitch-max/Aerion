@@ -10,7 +10,6 @@ import DayChip from '../../mock/DayChip.astro';
 import Ticked from '../../mock/Ticked.astro';
 import Icon from '../../ui/Icon.astro';
 import { HERO } from './data';
-import { waLink, WA_TEXT } from '../../../lib/wa';
 const c = HERO.chat;
 const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c.slots.join(', ')} / ${c.pick} / ${c.booked} ${c.bookedRest}`;
 ---
@@ -36,13 +35,8 @@ const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c
         See it work
         <Icon name="arrow-down" size={18} />
       </a>
-      <Button
-        href={waLink(WA_TEXT.generic)}
-        variant="whatsapp"
-        data-event="whatsapp_click"
-        data-section="hero"
-      >
-        Chat on WhatsApp
+      <Button href="/pricing" variant="secondary">
+        See pricing
       </Button>
     </div>
     <p class="mono wa-micro">{HERO.micro}</p>

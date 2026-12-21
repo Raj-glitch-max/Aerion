@@ -5,7 +5,7 @@
 export const HERO = {
   eyebrow: 'WhatsApp automation · for local business',
   lead: 'An assistant that answers questions, books appointments, sends reminders and asks for reviews, and hands over to your staff when a human is needed.',
-  micro: 'Setup from ₹14,999 · Meta message charges at cost · Hands over to a human anytime',
+  micro: 'Setup from ₹14,999 · Meta message charges extra · Hands over to a human anytime',
   chat: {
     name: 'Smile Dental',
     day: 'TODAY · 11:04 PM',
@@ -77,8 +77,7 @@ export const PACKAGES = [
 ] as const;
 
 export const COST = {
-  lead: "Meta charges per message. We don't add a margin: you pay what Meta charges, passed through at cost.",
-  note: "Charged by Meta, passed through at cost. Utility-message rate for India, [verify on Meta's pricing page before launch].",
+  lead: 'Meta charges per message, around 12 paise plus GST per reminder at the current India rate.',
 } as const;
 
 export const CTA = {

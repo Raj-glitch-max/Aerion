@@ -12,7 +12,6 @@ import QuickReply from '../../mock/QuickReply.astro';
 import Icon from '../../ui/Icon.astro';
 import wa from '@content/whatsapp-automation.json' with { type: 'json' };
 import { fnTemplate } from '../../../lib/content';
-import { waLink, WA_TEXT } from '../../../lib/wa';
 import type { Script } from '../../../lib/home/bot';
 import '../../../styles/bot.css';
 
@@ -84,16 +83,11 @@ const first = wa.BOTS.clinic;
         {first.cta}
       </b>
       <div class="h-btns">
-        <Button
-          href={waLink(WA_TEXT.generic)}
-          variant="whatsapp"
-          data-event="whatsapp_click"
-          data-section="demo"
-        >
-          Chat on WhatsApp
-        </Button>
         <Button href="#cta" data-event="cta_audit_click" data-section="demo">
           Get a free audit
+        </Button>
+        <Button href="/pricing" variant="secondary">
+          See pricing
         </Button>
       </div>
     </div>
