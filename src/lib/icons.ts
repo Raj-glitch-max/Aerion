@@ -19,4 +19,5 @@ export type IconName =
   | 'doc'
   | 'key'
   | 'chat'
-  | 'calendar-x';
+  | 'calendar-x'
+  | 'ban';

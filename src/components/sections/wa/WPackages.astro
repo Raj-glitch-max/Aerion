@@ -1,0 +1,50 @@
+---
+/** §14.2.7 Packages: standalone setup and monthly care, 4 ✓ rows each, prices [confirm] (§19). */
+import Section from '../../layout/Section.astro';
+import Button from '../../ui/Button.astro';
+import Icon from '../../ui/Icon.astro';
+import { PACKAGES } from './data';
+---
+
+<Section id="packages" n={7} total={9} label="PACKAGES" class="wa-pk" labelledby="pk-h">
+  <div class="wa-pk-head v-full">
+    <div class="v-head">
+      <p class="eb" data-reveal="lead">
+        Packages
+      </p>
+      <h2 class="h2" id="pk-h" data-split>
+        Already have a website? <span class="sr">Just</span> the assistant.
+      </h2>
+    </div>
+    <a class="ln wa-pk-link" href="/pricing" data-reveal="cta">
+      Bundled with a website: see pricing →
+    </a>
+  </div>
+  <div class="wa-pk-cols v-full">
+    {PACKAGES.map((p) => (
+      <div class:list={['wa-pk-col', p.night && 'nt']} data-reveal="item">
+        <h3 class="mono wa-pk-name">{p.name}</h3>
+        <div>
+          <span class="wa-pk-price">{p.price}</span>
+          <p class="mono wa-pk-meta">{p.meta}</p>
+        </div>
+        <ul class="wa-pk-rows" role="list">
+          {p.rows.map((r) => (
+            <li>
+              <Icon name="check" size={16} sw={2} class="wa-pk-tick" />
+              {r}
+            </li>
+          ))}
+        </ul>
+        <Button
+          href={p.href}
+          variant={p.night ? 'primary' : 'secondary'}
+          data-event={p.night ? 'cta_audit_click' : undefined}
+          data-section={p.night ? 'packages' : undefined}
+        >
+          {p.cta}
+        </Button>
+      </div>
+    ))}
+  </div>
+</Section>

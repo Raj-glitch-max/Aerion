@@ -1,0 +1,16 @@
+---
+/** §14.2.8 FAQ: "WhatsApp questions, answered.", six items from FAQ, first open. */
+import Section from '../../layout/Section.astro';
+import Accordion from '../../ui/Accordion.astro';
+import wa from '@content/whatsapp-automation.json' with { type: 'json' };
+const items = wa.FAQ.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
+---
+
+<Section id="questions" n={8} total={9} label="QUESTIONS" class="v-faq" labelledby="wfaq-h">
+  <h2 class="h2 v-full" id="wfaq-h" data-split>
+    WhatsApp questions, <span class="sr">answered</span>.
+  </h2>
+  <div class="v-full" data-reveal="row">
+    <Accordion id="wfaq" items={items} page="whatsapp-automation" />
+  </div>
+</Section>
