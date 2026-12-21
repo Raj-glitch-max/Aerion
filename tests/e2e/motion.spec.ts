@@ -13,6 +13,7 @@ const PAGES = [
   '/free-audit',
   '/about',
   '/contact',
+  '/404',
   KS,
 ];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');

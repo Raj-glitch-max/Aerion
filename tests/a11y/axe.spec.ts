@@ -14,6 +14,7 @@ const PAGES = [
   '/free-audit',
   '/about',
   '/contact',
+  '/404',
   '/dev/kitchen-sink',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
