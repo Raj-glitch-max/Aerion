@@ -42,7 +42,13 @@ const mag = magnetic && variant === 'primary' ? { 'data-magnetic': '' } : {};
 ---
 
 {href && !disabled ? (
-  <a href={href} class:list={classes} {...mag} {...rest}>
+  <a
+    href={href}
+    class:list={classes}
+    data-cta={variant === 'primary' ? 'primary' : undefined}
+    {...mag}
+    {...rest}
+  >
     {variant === 'whatsapp' && <Icon name="whatsapp" />}
     <slot />
     {arrow && <Icon name="arrow" size={18} />}

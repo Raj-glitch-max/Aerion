@@ -72,6 +72,7 @@ const bare = page === '404';
   </div>
   {!bare && <MegaMenu />}
 </header>
+{!bare && <div class="mega-scrim" aria-hidden="true" data-mega-scrim></div>}
 
 <script>
   import { initNav } from '../../lib/ui/nav';

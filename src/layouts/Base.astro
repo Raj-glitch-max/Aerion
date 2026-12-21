@@ -9,6 +9,7 @@ import '../styles/base.css';
 import '../styles/components.css';
 import '../styles/motion.css';
 import { motionGateScript } from '../lib/motion/reduced';
+import { vtRevealScript } from '../lib/motion/vt';
 import devaFace from '../styles/devanagari.css?raw';
 import Nav from '../components/layout/Nav.astro';
 import MobileMenu from '../components/layout/MobileMenu.astro';
@@ -56,6 +57,7 @@ const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={motionGateScript} />
+    <script is:inline set:html={vtRevealScript} />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -105,8 +107,10 @@ const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
     <Toast />
     <script>
       import '../lib/motion/boot';
+      import { initSharedElements } from '../lib/motion/vt';
       import { initClickEvents } from '../lib/analytics';
       initClickEvents();
+      initSharedElements();
     </script>
   </body>
 </html>

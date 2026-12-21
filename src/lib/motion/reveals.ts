@@ -181,18 +181,23 @@ export function initReveals(): void {
   });
 }
 
-/** Footer wordmark mask reveal (§8.18): yPercent 100 → 0, 1200ms, once. */
+/**
+ * Footer wordmark mask reveal (§8.18): yPercent 100 → 0, 1200ms, once. The sign-off then fades
+ * up 12px over 400ms, 600ms after the wordmark starts: the last thing that moves (MP §7.4).
+ */
 export function initFooterWord(): void {
   const word = document.querySelector<HTMLElement>('.ft-word');
   if (!word) return;
-  gsap.fromTo(
-    word,
-    { yPercent: 100 },
-    {
-      yPercent: 0,
-      duration: 1.2,
-      clearProps: 'transform',
-      scrollTrigger: { trigger: word.parentElement ?? word, start: 'top 95%', once: true },
-    },
-  );
+  const sign = document.querySelector<HTMLElement>('[data-signoff]');
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: word.parentElement ?? word, start: 'top 95%', once: true },
+  });
+  tl.fromTo(word, { yPercent: 100 }, { yPercent: 0, duration: 1.2, clearProps: 'transform' }, 0);
+  if (sign)
+    tl.fromTo(
+      sign,
+      { autoAlpha: 0, y: 12 },
+      { autoAlpha: 1, y: 0, duration: 0.4, clearProps: 'opacity,visibility,transform' },
+      0.6,
+    );
 }

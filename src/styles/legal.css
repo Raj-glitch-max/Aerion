@@ -38,8 +38,10 @@
 }
 .lg-toc a {
   display: flex;
+  align-items: center;
   gap: 10px;
-  padding: 8px 0 8px 14px;
+  min-height: 44px; /* MP §4.2: the whole row is the target */
+  padding: 6px 0 6px 14px;
   border-left: 1px solid var(--line);
   font-size: 14px;
   line-height: 1.4;

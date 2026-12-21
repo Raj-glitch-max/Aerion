@@ -587,6 +587,178 @@ html.motion .maq:not(.is-live) .maq-label {
   }
 }
 
+/* 06 Who: MP §6.3 image accordion (≥1024, WHO_STYLE "accordion") */
+.who {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .h-who.has-acc .h-who-l,
+  .h-who.has-acc .h-who-r {
+    display: none;
+  }
+  .who {
+    --big: 4fr;
+    --who-min: 520px;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: var(--cols);
+    grid-template-rows: 520px;
+    border-block: 1px solid var(--line);
+    contain: layout paint;
+    transition: grid-template-columns var(--d-pill) var(--ease-inout);
+  }
+  .who[data-active='0'] {
+    --cols: var(--big) 1fr 1fr 1fr;
+  }
+  .who[data-active='1'] {
+    --cols: 1fr var(--big) 1fr 1fr;
+  }
+  .who[data-active='2'] {
+    --cols: 1fr 1fr var(--big) 1fr;
+  }
+  .who[data-active='3'] {
+    --cols: 1fr 1fr 1fr var(--big);
+  }
+  .who-tabs {
+    display: contents;
+  }
+  .who-tab,
+  .who-panel {
+    grid-row: 1;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .who-tab {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: start;
+    gap: 16px;
+    padding: 24px 20px;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: color var(--d-ui) var(--ease-out);
+  }
+  .who-tab:first-child {
+    border-left: 0;
+  }
+  .who-tab:hover {
+    color: var(--ink);
+  }
+  .who-tab:focus-visible {
+    outline-offset: -4px;
+  }
+  .who-num {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .who-name {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  /* the active column: its tab shrinks to the header strip; the body fills the rest */
+  .who-tab[aria-selected='true'] {
+    z-index: 2;
+    align-self: start;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto;
+    align-items: center;
+    height: 64px;
+    padding-block: 0;
+    color: var(--ink);
+  }
+  .who-tab[aria-selected='true'] .who-name {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .who-panel {
+    z-index: 1;
+    pointer-events: none;
+  }
+  .who-body {
+    position: absolute;
+    inset: 64px auto 0 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 24px;
+    min-width: var(--who-min);
+    padding: 0 20px 24px;
+    border-left: 1px solid var(--line);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 100ms var(--ease-inout),
+      visibility 0s var(--ease-inout) 100ms;
+  }
+  .who-panel:first-of-type .who-body,
+  .who-tabs + .who-panel .who-body {
+    border-left: 0;
+  }
+  .who-panel.is-on {
+    pointer-events: auto;
+  }
+  /* follow-through: the body fades in 120ms after its column starts widening */
+  .who-panel.is-on .who-body {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity var(--d-micro) var(--ease-out) 120ms,
+      visibility 0s var(--ease-out);
+  }
+  .who-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .who-copy .ln {
+    align-self: flex-start;
+    font-weight: 500;
+  }
+  .who-br {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .who-br .h-who-mock {
+    min-height: 0;
+    height: 100%;
+    padding: 24px;
+  }
+  .who-br .h-who-mh {
+    font-size: 28px;
+  }
+}
+@media (min-width: 1280px) {
+  .who {
+    --big: 5fr;
+    --who-min: 720px;
+  }
+  .who-body {
+    grid-template-columns: 2fr 3fr;
+    grid-template-rows: 1fr;
+    align-items: start;
+  }
+  .who-br {
+    height: 100%;
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .who,
+  .who-body,
+  .who-panel.is-on .who-body {
+    transition: none;
+  }
+}
+
 /* 08 How */
 .h-how-h {
   grid-column: 1 / 9;
@@ -1053,4 +1225,137 @@ html.motion .maq:not(.is-live) .maq-label {
 }
 .h-done:target {
   display: grid !important;
+}
+
+/* ---------- Home 05 exploded view (MP §6.1) ---------- */
+.xv {
+  grid-column: 1 / -1;
+  position: relative;
+  border: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.xv-stage {
+  position: relative;
+  height: 300px;
+}
+.xv-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.xv-t {
+  fill: #fbfaf6;
+}
+.xv-l {
+  fill: #e9e5dc;
+}
+.xv-r {
+  fill: #ddd8cd;
+}
+.xv-t,
+.xv-l,
+.xv-r {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.xv-art > * {
+  fill: var(--paper-3);
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.xv-art > .xv-o {
+  fill: none;
+}
+.xv-art > .xv-wa {
+  fill: var(--wa-bubble);
+}
+.xv-axis {
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+.xv-dot {
+  fill: var(--signal);
+}
+.xv-s {
+  transition: opacity var(--d-ui) var(--ease-out);
+}
+.xv-labels {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.xv-lb {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.xv-lb:last-child {
+  border-bottom: 0;
+}
+.xv-n {
+  color: var(--ink);
+}
+.xv-line {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.xv-tag {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+}
+@media (min-width: 600px) {
+  .xv-stage {
+    height: 340px;
+  }
+}
+@media (min-width: 1024px) {
+  .xv-stage {
+    height: 400px;
+  }
+  .xv-svg {
+    width: 58%;
+  }
+  .xv-labels {
+    position: absolute;
+    inset: 0 0 0 58%;
+    top: 0;
+    display: block;
+    border: 0;
+  }
+  .xv-lb {
+    position: absolute;
+    left: 0;
+    right: 32px;
+    top: var(--top);
+    padding: 0 0 0 64px;
+    border: 0;
+    transform: translateY(-50%);
+  }
+  /* leader from the sheet's right corner: with xMaxYMid the drawing ends (480 − 370) × 400/420
+     ≈ 105px before the label column, whatever the width */
+  .xv-lb::before {
+    content: '';
+    position: absolute;
+    left: -100px;
+    top: 0.7em;
+    width: 148px;
+    border-top: 1px solid var(--ink-3);
+  }
+  /* MP §5.6: hovering a label dims the other two sheets (artwork, never text) */
+  @media (hover: hover) and (pointer: fine) {
+    .xv:has(.xv-lb[data-i='0']:hover) .xv-s:not([data-i='0']),
+    .xv:has(.xv-lb[data-i='1']:hover) .xv-s:not([data-i='1']),
+    .xv:has(.xv-lb[data-i='2']:hover) .xv-s:not([data-i='2']) {
+      opacity: 0.55;
+    }
+  }
 }

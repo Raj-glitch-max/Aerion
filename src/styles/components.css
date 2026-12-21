@@ -213,7 +213,7 @@
   font: 500 14px var(--f-sans);
   white-space: nowrap;
   cursor: pointer;
-  transition: color 160ms var(--ease-inout) 160ms;
+  transition: color 160ms var(--ease-inout) 140ms; /* MP §2.4: ends at 300ms with the pill */
 }
 .seg > button[aria-pressed='true'] {
   color: var(--paper);
@@ -270,7 +270,7 @@
   font: 500 17px/1 var(--f-sans);
   text-align: left;
   cursor: pointer;
-  transition: color 160ms var(--ease-inout) 160ms;
+  transition: color 160ms var(--ease-inout) 140ms; /* MP §2.4: ends at 300ms with the pill */
 }
 .vt-tab[aria-selected='true'] {
   color: var(--ink);
@@ -867,7 +867,7 @@ select.fld {
   gap: 6px;
 }
 .qr {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-touch);
@@ -1496,6 +1496,27 @@ html.page-hidden .mq {
   clip-path: inset(0 0 100% 0);
   transition: clip-path 200ms var(--ease-inout);
 }
+/* MP §5.6 stage the focus: a light scrim under the panel and over the page. Dims no text
+   (it is a layer, not opacity on text) and leaves main interactive. */
+.mega-scrim {
+  position: fixed;
+  inset: 72px 0 0;
+  z-index: calc(var(--z-nav) - 1);
+  background: rgba(11, 11, 10, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms var(--ease-out);
+}
+.mega-scrim.on {
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: 200ms;
+}
+@media (max-width: 900px) {
+  .mega-scrim {
+    display: none;
+  }
+}
 .mega.open {
   clip-path: inset(0 0 0 0);
   transition-duration: var(--d-pill);
@@ -1993,4 +2014,25 @@ html.motion .btn-spin {
   font: 400 40px/1 var(--f-mono);
   letter-spacing: 0.04em;
   color: var(--ink-2);
+}
+
+/* MP §7.3 confirmation beacon: 14×14 signal square on a 1px, 28px stem */
+.done-bcn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 14px;
+  margin-bottom: 16px;
+}
+.done-bcn b {
+  order: -1;
+  width: 14px;
+  height: 14px;
+  background: var(--signal);
+}
+.done-bcn i {
+  width: 1px;
+  height: 28px;
+  background: var(--signal);
+  transform-origin: 50% 100%;
 }

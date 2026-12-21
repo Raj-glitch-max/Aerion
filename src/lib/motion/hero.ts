@@ -113,8 +113,19 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
       const at = n * 0.35;
       tl?.to(s, { stem: 1, duration: 0.7, ease: 'aOut' }, at)
         .to(s, { head: 1, duration: 0.2, ease: 'aOut' }, at + 0.7)
-        .to(s, { head: 1.25, duration: 0.3, ease: 'aInOut', yoyo: true, repeat: 1 }, at + 0.9)
+        // MP §7.1: the first beacon is exaggerated (1.4); its ring is the glow swelling once
+        .to(
+          s,
+          { head: n === 0 ? 1.4 : 1.25, duration: 0.3, ease: 'aInOut', yoyo: true, repeat: 1 },
+          at + 0.9,
+        )
         .to(s, { glow: 0.25, duration: 0.6, ease: 'aOut' }, at + 0.7);
+      if (n === 0)
+        tl?.to(s, { glow: 0.5, duration: 0.3, ease: 'aOut' }, at + 1.3).to(
+          s,
+          { glow: 0.25, duration: 0.6, ease: 'aInOut' },
+          at + 1.6,
+        );
       const label = labels[n / 2];
       if (n % 2 === 0 && label) tl?.call(() => label.classList.remove('is-wait'), [], at + 0.9);
     });

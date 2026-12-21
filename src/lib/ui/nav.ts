@@ -79,6 +79,8 @@ function initMega(nav: HTMLElement): void {
   const panel = nav.querySelector<HTMLElement>('[data-mega]');
   if (!trigger || !panel) return;
   const items = () => [...panel.querySelectorAll<HTMLAnchorElement>('.mega-link')];
+  // MP §5.6: a scrim over the page while the panel is open; clicking it closes (document handler)
+  const scrim = document.querySelector<HTMLElement>('[data-mega-scrim]');
   let openTimer = 0;
   let closeTimer = 0;
   let hideTimer = 0;
@@ -90,7 +92,19 @@ function initMega(nav: HTMLElement): void {
     if (!isOpen()) {
       trigger.setAttribute('aria-expanded', 'true');
       panel.hidden = false;
+      // MP §4.5: compartments stagger by distance from the trigger's centre, nearest first
+      const tr = trigger.getBoundingClientRect();
+      const cx = tr.left + tr.width / 2;
+      const cells = [...panel.querySelectorAll<HTMLElement>('.mega-item')];
+      cells
+        .map((c) => {
+          const r = c.getBoundingClientRect();
+          return { c, d: Math.abs(r.left + r.width / 2 - cx) };
+        })
+        .sort((x, y) => x.d - y.d)
+        .forEach(({ c }, k) => c.style.setProperty('--k', String(k)));
       requestAnimationFrame(() => panel.classList.add('open'));
+      scrim?.classList.add('on');
       lock(true);
     }
     if (focusFirst) items()[0]?.focus();
@@ -100,6 +114,7 @@ function initMega(nav: HTMLElement): void {
     if (!isOpen()) return;
     trigger.setAttribute('aria-expanded', 'false');
     panel.classList.remove('open');
+    scrim?.classList.remove('on');
     hideTimer = window.setTimeout(() => (panel.hidden = true), reduced() ? 0 : 200);
     lock(false);
     if (returnFocus) trigger.focus();

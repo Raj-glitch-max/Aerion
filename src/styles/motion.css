@@ -15,7 +15,9 @@ html.motion .idx-rule:not(.is-in) {
   *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 1ms !important;
+    transition-delay: 0s !important; /* a delayed transition still counts as running (MP §11) */
     scroll-behavior: auto !important;
   }
 }
@@ -47,19 +49,12 @@ html.motion .idx-rule:not(.is-in) {
   background: var(--night-line);
 }
 
-/* §8.9 Paper ↔ night scrub: only while html.scrub (set by nightScrub.ts under motion). */
-html {
-  --bg: #f5f3ee;
-  --tx: #0b0b0a;
-  --tx2: #55534e;
-  --rule: #d9d5cc;
-  --night-t: 0;
-}
+/* §8.9 Paper ↔ night scrub: only while html.scrub (set by nightScrub.ts under motion). The
+   script writes --bg/--tx/--tx2/--rule onto the live surfaces only, the body background
+   directly and the grain opacity in its own rule (D-109). */
 html.scrub body {
   position: relative;
-  background-color: var(--bg);
   background-image: none;
-  color: var(--tx);
 }
 html.scrub main .sec.sc-live:not(.paper2),
 html.scrub main section.sc-live:not(.paper2),
@@ -90,7 +85,6 @@ html.scrub main .sec.sc-live:not(.paper2) > .w > .cols > * {
     z-index: -1;
     pointer-events: none;
     background: url('/textures/paper-grain.png') 0 0 / 192px 192px;
-    opacity: calc(1 - var(--night-t));
   }
 }
 @media (prefers-reduced-data: reduce) {
@@ -148,6 +142,37 @@ html.lenis body {
 ::view-transition-group(nav) {
   animation-duration: 0s;
 }
+/* MP §5.2: one frame morphs between pages (vt.ts names it `shared`). */
+::view-transition-group(shared) {
+  animation-duration: var(--d-morph);
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(shared),
+::view-transition-new(shared) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  animation-duration: var(--d-morph);
+}
+
+/* MP §5.5: mask reveal for images and mocks below the first viewport (mask.ts adds .is-in once
+   at top 85%). Without html.motion (no JS, reduced motion) nothing is clipped. Mobile and
+   Save-Data keep the clip and drop the scale. */
+[data-mask] {
+  transition: clip-path var(--d-reveal) var(--ease-out);
+}
+[data-mask] > :is(img, svg, .br, .fp-init) {
+  transition: transform 1000ms var(--ease-out);
+}
+html.motion [data-mask]:not(.is-in) {
+  clip-path: inset(0 0 100% 0);
+}
+@media (min-width: 600px) {
+  html.motion:not(.save-data) [data-mask]:not(.is-in) > :is(img, svg, .br, .fp-init) {
+    transform: scale(1.06);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

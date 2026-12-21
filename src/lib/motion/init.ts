@@ -16,6 +16,8 @@ import { initKit } from './kit';
 import { initPinDrop } from './pinDrop';
 import { initHero } from './hero';
 import { initFlow } from './flow';
+import { initMask } from './mask';
+import { initExploded } from './exploded';
 
 let started = false;
 
@@ -35,10 +37,15 @@ export async function init(): Promise<void> {
   initReveals();
   initCounters();
   initKit();
+  initExploded();
   initPinDrop();
   initFlow();
   initMagnetic();
   initFooterWord();
+  // MP §6.4 / §10: depth.ts loads only on the pages that have a depth root
+  if (document.querySelector('[data-depth-root]'))
+    void import('./depth').then((m) => m.initDepth());
+  initMask();
   initTransitions(stopClock);
   ScrollTrigger.refresh();
   void document.fonts.ready.then(requestRefresh);

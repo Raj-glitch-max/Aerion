@@ -3,6 +3,7 @@
 // that serves 404.html when it exists (§20.3 "404 status"), and Brotli/gzip for text types as
 // Cloudflare does in production, so Lighthouse measures transfer sizes as users get them (D-033).
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -53,7 +54,8 @@ function send(req, res, status, type, body) {
   if (TEXT.test(type) && body.length > 1024) {
     const enc = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
     if (enc) {
-      const key = `${enc}:${body.length}:${body.subarray(0, 64).toString('hex')}:${body.subarray(-64).toString('hex')}`;
+      // a hash of the whole body: a same-length edit (.16s → .14s) must not hit a stale entry
+      const key = `${enc}:${createHash('sha1').update(body).digest('hex')}`;
       let out = cache.get(key);
       if (!out) {
         out =

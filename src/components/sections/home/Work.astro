@@ -35,7 +35,7 @@ import { slug } from '../../../lib/format';
     <ul class="h-track-in" role="list">
       {home.WORK.map((p) => (
         <li class="h-card" data-reveal="item">
-          <div class="br h-card-br" aria-hidden="true">
+          <div class="br h-card-br" aria-hidden="true" data-vt-frame={`work:${slug(p.title)}`}>
             <div class="br-bar">
               <span />
               <span />
@@ -68,7 +68,7 @@ import { slug } from '../../../lib/format';
               </h3>
             </div>
           </div>
-          <a class="ln" href={`/work/${slug(p.title)}`}>
+          <a class="ln" href={`/work/${slug(p.title)}`} data-vt-key={`work:${slug(p.title)}`}>
             See the build <span aria-hidden="true">→</span>
             <span class="visually-hidden">: {p.title}</span>
           </a>
