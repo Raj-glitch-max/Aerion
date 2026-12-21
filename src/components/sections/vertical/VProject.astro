@@ -1,0 +1,88 @@
+---
+/** §14.1.6 Concept project (left, ≈7) + kit price column (right, ≈5). Metrics stay [—] until
+ *  real Lighthouse runs exist (§19). */
+import Section from '../../layout/Section.astro';
+import Browser from '../../mock/Browser.astro';
+import Tag from '../../ui/Tag.astro';
+import Icon from '../../ui/Icon.astro';
+import type { Vertical } from '../../../data/verticals';
+import { slug } from '../../../lib/format';
+import pricing from '@content/pricing.json' with { type: 'json' };
+import { inr } from '../../../lib/format';
+interface Props {
+  v: Vertical;
+}
+const { v } = Astro.props;
+const dark = v.proj.bg === '#0B0B0A';
+---
+
+<Section
+  id="price"
+  n={6}
+  total={8}
+  label="CONCEPT PROJECT · PRICE"
+  class="v-proj"
+  labelledby="proj-h"
+>
+  <article class="v-proj-l" aria-labelledby="proj-h">
+    <p class="eb" data-reveal="lead">
+      Concept project
+    </p>
+    <div data-reveal="visual">
+      <Browser
+        class:list={['v-proj-br', dark && 'is-dark']}
+        label={`Concept website for ${v.proj.title}`}
+      >
+        <div class:list={['v-proj-site', dark && 'nt']}>
+          <div class="v-site-top">
+            <b>{v.site.brand}</b>
+            <span>{v.site.nav}</span>
+          </div>
+          <b class="v-proj-title">{v.site.title}</b>
+          <span class="v-site-cta">{v.site.cta}</span>
+        </div>
+      </Browser>
+    </div>
+    <div class="v-proj-meta">
+      <div>
+        <Tag>Concept project</Tag>
+        <h2 class="v-proj-h" id="proj-h">
+          {v.proj.title}
+        </h2>
+      </div>
+      <span class="mono v-proj-m">LIGHTHOUSE [—] · LCP [—]s · CLS [—]</span>
+    </div>
+    <a class="ln v-proj-link" href={`/work/${slug(v.site.brand)}`}>
+      See the build <Icon name="arrow" size={16} />
+    </a>
+  </article>
+  <div class="nt v-kitcol" data-reveal="visual">
+    <div class="v-kitcol-top">
+      <h3 class="mono v-kitcol-name">{v.kitName}</h3>
+      <Tag recommended>Recommended</Tag>
+    </div>
+    <div>
+      <span class="v-kitcol-price">{inr(pricing.BASE[1] ?? 0)}</span>
+      <span class="mono v-kitcol-once">ONE-TIME · 7 DAYS</span>
+    </div>
+    <ul class="v-kitcol-rows" role="list">
+      {v.kitRows.map((r) => (
+        <li>
+          <Icon name="check" size={18} />
+          {r}
+        </li>
+      ))}
+    </ul>
+    <ul class="v-kitcol-care mono" role="list">
+      <li>Care ₹999/mo</li>
+      <li>Growth ₹1,999/mo</li>
+      <li>Automation Pro ₹3,999/mo</li>
+    </ul>
+    <a class="btn v-kitcol-btn" href="#cta" data-event="cta_audit_click" data-section="price">
+      Start with a free audit
+    </a>
+    <a class="ln v-kitcol-link" href="/pricing">
+      Full pricing and what's included →
+    </a>
+  </div>
+</Section>

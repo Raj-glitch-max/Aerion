@@ -1,0 +1,30 @@
+---
+/** §14.1.5 Care band, night: "Built carefully for {careFor}.", four commitments, the note. */
+import Section from '../../layout/Section.astro';
+import type { Vertical } from '../../../data/verticals';
+interface Props {
+  v: Vertical;
+}
+const { v } = Astro.props;
+---
+
+<Section id="care" n={5} total={8} label="CARE" tone="night" class="v-care" labelledby="care-h">
+  <div class="v-care-head">
+    <h2 class="h2" id="care-h" data-split>
+      Built carefully for <span class="sr">{v.careFor}</span>.
+    </h2>
+    {v.careNote && (
+      <p class="mono v-care-note" data-reveal="lead">
+        {v.careNote}
+      </p>
+    )}
+  </div>
+  <ol class="v-care-list v-full" role="list">
+    {v.care.map((c) => (
+      <li data-reveal="item">
+        <span class="mono">{c.n}</span>
+        <p>{c.t}</p>
+      </li>
+    ))}
+  </ol>
+</Section>

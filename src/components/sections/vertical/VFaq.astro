@@ -1,0 +1,23 @@
+---
+/** §14.1.7 FAQ: H2 from faqH, six items, first open, two columns at ≥901px. */
+import Section from '../../layout/Section.astro';
+import Accordion from '../../ui/Accordion.astro';
+import type { Vertical } from '../../../data/verticals';
+interface Props {
+  v: Vertical;
+  page: string;
+}
+const { v, page } = Astro.props;
+const items = v.faq.map(([q, a]) => ({ q: q ?? '', a: a ?? '' }));
+---
+
+<Section id="questions" n={7} total={8} label="QUESTIONS" class="v-faq" labelledby="vfaq-h">
+  <h2 class="h2 v-full" id="vfaq-h" data-split>
+    {v.faqH.a}
+    <span class="sr">{v.faqH.acc}</span>
+    {v.faqH.b}
+  </h2>
+  <div class="v-full" data-reveal="row">
+    <Accordion id="vfaq" items={items} page={page} />
+  </div>
+</Section>
