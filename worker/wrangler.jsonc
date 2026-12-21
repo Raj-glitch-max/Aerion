@@ -1,8 +1,8 @@
 // §17 AERION Worker: static assets from dist/client plus /api/* and the retention cron.
-// Deploy only with the founders' go-ahead (Phase 14). Secrets (never committed):
+// Preview: https://aerion.aerion-site.workers.dev (free plan). Secrets (never committed):
 //   wrangler secret put SUPABASE_SERVICE_KEY | TURNSTILE_SECRET | RESEND_API_KEY
 {
-  "name": "aerion-site",
+  "name": "aerion",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -19,9 +19,10 @@
   // §17.1 retention purge, daily 03:00 IST (21:30 UTC)
   "triggers": { "crons": ["30 21 * * *"] },
   "vars": {
-    "SUPABASE_URL": "[supabase-project-url]",
+    "SUPABASE_URL": "https://qrukrfsdgsrnacnvzchs.supabase.co",
     "RETENTION_DAYS": "365",
     "NOTIFY_TO": "careers.aerion@gmail.com",
-    "NOTIFY_FROM": "[notify-from-address]",
+    // Resend is on hold: with no RESEND_API_KEY secret the Worker sends no email (services.ts)
+    "NOTIFY_FROM": "AERION <onboarding@resend.dev>",
   },
 }

@@ -11,3 +11,6 @@ blob-report/
 .lighthouseci/
 .DS_Store
 *.log
+
+# Supabase CLI link state
+supabase/.temp/
