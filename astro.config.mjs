@@ -1,11 +1,19 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import sitemap from '@astrojs/sitemap';
+
+// §18 canonical origin: a reserved .example host until [domain] is confirmed (src/data/seo.ts).
+const SITE = 'https://aerion.example';
+// noindex pages never enter the sitemap (§18, Phase 1/6 notes)
+const EXCLUDE = /\/(dev\/|404)/;
 
 // §2.1: static output for every page; the adapter targets Cloudflare.
 // Server code lives only in the form Worker (worker/, Phase 11).
 export default defineConfig({
+  site: SITE,
   output: 'static',
+  integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) })],
   // Images are optimised at build time (no Cloudflare Images binding); prerendering runs in Node.
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   trailingSlash: 'never',
