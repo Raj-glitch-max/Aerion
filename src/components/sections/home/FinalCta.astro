@@ -8,7 +8,7 @@ import Select from '../../ui/Select.astro';
 import Checkbox from '../../ui/Checkbox.astro';
 import Button from '../../ui/Button.astro';
 import NightMaquette from '../../maquette/NightMaquette.astro';
-import { CONTACT } from '../../../data/site';
+import { EMAIL_HREF } from '../../../lib/site';
 ---
 
 <Section
@@ -31,8 +31,8 @@ import { CONTACT } from '../../../data/site';
       Let's put you <span class="sr">on the map.</span>
     </h2>
     <p class="lead" data-reveal="lead">
-      Get a free audit of your Google profile, website and WhatsApp setup. Report on WhatsApp within
-      24 hours.
+      Get a free audit of your Google profile, website and WhatsApp setup. Report by email within 24
+      hours.
     </p>
     <div class="h-form-wrap" data-reveal="visual" data-form-wrap>
       <form
@@ -41,7 +41,6 @@ import { CONTACT } from '../../../data/site';
         method="post"
         data-validate
         data-audit-form
-        data-wa={CONTACT.waHref}
         novalidate
       >
         <input type="hidden" name="source" value="home" />
@@ -61,24 +60,22 @@ import { CONTACT } from '../../../data/site';
         <Field
           label="City"
           name="city"
-          value="Pune"
+          required
           autocomplete="address-level2"
           enterkeyhint="next"
         />
         <Field
-          label="WhatsApp number"
-          name="wa"
-          prefix="+91"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel-national"
+          label="Email"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
           required
-          data-mobile
           enterkeyhint="send"
         />
         <Checkbox name="consent" required class="h-consent">
           <!-- prettier-ignore -->
-          <span>I agree to be contacted about my audit. <a class="ln" href="/privacy">Privacy policy</a>.</span>
+          <span>I agree to be contacted about this audit. <a class="ln" href="/privacy">Privacy policy</a>.</span>
         </Checkbox>
         <div class="h-submit">
           <Button type="submit" arrow data-submit>
@@ -88,13 +85,16 @@ import { CONTACT } from '../../../data/site';
       </form>
       <div class="h-done" id="audit-sent" data-form-done hidden>
         <h3 class="h3" tabindex="-1">
-          Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
+          Got it. You'll hear from us by email within 24 hours.
         </h3>
       </div>
     </div>
-    <a class="ln h-talk" href={CONTACT.waHref} data-event="whatsapp_click" data-section="cta">
-      Prefer to talk? Chat on WhatsApp →
-    </a>
+    <p class="h-talk">
+      Prefer email?
+      <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="cta">
+        Write to us <span aria-hidden="true">→</span>
+      </a>
+    </p>
   </div>
 </Section>
 
@@ -103,6 +103,6 @@ import { CONTACT } from '../../../data/site';
   import { initSubmit } from '../../../lib/ui/submit';
   document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach((f) => {
     initValidation(f);
-    initSubmit(f, { event: 'audit_form_submit', waHref: f.dataset['wa'] ?? '' });
+    initSubmit(f, { event: 'audit_form_submit' });
   });
 </script>

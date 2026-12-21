@@ -18,7 +18,7 @@ import { slug } from '../../../lib/format';
 >
   <div class="w g12 h-work-head">
     <h2 class="h2 h-work-h" id="work-h" data-split>
-      Concept builds, <span class="sr">measured</span>.
+      Concept builds, <span class="sr">up close</span>.
     </h2>
     <p class="h-work-intro" data-reveal="lead">
       We built these to show what a 7-day kit looks like. Real client case studies will be added as
@@ -67,9 +67,8 @@ import { slug } from '../../../lib/format';
                 {p.title} <span class="h-card-vert">· {p.vert}</span>
               </h3>
             </div>
-            <span class="mono h-card-m">LIGHTHOUSE [—] · LCP [—]s · CLS [—]</span>
           </div>
-          <a class="ln" href={`/work/${slug(p.name)}`}>
+          <a class="ln" href={`/work/${slug(p.title)}`}>
             See the build <span aria-hidden="true">→</span>
             <span class="visually-hidden">: {p.title}</span>
           </a>

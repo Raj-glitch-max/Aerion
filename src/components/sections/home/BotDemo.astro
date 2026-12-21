@@ -6,7 +6,6 @@ import Button from '../../ui/Button.astro';
 import Phone from '../../mock/Phone.astro';
 import ChatBubble from '../../mock/ChatBubble.astro';
 import QuickReply from '../../mock/QuickReply.astro';
-import { CONTACT } from '../../../data/site';
 import Icon from '../../ui/Icon.astro';
 import home from '@content/home.json';
 import { fnTemplate } from '../../../lib/content';
@@ -57,16 +56,11 @@ const scripts = Object.fromEntries(
         Want this for your clinic?
       </b>
       <div class="h-btns">
-        <Button
-          href={CONTACT.waHref}
-          variant="whatsapp"
-          data-event="whatsapp_click"
-          data-section="demo"
-        >
-          Chat on WhatsApp
-        </Button>
         <Button href="#audit" data-event="cta_audit_click" data-section="demo">
           Get a free audit
+        </Button>
+        <Button href="/pricing" variant="secondary">
+          See pricing
         </Button>
       </div>
     </div>
