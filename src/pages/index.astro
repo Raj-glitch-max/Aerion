@@ -1,4 +1,5 @@
 ---
+import { professionalServiceLd } from '../data/seo';
 /** §12 Homepage: 14 sections. Copy from content/home.json; inline headings follow the design. */
 import Base from '../layouts/Base.astro';
 import '../styles/maquette.css';
@@ -45,6 +46,7 @@ const story = {
 ---
 
 <Base
+  ld={[professionalServiceLd('/')]}
   page="home"
   deva
   title="AERION — Websites & WhatsApp Booking for Clinics | Pune"

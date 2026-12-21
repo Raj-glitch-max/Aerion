@@ -46,10 +46,10 @@ const METRICS = [
   ['CLS', '[—]'],
   ['Delivery', '[—] days'],
 ] as const;
-const desc = `${p.title}: a concept build by AERION, Pune (${p.vert.toLowerCase()}). What we built, the stack and the WhatsApp flow. Not a real client; metrics follow real runs.`;
+const desc = `${p.title}: a ${p.vert.toLowerCase()} concept build by AERION, Pune. What we built, the stack and the WhatsApp booking flow. Not a real client yet.`;
 ---
 
-<Base page="work" title={`${p.title} — AERION | Pune`} description={desc}>
+<Base page="work" title={`${p.title} — AERION | Pune`} description={desc} ogType="article">
   <div class="cs">
     <header class="cs-head w">
       <a class="ln cs-back" href="/work">

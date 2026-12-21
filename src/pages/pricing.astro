@@ -1,4 +1,5 @@
 ---
+import { pricingLd } from '../data/seo';
 /** §13 Pricing: 8 sections. Data from content/pricing.json; other copy from Pricing.dc.html. */
 import Base from '../layouts/Base.astro';
 import '../styles/pricing.css';
@@ -13,6 +14,7 @@ import CtaBand from '../components/sections/CtaBand.astro';
 ---
 
 <Base
+  ld={[pricingLd()]}
   page="pricing"
   title="Pricing — AERION | Pune"
   description="Fixed prices, written scope, live in 7 days. Starter Presence ₹9,999, Growth Kit ₹21,999, Growth Plus ₹37,999. Build your quote and send it on WhatsApp."

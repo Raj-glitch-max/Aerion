@@ -1,4 +1,5 @@
 ---
+import { professionalServiceLd } from '../data/seo';
 /** §14.1 Vertical template: /clinics and /coaching-institutes from content/verticals.json → V. */
 import Base from '../layouts/Base.astro';
 import '../styles/maquette.css';
@@ -49,7 +50,13 @@ const story = {
 };
 ---
 
-<Base page={meta.page} deva title={meta.title} description={meta.description}>
+<Base
+  page={meta.page}
+  deva
+  title={meta.title}
+  description={meta.description}
+  ld={[professionalServiceLd(`/${meta.page}`)]}
+>
   <VHero v={v} page={meta.page} wa={meta.wa} />
   <VProblems v={v} />
   <VKit v={v} />
