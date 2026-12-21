@@ -1,0 +1,54 @@
+---
+/**
+ * A concept site drawn in HTML inside a browser frame (§14.3): the fold (name, nav, hero, CTA)
+ * and, with `long`, the rest of the page that the card hover scrolls to (§8.11). Colours are the
+ * concept client's own, from content/work.json (D-086). Decorative: the caller labels it.
+ */
+import type { WorkProject } from '../../data/work';
+interface Props {
+  p: WorkProject;
+  long?: boolean;
+  class?: string;
+}
+const { p, long = false, class: cls } = Astro.props;
+const vars = `--site-bg:${p.bg};--site-fg:${p.fg};--site-tile:${p.tile};--site-line:${p.line}`;
+---
+
+<div class:list={['br cs-br', cls]} aria-hidden="true">
+  <div class="br-bar">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+  <div class="cs-frame" style={vars}>
+    <div class="cs-site" data-card-site>
+      <div class="cs-fold">
+        <div class="cs-top">
+          <b>{p.name}</b>
+          <span>{p.nav}</span>
+        </div>
+        <b class="cs-hero">{p.hero}</b>
+        <span class="cs-cta">{p.cta}</span>
+      </div>
+      {long && (
+        <div class="cs-long">
+          <div class="cs-tiles">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div class="cs-rows">
+            {p.rows.map((r) => (
+              <div>
+                <span>{r.a}</span>
+                <span class="mono">{r.b}</span>
+              </div>
+            ))}
+          </div>
+          <div class="cs-map">Map and directions</div>
+          <div class="cs-band">{p.band}</div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
