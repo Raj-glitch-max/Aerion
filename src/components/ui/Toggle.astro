@@ -6,14 +6,36 @@ interface Props {
   on?: boolean;
   /** visible label text; defaults to `label` */
   name?: string;
+  /** a second line under the label (configurator add-ons) */
+  hint?: string;
+  /** mono text before the switch, e.g. a price; `data-meta` so a script can rewrite it */
+  meta?: string;
+  disabled?: boolean;
   class?: string;
+  [key: `data-${string}`]: string | undefined;
 }
-const { label, id, on = false, name, class: cls } = Astro.props;
+const { label, id, on = false, name, hint, meta, disabled, class: cls, ...rest } = Astro.props;
+const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')));
 ---
 
-<div class:list={['tgl-row', cls]}>
-  <span id={`${id}-l`}>{name ?? label}</span>
+<div class:list={['tgl-row', cls]} {...data}>
+  {hint ? (
+    <span class="tgl-lab">
+      <span id={`${id}-l`}>{name ?? label}</span>
+      <span class="tgl-hint" data-hint>
+        {hint}
+      </span>
+    </span>
+  ) : (
+    <span id={`${id}-l`}>{name ?? label}</span>
+  )}
+  {meta !== undefined && (
+    <span class="tgl-meta mono" data-meta>
+      {meta}
+    </span>
+  )}
   <button
+    disabled={disabled}
     type="button"
     class="tgl"
     id={id}
@@ -29,6 +51,7 @@ const { label, id, on = false, name, class: cls } = Astro.props;
     if (b.dataset['ready']) return;
     b.dataset['ready'] = '1';
     b.addEventListener('click', () => {
+      if (b.disabled) return;
       const on = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', String(on));
       b.dispatchEvent(new CustomEvent('toggle:change', { bubbles: true, detail: { on } }));

@@ -1,6 +1,8 @@
 /**
  * §7.4 Mobile action bar: shows once the hero's bottom edge leaves the viewport, hides again in
- * the hero and while the footer is more than 30% visible. Field focus hiding is pure CSS.
+ * the hero and while the footer is more than 30% visible, and while a `[data-hide-mbar]` section
+ * (the pricing configurator, whose summary is a bottom sheet) is on screen. Field focus hiding is
+ * pure CSS.
  */
 export function initActionBar(): void {
   const bar = document.querySelector<HTMLElement>('[data-mbar]');
@@ -12,7 +14,13 @@ export function initActionBar(): void {
     document.querySelector<HTMLElement>('main > :first-child');
   let pastHero = !hero;
   let footerIn = false;
-  const sync = () => bar.classList.toggle('show', pastHero && !footerIn);
+  const owners = new Set<Element>();
+  const sync = () => bar.classList.toggle('show', pastHero && !footerIn && owners.size === 0);
+  const own = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.isIntersecting ? owners.add(e.target) : owners.delete(e.target)));
+    sync();
+  });
+  document.querySelectorAll('[data-hide-mbar]').forEach((el) => own.observe(el));
 
   if (hero) {
     new IntersectionObserver(([e]) => {
