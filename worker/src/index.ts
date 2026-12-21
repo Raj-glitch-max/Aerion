@@ -42,11 +42,12 @@ async function readFields(req: Request): Promise<Fields | null> {
   return null;
 }
 
+/** FA §3 item 9: form rows are deleted after 12 months, an internal default (D-099) */
+export const RETENTION_DEFAULT_DAYS = 365;
 const deleteAfter = (env: Env, now: Date) => {
-  const days = Number(env.RETENTION_DAYS);
-  return Number.isFinite(days) && days > 0
-    ? new Date(now.getTime() + days * DAY).toISOString()
-    : null;
+  const n = Number(env.RETENTION_DAYS);
+  const days = Number.isFinite(n) && n > 0 ? n : RETENTION_DEFAULT_DAYS;
+  return new Date(now.getTime() + days * DAY).toISOString();
 };
 
 interface FormSpec {

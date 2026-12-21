@@ -2,10 +2,11 @@
  * §17.1 / §17.2 server validation, mirroring the client (src/lib/ui/validate.ts). Pure: no I/O.
  * Returns the cleaned row or the first failing field with a message the client shows under it.
  */
-export const IN_MOBILE = /^[6-9]\d{9}$/;
+/** FA §5: a valid address, max 254, stored lower-cased */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const AUDIT_TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'] as const;
 export const MAPS_HOSTS = ['maps.app.goo.gl', 'goo.gl', 'google.com', 'maps.google.com'];
-export const TOPICS = ['', 'restaurants', 'services', 'local-services', 'whatsapp', 'custom'];
+export const TOPICS = ['', 'restaurants', 'services', 'whatsapp', 'custom', 'quote'];
 export const SOURCES: Record<string, string> = {
   home: '/',
   'free-audit': '/free-audit',
@@ -18,8 +19,7 @@ export const MESSAGES = {
   length: (min: number, max: number) => `Use ${min} to ${max} characters.`,
   type: 'Choose a business type from the list.',
   maps: 'Enter a Google Maps link, or leave it empty.',
-  mobile: 'Enter a 10-digit Indian mobile number.',
-  contact: 'Enter a 10-digit WhatsApp number or an email address.',
+  email: 'Enter an email address, like name@example.com.',
   consent: 'Please tick this box to continue.',
   message: 'Keep the message under 1,000 characters.',
 } as const;
@@ -32,10 +32,10 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const bad = (field: string, message: string): Invalid => ({ ok: false, field, message });
 const yes = (v: unknown) => v === true || v === 'on' || v === 'true' || v === '1';
 
-/** "+91 98765-43210" → "9876543210", or '' when it isn't an Indian mobile. */
-export function mobile(v: string): string {
-  const d = v.replace(/[\s()-]+/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, '');
-  return IN_MOBILE.test(d) ? d : '';
+/** a trimmed, lower-cased address, or '' when it isn't one */
+export function email(v: string): string {
+  const e = v.trim().toLowerCase();
+  return e.length <= 254 && EMAIL_RE.test(e) ? e : '';
 }
 
 export function mapsUrl(v: string): boolean {
@@ -76,7 +76,7 @@ export interface AuditRow {
   type: string;
   city: string;
   maps: string | null;
-  wa: string;
+  email: string;
   consent: true;
   source_page: string | null;
   utm: Record<string, string> | null;
@@ -94,9 +94,9 @@ export function validateAudit(f: Fields): Valid<AuditRow> | Invalid {
   if (e2) return e2;
   const maps = str(f['maps']);
   if (maps && (maps.length > 300 || !mapsUrl(maps))) return bad('maps', MESSAGES.maps);
-  const wa = mobile(str(f['wa']));
-  if (!str(f['wa'])) return bad('wa', MESSAGES.required);
-  if (!wa) return bad('wa', MESSAGES.mobile);
+  if (!str(f['email'])) return bad('email', MESSAGES.required);
+  const mail = email(str(f['email']));
+  if (!mail) return bad('email', MESSAGES.email);
   if (!yes(f['consent'])) return bad('consent', MESSAGES.consent);
   const interest = str(f['interest']) === 'whatsapp' ? 'whatsapp' : null;
   return {
@@ -106,7 +106,7 @@ export function validateAudit(f: Fields): Valid<AuditRow> | Invalid {
       type,
       city,
       maps: maps || null,
-      wa: `+91${wa}`,
+      email: mail,
       consent: true,
       interest,
       ...common(f),
@@ -116,7 +116,7 @@ export function validateAudit(f: Fields): Valid<AuditRow> | Invalid {
 
 export interface ContactRow {
   name: string;
-  reach: string;
+  email: string;
   message: string;
   topic: string | null;
   consent: true;
@@ -128,21 +128,19 @@ export function validateContact(f: Fields): Valid<ContactRow> | Invalid {
   const name = str(f['name']);
   const e1 = len('name', name, 2, 80);
   if (e1) return e1;
-  const raw = str(f['contact']);
-  if (!raw) return bad('contact', MESSAGES.required);
-  const m = mobile(raw);
-  const email = raw.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
-  if (!m && !email) return bad('contact', MESSAGES.contact);
-  const message = str(f['msg']);
-  if (!message) return bad('msg', MESSAGES.required);
-  if (message.length > 1000) return bad('msg', MESSAGES.message);
+  if (!str(f['email'])) return bad('email', MESSAGES.required);
+  const mail = email(str(f['email']));
+  if (!mail) return bad('email', MESSAGES.email);
+  const message = str(f['message']);
+  if (!message) return bad('message', MESSAGES.required);
+  if (message.length > 1000) return bad('message', MESSAGES.message);
   if (!yes(f['consent'])) return bad('consent', MESSAGES.consent);
   const topic = str(f['topic']);
   return {
     ok: true,
     row: {
       name,
-      reach: m ? `+91${m}` : raw.toLowerCase(),
+      email: mail,
       message,
       topic: TOPICS.includes(topic) && topic ? topic : null,
       consent: true,

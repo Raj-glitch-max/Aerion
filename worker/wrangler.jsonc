@@ -20,8 +20,8 @@
   "triggers": { "crons": ["30 21 * * *"] },
   "vars": {
     "SUPABASE_URL": "[supabase-project-url]",
-    "RETENTION_DAYS": "[retention-days]",
-    "NOTIFY_TO": "[email]",
+    "RETENTION_DAYS": "365",
+    "NOTIFY_TO": "careers.aerion@gmail.com",
     "NOTIFY_FROM": "[notify-from-address]",
   },
 }

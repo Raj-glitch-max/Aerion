@@ -1,13 +1,11 @@
 /**
  * §17.5 `/api/e`: only the listed events, only their listed props, short scalar values. Anything
- * else is dropped, so no personal data can ride along (never the WhatsApp number). No cookies,
+ * else is dropped, so no personal data can ride along (never an email address, FA §5). No cookies,
  * no IP stored.
  */
 export const EVENTS: Record<string, string[]> = {
   cta_audit_click: ['section'],
-  whatsapp_click: ['section'],
-  tel_click: ['section'],
-  book_call_click: ['section'],
+  email_click: ['section'],
   audit_form_submit: ['source_page', 'type'],
   bot_demo_start: ['lang', 'vertical'],
   bot_demo_complete: ['lang', 'vertical'],
@@ -38,7 +36,7 @@ export function cleanEvent(body: unknown): EventRow | null {
   for (const k of allowed) {
     const v = raw[k];
     if (typeof v === 'number' && Number.isFinite(v)) props[k] = v;
-    else if (typeof v === 'string' && v.length <= 60 && !/\d{10}/.test(v)) props[k] = v;
+    else if (typeof v === 'string' && v.length <= 60 && !/\d{10}|@/.test(v)) props[k] = v;
   }
   const path =
     typeof b['path'] === 'string' && b['path'].startsWith('/') ? b['path'].slice(0, 200) : null;

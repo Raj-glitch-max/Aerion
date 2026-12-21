@@ -11,20 +11,20 @@ create table if not exists audit_requests (
   type text not null check (type in ('Clinic', 'Coaching institute', 'Restaurant', 'Other')),
   city text not null check (char_length(city) between 2 and 60),
   maps text,
-  wa text not null check (wa ~ '^\+91[6-9][0-9]{9}$'),
+  email text not null check (char_length(email) <= 254 and email ~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'),
   consent boolean not null check (consent),
   interest text,
   source_page text,
   utm jsonb,
   status text not null default 'new' check (status in ('new', 'unverified', 'done')),
-  delete_after timestamptz -- created_at + [retention period]
+  delete_after timestamptz -- created_at + 12 months (internal default, FA §3 item 9)
 );
 
 create table if not exists contact_messages (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   name text not null check (char_length(name) between 2 and 80),
-  reach text not null check (char_length(reach) <= 120),
+  email text not null check (char_length(email) <= 254),
   message text not null check (char_length(message) between 1 and 1000),
   topic text,
   consent boolean not null check (consent),

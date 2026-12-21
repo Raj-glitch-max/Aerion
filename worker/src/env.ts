@@ -22,7 +22,7 @@ export interface Env {
   /** service-role key; RLS has no anon policies, only the Worker writes (§17.1) */
   SUPABASE_SERVICE_KEY?: string;
   TURNSTILE_SECRET?: string;
-  /** days to keep form rows before the cron deletes them: the [Retention period] (§19) */
+  /** days to keep form rows before the cron deletes them; default 365 (12 months, FA §3 item 9) */
   RETENTION_DAYS?: string;
   /** transactional email for the founders' notification (Resend) */
   RESEND_API_KEY?: string;
