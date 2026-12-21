@@ -1,0 +1,98 @@
+---
+/**
+ * §14.8 one legal document: document chips, the sticky TOC with scroll-spy (desktop) or an
+ * "On this page" <details> (mobile), and the article at a 680px measure. The clause text is
+ * placeholder structure from content/legal.json until the founders supply the real text (§19).
+ */
+import { DOCS, type LegalDoc } from '../../data/legal';
+import { CONTACT } from '../../data/site';
+import '../../styles/legal.css';
+interface Props {
+  doc: LegalDoc;
+}
+const { doc } = Astro.props;
+---
+
+<div class="w lg">
+  <nav class="lg-docs" aria-label="Legal documents">
+    {DOCS.map((d) => (
+      <a class="chip" href={d.path} aria-current={d.key === doc.key ? 'page' : undefined}>
+        {d.name}
+      </a>
+    ))}
+  </nav>
+
+  <details class="lg-toc-m">
+    <summary>On this page</summary>
+    <ol role="list">
+      {doc.sections.map((s) => (
+        <li>
+          <a href={`#${s.id}`} data-offset="0">
+            <span class="mono">{s.n}</span>
+            {s.t}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </details>
+
+  <div class="lg-body">
+    <nav class="lg-toc" aria-labelledby="lg-toc-h" data-toc>
+      <p class="eb" id="lg-toc-h">
+        On this page
+      </p>
+      <ol role="list">
+        {doc.sections.map((s) => (
+          <li>
+            <a href={`#${s.id}`} data-offset="0" data-toc-link={s.id}>
+              <span class="mono">{s.n}</span>
+              {s.t}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <article class="doc lg-doc" aria-labelledby="lg-h1">
+      <p class="eb">Legal</p>
+      <h1 id="lg-h1">{doc.title}</h1>
+      <p class="mono lg-meta">LAST UPDATED [DATE] · VERSION [1.0]</p>
+      <p class="phd">
+        Placeholder structure only. The founders will supply the final legal text; headings show
+        what each section needs to cover.
+      </p>
+      {doc.sections.map((s, i) => (
+        <section aria-labelledby={s.id} data-clause>
+          <h2 id={s.id}>
+            <span class="mono lg-n">{s.n}</span>
+            {s.t}
+          </h2>
+          {doc.key === 'grievance' && i === 0 && (
+            <p class="lg-officer">Grievance Officer: [Name, email, response time]</p>
+          )}
+          <p class="phd">[{s.hint}]</p>
+          {s.subs.map((u) => (
+            <>
+              <h3>
+                <span class="mono">{u.n}</span> {u.t}
+              </h3>
+              <p class="phd">[{u.hint}]</p>
+            </>
+          ))}
+        </section>
+      ))}
+      <div class="lg-foot">
+        Questions about this page?{' '}
+        <a class="ln" href="/contact">
+          Contact us
+        </a>{' '}
+        or write to the grievance officer at {CONTACT.emailLabel}.
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+  import { initToc } from '../../lib/legal/toc';
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((t) => initToc(t));
+</script>
