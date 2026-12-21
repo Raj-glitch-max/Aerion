@@ -20,4 +20,6 @@ export type IconName =
   | 'key'
   | 'chat'
   | 'calendar-x'
-  | 'ban';
+  | 'ban'
+  | 'copy'
+  | 'calendar';

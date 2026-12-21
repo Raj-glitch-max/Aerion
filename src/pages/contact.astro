@@ -1,0 +1,290 @@
+---
+/**
+ * §14.6 /contact: hero, three routes (WhatsApp, a 15-min call, a message), details. `#book`
+ * targets the call column; `?topic=` preselects the message's first line (D-092). The
+ * WhatsApp button lives in column 01, so the nav hides its own (§7.2).
+ */
+import Base from '../layouts/Base.astro';
+import Section from '../components/layout/Section.astro';
+import Field from '../components/ui/Field.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import Tag from '../components/ui/Tag.astro';
+import PuneMap from '../components/maquette/PuneMap.astro';
+import contact from '../../content/contact.json' with { type: 'json' };
+import { CONTACT } from '../data/site';
+import { waLink } from '../lib/wa';
+import { callText } from '../lib/contact/booking';
+import '../styles/contact.css';
+const MAX = 1000;
+---
+
+<Base
+  page="contact"
+  title="Contact — AERION | Pune"
+  description="Talk to the engineers who build AERION sites in Pune: WhatsApp us, book a 15-minute call, or send a message. Mon–Sat, 10 am–7 pm. Pune and PCMC in person, Maharashtra online."
+>
+  <Section id="top" n={1} total={3} label="CONTACT" class="ct-hero" labelledby="ct-h1" data-hero>
+    <div class="ct-hero-in">
+      <p class="eb">Contact</p>
+      <h1 class="d1" id="ct-h1" data-split>
+        Talk to the people who <span class="sr">build</span> it.
+      </h1>
+      <p class="lead">
+        Three ways to reach us. Pick whichever suits you; an engineer answers all three.
+      </p>
+    </div>
+  </Section>
+
+  <Section
+    id="routes"
+    n={2}
+    total={3}
+    label="THREE WAYS"
+    class="ct-routes"
+    aria-label="Three ways to reach us"
+  >
+    <div class="cols ct-cols">
+      <article class="nt ct-col ct-wa" aria-labelledby="ct-wa-h" data-reveal="item">
+        <div class="ct-col-top">
+          <span class="eb">01 · Fastest</span>
+          <Icon name="whatsapp" size={28} />
+        </div>
+        <h2 class="h3" id="ct-wa-h">
+          WhatsApp
+        </h2>
+        <p>Replies within [1 business hour], Mon–Sat. Send a voice note if that's easier.</p>
+        <div
+          class="ct-chat"
+          role="img"
+          aria-label="Example chat: a clinic owner asks us to check their Google listing, and we reply that we'll look today."
+        >
+          <div aria-hidden="true">
+            <Tag>EXAMPLE</Tag>
+            <div class="bub me">Hi, I run a clinic in Aundh. Can you check our Google listing?</div>
+            <div class="bub bot">Yes! Send us the clinic name and we'll take a look today.</div>
+          </div>
+        </div>
+        <Button href={CONTACT.waHref} data-event="whatsapp_click" data-section="contact" magnetic>
+          Chat on WhatsApp
+        </Button>
+      </article>
+
+      <article
+        id="book"
+        class="cp ct-col ct-call"
+        aria-labelledby="ct-call-h"
+        data-reveal="item"
+        data-booking
+      >
+        <div class="ct-col-top">
+          <span class="eb">02 · Scheduled</span>
+          <Icon name="calendar" size={28} />
+        </div>
+        <h2 class="h3" id="ct-call-h">
+          Book a 15-min call
+        </h2>
+        <p>Video or phone. We'll look at your business together before the call.</p>
+        <div class="ct-picker" data-picker>
+          <div class="ct-days" role="group" aria-label="Pick a day">
+            {contact.DAYS.map(([dow, n], i) => (
+              <button
+                type="button"
+                class="slot"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                data-day={`${dow} ${n}`}
+              >
+                <span class="mono">{dow}</span>
+                <span>{n}</span>
+              </button>
+            ))}
+          </div>
+          <div class="ct-times" role="group" aria-label="Pick a time">
+            {contact.TIMES.map((t) => (
+              <button type="button" class="slot mono" aria-pressed="false" data-time={t}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <span class="mono ct-ill">Cal.com embed placeholder · slots are illustrative</span>
+        </div>
+        <div
+          class="ct-cal"
+          hidden
+          data-cal-host
+          data-lenis-prevent
+          tabindex="-1"
+          aria-label="Booking calendar"
+        ></div>
+        <a class="btn ct-book" href={waLink(callText())} data-book>
+          <span data-book-label>Pick a time</span>
+          <Icon name="arrow" size={18} />
+        </a>
+      </article>
+
+      <article class="cp ct-col ct-msg" aria-labelledby="ct-msg-h" data-reveal="item">
+        <div class="ct-col-top">
+          <span class="eb">03 · In writing</span>
+          <Icon name="mail" size={28} />
+        </div>
+        <h2 class="h3" id="ct-msg-h">
+          Send a message
+        </h2>
+        <div class="ct-form-wrap" data-form-wrap>
+          <form
+            class="ct-form"
+            action="/api/contact"
+            method="post"
+            aria-labelledby="ct-msg-h"
+            data-validate
+            data-contact-form
+            data-wa={CONTACT.waHref}
+            novalidate
+          >
+            <input type="hidden" name="source" value="contact" />
+            <input type="hidden" name="topic" value="" />
+            <Field label="Your name" name="name" required autocomplete="name" enterkeyhint="next" />
+            <Field
+              label="WhatsApp or email"
+              name="contact"
+              required
+              autocomplete="email"
+              data-contact
+              enterkeyhint="next"
+            />
+            <div class="lbl">
+              <label for="f-msg">Message</label>
+              <textarea
+                class="fld ct-ta"
+                id="f-msg"
+                name="msg"
+                required
+                maxlength={MAX}
+                rows="5"
+                aria-describedby="f-msg-count f-msg-err"
+                data-count
+              ></textarea>
+              <span class="ct-count mono" id="f-msg-count" aria-live="polite" data-count-out>
+                0 / 1,000
+              </span>
+              <span class="err" id="f-msg-err" hidden>
+                <Icon name="alert" size={16} />
+                <span class="err-t"></span>
+              </span>
+            </div>
+            <Checkbox name="consent" required>
+              <!-- prettier-ignore -->
+              <span>I agree to be contacted about this message. <a class="ln" href="/privacy">Privacy policy</a>.</span>
+            </Checkbox>
+            <div>
+              <Button type="submit" variant="secondary" data-submit>
+                Send message
+              </Button>
+            </div>
+          </form>
+          <div class="ct-done" data-form-done hidden>
+            <p class="h3" tabindex="-1">
+              Thanks. We'll reply within one working day.
+            </p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </Section>
+
+  <Section
+    id="details"
+    n={3}
+    total={3}
+    label="DETAILS"
+    class="ct-details"
+    aria-label="Contact details"
+  >
+    <dl class="ct-dl">
+      <div>
+        <dt class="eb">Hours</dt>
+        <dd>{CONTACT.hours}</dd>
+      </div>
+      <div>
+        <dt class="eb">Area served</dt>
+        <dd>Pune and PCMC in person; all of Maharashtra online</dd>
+      </div>
+      <div>
+        <dt class="eb">Email</dt>
+        <dd class="ct-email">
+          <a class="ln" href={CONTACT.emailHref}>
+            {CONTACT.emailLabel}
+          </a>
+          <button
+            type="button"
+            class="ib ct-copy"
+            aria-label="Copy email address"
+            data-copy={CONTACT.emailLabel}
+          >
+            <span class="ct-copy-i">
+              <Icon name="copy" size={18} />
+            </span>
+            <span class="ct-copy-ok">
+              <Icon name="check" size={18} />
+            </span>
+          </button>
+        </dd>
+      </div>
+      <div>
+        <dt class="eb">Phone</dt>
+        <dd>
+          <a class="ln" href={CONTACT.telHref} data-event="tel_click" data-section="contact">
+            {CONTACT.phoneLabel}
+          </a>
+        </dd>
+      </div>
+    </dl>
+    <div class="ct-map">
+      <div class="nt ct-map-box">
+        <PuneMap compact />
+      </div>
+      <p class="mono ct-note">No third-party map embed, for speed and privacy.</p>
+    </div>
+  </Section>
+
+  <dialog class="ct-dialog" aria-label="Book a 15-min call" data-cal-dialog>
+    <form method="dialog" class="ct-dialog-bar">
+      <b>Book a 15-min call</b>
+      <button class="ib" aria-label="Close">
+        <Icon name="close" size={20} />
+      </button>
+    </form>
+    <div class="ct-dialog-body" data-cal-target data-lenis-prevent></div>
+  </dialog>
+</Base>
+
+<script>
+  import { initValidation } from '../lib/ui/validate';
+  import { initSubmit } from '../lib/ui/submit';
+  import { initBooking } from '../lib/contact/booking';
+  import { initCopy } from '../lib/contact/copy';
+  import { presetTopic } from '../lib/contact/topic';
+  import { num } from '../lib/format';
+
+  document.querySelectorAll<HTMLElement>('[data-booking]').forEach((c) => initBooking(c));
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => initCopy(b));
+  document.querySelectorAll<HTMLFormElement>('form[data-contact-form]').forEach((f) => {
+    const ta = f.querySelector<HTMLTextAreaElement>('[data-count]');
+    const out = f.querySelector<HTMLElement>('[data-count-out]');
+    if (ta && out) {
+      const max = ta.maxLength;
+      let t = 0;
+      ta.addEventListener('input', () => {
+        // the counter text updates live; the live region only speaks after a pause
+        clearTimeout(t);
+        out.setAttribute('aria-live', 'off');
+        out.textContent = `${num(ta.value.length)} / ${num(max)}`;
+        t = window.setTimeout(() => out.setAttribute('aria-live', 'polite'), 800);
+      });
+    }
+    presetTopic(f, location.search);
+    initValidation(f);
+    initSubmit(f, { waHref: f.dataset['wa'] ?? '' });
+  });
+</script>

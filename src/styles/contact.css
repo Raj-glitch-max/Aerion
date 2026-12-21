@@ -1,0 +1,263 @@
+/* §14.6 /contact. Values from design/Contact.dc.html. */
+.ct-hero-in {
+  grid-column: 1 / 10;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.ct-hero {
+  padding-bottom: 32px;
+}
+
+/* 02 three routes in one .cols grid */
+.ct-cols {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ct-col {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: clamp(24px, 2.6vw, 36px);
+}
+.ct-col-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ct-col .h3 {
+  margin: 0;
+}
+.ct-col > p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+/* column 01 is inverted (--ink) */
+.ct-wa {
+  background: var(--ink);
+}
+.ct-wa > p {
+  color: var(--on-night-2);
+}
+.ct-wa .ct-col-top svg {
+  color: var(--wa-green);
+}
+.ct-chat {
+  flex: 1;
+}
+.ct-chat > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--chat-bg);
+}
+.ct-chat .tag {
+  align-self: flex-start;
+  margin-bottom: 4px;
+}
+.ct-chat .bub {
+  color: var(--ink);
+}
+.ct-wa .btn {
+  align-self: flex-start;
+}
+
+/* column 02: illustrative picker */
+.ct-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+.ct-days,
+.ct-times {
+  display: grid;
+  gap: 8px;
+}
+.ct-days {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ct-times {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-touch);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color var(--d-ui) var(--ease-out),
+    border-color var(--d-ui) var(--ease-out);
+}
+.slot .mono {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.slot:hover {
+  border-color: var(--ink-3);
+}
+.slot[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.slot:active {
+  transform: scale(0.98);
+}
+.ct-ill {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.ct-book {
+  align-self: flex-start;
+}
+.ct-cal {
+  min-height: 560px;
+  overflow: auto;
+}
+.ct-call.is-cal .ct-picker {
+  display: none;
+}
+
+/* column 03: message */
+.ct-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ct-ta {
+  height: auto;
+  min-height: 120px;
+  padding-block: 12px;
+  resize: vertical;
+}
+.ct-count {
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.ct-done {
+  padding: 24px 0;
+}
+.ct-done .h3 {
+  margin: 0;
+  max-width: 20ch;
+}
+.ct-done .h3:focus {
+  outline: none;
+}
+
+/* 03 details */
+.ct-details .w {
+  align-items: start;
+  row-gap: 40px;
+}
+.ct-dl {
+  grid-column: 1 / 7;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin: 0;
+}
+.ct-dl dd {
+  margin: 8px 0 0;
+  font-size: 17px;
+}
+.ct-email {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ct-copy {
+  position: relative;
+}
+.ct-copy-i,
+.ct-copy-ok {
+  display: grid;
+  place-items: center;
+  transition: opacity 160ms var(--ease-out);
+}
+.ct-copy-ok {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.ct-copy.is-done .ct-copy-i {
+  opacity: 0;
+}
+.ct-copy.is-done .ct-copy-ok {
+  opacity: 1;
+}
+.ct-map {
+  grid-column: 7 / 13;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ct-map-box {
+  overflow: hidden;
+}
+.ct-note {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* mobile Cal.com modal */
+.ct-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+}
+.ct-dialog-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ct-dialog-body {
+  height: calc(100dvh - 64px);
+  overflow: auto;
+}
+
+@media (max-width: 1100px) {
+  .ct-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .ct-dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* the EXAMPLE tag sits on the light chat screen inside the ink column */
+.ct-chat .tag {
+  border-color: var(--ink-3);
+  color: var(--ink-2);
+}

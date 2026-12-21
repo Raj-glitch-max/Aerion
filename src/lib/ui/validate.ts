@@ -9,6 +9,7 @@ export const MESSAGES = {
   mobile: 'Enter a 10-digit Indian mobile number.',
   url: 'Enter a full link, starting with https://',
   consent: 'Please tick this box to continue.',
+  contact: 'Enter a 10-digit WhatsApp number or an email address.',
 } as const;
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -22,6 +23,14 @@ export function check(el: Control): string {
   if (!v) return el.required ? MESSAGES.required : '';
   if (el.dataset['mobile'] !== undefined && !IN_MOBILE.test(v.replace(/\s+/g, ''))) {
     return MESSAGES.mobile;
+  }
+  // "WhatsApp or email" (§14.6): either a 10-digit Indian mobile (+91 optional) or an email
+  if (
+    el.dataset['contact'] !== undefined &&
+    !IN_MOBILE.test(v.replace(/[\s-]+/g, '').replace(/^(\+?91)(?=\d{10}$)/, '')) &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+  ) {
+    return MESSAGES.contact;
   }
   if (el instanceof HTMLInputElement && el.type === 'url' && !/^https?:\/\/\S+\.\S+/.test(v)) {
     return MESSAGES.url;
