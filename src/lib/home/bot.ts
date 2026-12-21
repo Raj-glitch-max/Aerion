@@ -9,6 +9,7 @@
 import { animate, reduced, EASE_OUT } from '../ui/motion-lite';
 import { fill } from '../content';
 import { track } from '../analytics';
+import { pulse, arc } from '../motion/micro';
 
 export interface Script {
   hi: string;
@@ -59,7 +60,7 @@ export function initBot(root: HTMLElement): void {
   const scrollDown = () =>
     log.scrollTo({ top: log.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' });
 
-  const bubble = (text: string, from: 'me' | 'bot') => {
+  const bubble = (text: string, from: 'me' | 'bot', origin?: DOMRect) => {
     const b = document.createElement('div');
     b.className = `bub ${from}`;
     // ✓ is drawn as an icon (Geist has no ✓, D-012)
@@ -68,14 +69,19 @@ export function initBot(root: HTMLElement): void {
       b.appendChild(document.createTextNode(part));
     });
     log.appendChild(b);
-    void animate(
-      b,
-      [
-        { opacity: 0, transform: 'translateY(12px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 280, easing: EASE_OUT },
-    );
+    if (origin && !reduced()) {
+      // MP §4.11: the tapped quick reply travels into the log on a gentle bow (280ms)
+      const r = b.getBoundingClientRect();
+      void arc(b, { x: origin.right - r.right, y: origin.top - r.top }, { x: 0, y: 0 }, 280);
+    } else
+      void animate(
+        b,
+        [
+          { opacity: 0, transform: 'translateY(12px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 280, easing: EASE_OUT },
+      );
     const path = b.querySelector('.ic path');
     if (path)
       void animate(path, [{ strokeDashoffset: 24 }, { strokeDashoffset: 0 }], {
@@ -97,7 +103,7 @@ export function initBot(root: HTMLElement): void {
       b.type = 'button';
       b.className = 'qr';
       b.textContent = o;
-      b.addEventListener('click', () => void choose(o, i));
+      b.addEventListener('click', () => void choose(o, i, b.getBoundingClientRect()));
       g.appendChild(b);
     });
     foot.appendChild(g);
@@ -131,24 +137,8 @@ export function initBot(root: HTMLElement): void {
 
   const confirmed = () => {
     track('bot_demo_complete', { [key]: lang });
-    if (phone) {
-      const r = document.createElement('span');
-      r.className = reduced() ? 'bot-ring is-static' : 'bot-ring';
-      r.setAttribute('aria-hidden', 'true');
-      phone.appendChild(r);
-      if (reduced()) setTimeout(() => r.remove(), 1500);
-      else
-        r.animate(
-          [
-            { transform: 'scale(1)', opacity: 0.9 },
-            { transform: 'scale(1.12)', opacity: 0 },
-          ],
-          { duration: 800, easing: EASE_OUT },
-        ).finished.then(
-          () => r.remove(),
-          () => r.remove(),
-        );
-    }
+    // MP §5.1 commit pulse with §8.14's numbers; reduced motion: the 1.5s static outline
+    if (phone) pulse(phone, { inset: -10, scale: 1.12, opacity: 0.9, duration: 800 });
     if (card && card.hidden) {
       card.hidden = false;
       void animate(
@@ -162,7 +152,7 @@ export function initBot(root: HTMLElement): void {
     }
   };
 
-  async function choose(label: string, i: number): Promise<void> {
+  async function choose(label: string, i: number, origin?: DOMRect): Promise<void> {
     if (busy || !s) return;
     busy = true;
     const my = gen;
@@ -176,7 +166,7 @@ export function initBot(root: HTMLElement): void {
       return;
     }
     foot?.replaceChildren();
-    bubble(label, 'me');
+    bubble(label, 'me', origin);
     let text: string;
     let next: string[] = s.menu;
     if (stage === 'menu') {

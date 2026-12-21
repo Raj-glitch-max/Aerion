@@ -49,13 +49,6 @@
   background: var(--chat-bg);
 }
 
-.bot-ring {
-  position: absolute;
-  inset: -10px;
-  border: 2px solid var(--signal);
-  border-radius: 54px;
-  pointer-events: none;
-}
 .bot-tick {
   display: inline-block;
   vertical-align: -2px;
