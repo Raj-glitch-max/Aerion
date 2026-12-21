@@ -138,6 +138,18 @@
 .v-ph .ch-status {
   font-size: 10px;
 }
+/* the mini header has no room beside the name: the glyph sits on the avatar's corner */
+.v-ph .ch {
+  position: relative;
+}
+.v-ph .ch-wa {
+  position: absolute;
+  top: 29px;
+  left: 28px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
 .v-ph .cb {
   justify-content: flex-end;
   overflow: hidden;
