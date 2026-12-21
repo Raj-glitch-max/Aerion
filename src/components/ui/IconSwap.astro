@@ -1,0 +1,16 @@
+---
+/** MP §5.3 IconSwap: two stacked 20px icons; `iconSwap()` in micro.ts switches them. */
+import Icon from './Icon.astro';
+import type { IconName } from '../../lib/icons';
+interface Props {
+  a: IconName;
+  b: IconName;
+  class?: string;
+}
+const { a, b, class: cls } = Astro.props;
+---
+
+<span class:list={['iswap', cls]} aria-hidden="true" data-iswap>
+  <Icon name={a} size={20} class="is-on" />
+  <Icon name={b} size={20} />
+</span>
