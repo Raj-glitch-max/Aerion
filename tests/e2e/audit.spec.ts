@@ -1,0 +1,108 @@
+import { test, expect, type Page } from '@playwright/test';
+import fa from '../../content/free-audit.json' with { type: 'json' };
+
+// Phase 10b: /free-audit (§14.4).
+const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
+const fill = async (page: Page) => {
+  const f = page.locator('form[data-audit-form]');
+  await f.getByLabel('Business name').fill('Smile Dental');
+  await f.getByLabel('WhatsApp number').fill('9876543210');
+  await f.getByRole('checkbox').check();
+  return f;
+};
+
+test('5 sections, headings and copy (§14.4)', async ({ page }) => {
+  await page.goto('/free-audit');
+  const idx = (await page.locator('main .idx > span:first-of-type').allTextContents()).map(norm);
+  expect(idx).toEqual([1, 2, 3, 4, 5].map((n) => `0${n} / 05`));
+  await expect(page.locator('h1')).toHaveText(/Free website and Google profile audit\./);
+  await expect(page.locator('#privacy')).toBeAttached();
+  for (const g of fa.GROUPS) {
+    await expect(page.getByRole('heading', { level: 3, name: g.q })).toBeVisible();
+    for (const i of g.items) await expect(page.getByText(i.t, { exact: true })).toBeVisible();
+  }
+  await expect(page.locator('.fa-groups li')).toHaveCount(12);
+  // sample report keeps its labels; statuses carry text, not only colour
+  await expect(page.locator('.rm')).toContainText('Audit report · sample');
+  for (const s of ['NEEDS WORK', 'FAIR', 'GOOD'])
+    await expect(page.locator('.rm')).toContainText(s);
+  await expect(page.locator('.fa-steps-l > li')).toHaveCount(3);
+  await expect(page.locator('.fa-dl')).toContainText('[Retention period]');
+  await expect(page.locator('.fa-dl a')).toHaveAttribute('href', '/privacy');
+});
+
+test('the form: fields, helpers, hairline compartment (§14.4)', async ({ page }) => {
+  await page.goto('/free-audit');
+  const f = page.locator('form[data-audit-form]');
+  for (const l of ['Business name', 'Business type', 'City', 'Google Maps link', 'WhatsApp number'])
+    await expect(f.getByLabel(l)).toBeVisible();
+  await expect(f.getByLabel('City')).toHaveValue('Pune');
+  await expect(f).toContainText('Optional. Helps us find the right listing.');
+  await expect(f).toContainText('The report arrives here.');
+  await expect(f.locator('input[name="source"]')).toHaveValue('free-audit');
+  const box = await f.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.borderTopWidth, s.backgroundColor, s.borderTopLeftRadius];
+  });
+  expect(box).toEqual(['1px', 'rgba(0, 0, 0, 0)', '0px']);
+  await expect(f.locator('a[href="#privacy"]')).toHaveText('How we use this');
+});
+
+test('no Book a call in the nav, no mobile action bar (§14.4, §7.2)', async ({ page }) => {
+  await page.goto('/free-audit');
+  await expect(page.locator('.nav').getByRole('link', { name: /Book a call/ })).toHaveCount(0);
+  await expect(page.locator('.mbar')).toHaveCount(0);
+});
+
+test('?type= preselects the business type (D-090)', async ({ page }) => {
+  const sel = page.locator('form[data-audit-form] select[name="type"]');
+  await page.goto('/free-audit?type=coaching');
+  await expect(sel).toHaveValue('Coaching institute');
+  await page.goto('/free-audit?type=clinic');
+  await expect(sel).toHaveValue('Clinic');
+  await page.goto('/free-audit?type=whatsapp');
+  await expect(sel).toHaveValue('Clinic');
+  await expect(page.locator('[data-interest]')).toHaveValue('whatsapp');
+  await page.goto('/free-audit?type=nonsense');
+  await expect(sel).toHaveValue('Clinic');
+  await expect(page.locator('[data-interest]')).toHaveValue('');
+});
+
+test('validation stops an empty submit and names the field', async ({ page }) => {
+  await page.goto('/free-audit');
+  const f = page.locator('form[data-audit-form]');
+  await f.getByRole('button', { name: /Get my free audit/ }).click();
+  await expect(f.getByLabel('Business name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(f.getByLabel('Business name')).toBeFocused();
+});
+
+for (const motion of ['reduce', 'no-preference'] as const) {
+  test(`submit morphs to the confirmation (${motion}, §8.13)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    let body = '';
+    await page.route('**/api/audit', async (r) => {
+      body = r.request().postData() ?? '';
+      await r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    await page.goto('/free-audit?type=coaching');
+    const f = await fill(page);
+    await f.getByRole('button', { name: /Get my free audit/ }).click();
+    const done = page.locator('[data-form-done]');
+    await expect(done).toBeVisible({ timeout: 5000 });
+    await expect(done).toContainText(
+      "Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.",
+    );
+    await expect(done.locator('[tabindex="-1"]')).toBeFocused();
+    expect(body).toContain('free-audit');
+    const ev = await page.evaluate(() =>
+      window.__aerionEvents?.find((e) => e.name === 'audit_form_submit'),
+    );
+    expect(ev?.props).toEqual({ source_page: '/free-audit', type: 'Coaching institute' });
+  });
+}
+
+test('no overflow at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/free-audit');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});

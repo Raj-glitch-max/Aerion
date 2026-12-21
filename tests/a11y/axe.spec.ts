@@ -11,6 +11,7 @@ const PAGES = [
   '/work',
   '/work/smile-dental',
   '/work/name-classes',
+  '/free-audit',
   '/dev/kitchen-sink',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];

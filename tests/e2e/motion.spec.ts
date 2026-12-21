@@ -10,6 +10,7 @@ const PAGES = [
   '/whatsapp-automation',
   '/work',
   '/work/smile-dental',
+  '/free-audit',
   KS,
 ];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');
