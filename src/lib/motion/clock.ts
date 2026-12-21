@@ -67,7 +67,9 @@ export function initAnchors(): void {
       target.focus({ preventScroll: true });
     } else {
       lenis.scrollTo(target, {
-        offset: NAV_OFFSET,
+        // a link may set its own offset: the legal TOC uses 0 and lets the root's scroll-padding
+        // (88px) plus the headings' 8px scroll-margin place the clause 96px down (D-094)
+        offset: a.dataset['offset'] ? Number(a.dataset['offset']) : NAV_OFFSET,
         duration: 1.2,
         easing: gsap.parseEase('aInOut'),
       });
