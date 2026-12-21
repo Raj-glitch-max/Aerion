@@ -79,7 +79,12 @@
   --d-press: 80ms;
   --d-micro: 160ms;
   --d-ui: 280ms;
-  --d-pill: 320ms;
+  --d-pill: 300ms;
+  --d-instant: 100ms;
+  --d-xfade: 200ms;
+  --d-morph: 400ms;
+  --d-settle: 400ms;
+  --d-pulse: 600ms;
   --d-fade: 600ms;
   --d-reveal: 800ms;
   --d-draw: 900ms;
