@@ -1,0 +1,31 @@
+---
+/** §14.1.2 Problems: H2 from probH, three hairline compartments. */
+import Section from '../../layout/Section.astro';
+import type { Vertical } from '../../../data/verticals';
+interface Props {
+  v: Vertical;
+}
+const { v } = Astro.props;
+---
+
+<Section id="problem" n={2} total={8} label="THE PROBLEM" class="v-prob" labelledby="prob-h">
+  <div class="v-head">
+    <p class="eb" data-reveal="lead">
+      The problem
+    </p>
+    <h2 class="h2" id="prob-h" data-split>
+      {v.probH.a}
+      <span class="sr">{v.probH.acc}</span>
+      {v.probH.b}
+    </h2>
+  </div>
+  <ul class="cols v-prob-cols v-full" role="list">
+    {v.problems.map((p) => (
+      <li class="cp v-prob-c" data-reveal="item">
+        <span class="mono v-n">{p.n}</span>
+        <h3 class="v-prob-t">{p.t}</h3>
+        <p>{p.d}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
