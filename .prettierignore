@@ -18,3 +18,5 @@ test-results
 docs/*.md
 AERION_FINAL_ANSWERS.md
 AERION_MOTION_POLISH.md
+.probe*.mjs
+.shotel.mjs
