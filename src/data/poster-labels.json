@@ -1,0 +1,24 @@
+{
+  "width": 1600,
+  "height": 1300,
+  "labels": [
+    {
+      "text": "CLINIC · FOUND ON MAPS",
+      "side": "left",
+      "x": 56.63,
+      "y": 66.71
+    },
+    {
+      "text": "COACHING · DEMO CLASS BOOKED",
+      "side": "right",
+      "x": 65.21,
+      "y": 34.5
+    },
+    {
+      "text": "PHYSIO · REMINDER SENT",
+      "side": "right",
+      "x": 82.09,
+      "y": 56.21
+    }
+  ]
+}
