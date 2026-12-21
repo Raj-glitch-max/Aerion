@@ -41,10 +41,11 @@ const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c
     </div>
     <p class="mono wa-micro">{HERO.micro}</p>
   </div>
-  <div class="wa-hero-visual" role="img" aria-label={label}>
+  <div class="wa-hero-visual" role="img" aria-label={label} data-depth-root>
     <div aria-hidden="true">
       <Phone
         night
+        depth
         chat={{ name: c.name, tag: 'CONCEPT', status: 'Assistant · online' }}
         label="Illustrative conversation"
         class="wa-hero-phone"

@@ -11,13 +11,30 @@ interface Props {
   label?: string;
   class?: string;
   bodyId?: string;
+  /** MP §6.4: the phone moves at depth 1 and its glow at 0.25 (translation only). */
+  depth?: boolean;
 }
-const { chat, night = false, lang, label = 'Demo conversation', class: cls, bodyId } = Astro.props;
+const {
+  chat,
+  night = false,
+  lang,
+  label = 'Demo conversation',
+  class: cls,
+  bodyId,
+  depth = false,
+} = Astro.props;
 ---
 
 <div class:list={['phw', cls]}>
-  {night && <span class="ph-glow" aria-hidden="true" />}
-  <div class="ph">
+  {night && (
+    <span
+      class="ph-glow"
+      aria-hidden="true"
+      data-depth={depth ? 0.25 : undefined}
+      data-depth-flat={depth ? '' : undefined}
+    />
+  )}
+  <div class="ph" data-depth={depth ? 1 : undefined}>
     <div class="ps" lang={lang}>
       {chat ? (
         <>

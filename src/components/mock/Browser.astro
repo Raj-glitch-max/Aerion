@@ -6,13 +6,19 @@ interface Props {
   label?: string;
   class?: string;
   id?: string;
+  /** MP §5.2 shared-element key, e.g. `vertical:clinics`. */
+  vt?: string;
+  /** MP §6.4 pointer-depth factor (0.5 for the hero browser frame). */
+  depth?: number;
 }
-const { bleed = false, label, class: cls, id } = Astro.props;
+const { bleed = false, label, class: cls, id, vt, depth } = Astro.props;
 ---
 
 <div
   class:list={['br', bleed && 'bleed', cls]}
   id={id}
+  data-vt-frame={vt}
+  data-depth={depth}
   role={label ? 'img' : undefined}
   aria-label={label}
 >

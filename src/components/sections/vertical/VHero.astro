@@ -68,11 +68,12 @@ const chatLabel = `Illustrative WhatsApp chat: ${v.heroChat.map((m) => m.t).join
   <div
     lang="en"
     class="v-visual"
+    data-depth-root
     role="img"
     aria-label={`Concept website for ${v.site.brand}, with a WhatsApp chat on a phone`}
   >
     <div aria-hidden="true">
-      <Browser class="v-br">
+      <Browser class="v-br" vt={`vertical:${page}`} depth={0.5}>
         <div class="v-site">
           <div class="v-site-top">
             <b>{v.site.brand}</b>
@@ -93,7 +94,7 @@ const chatLabel = `Illustrative WhatsApp chat: ${v.heroChat.map((m) => m.t).join
           </div>
         </div>
       </Browser>
-      <Phone class="v-ph" chat={{ name: v.site.brand, initial }} label={chatLabel}>
+      <Phone class="v-ph" depth chat={{ name: v.site.brand, initial }} label={chatLabel}>
         {v.heroChat.map((m) => (
           <div
             class:list={['bub', m.cls.includes(' me') ? 'me' : 'bot', 'v-pop']}
