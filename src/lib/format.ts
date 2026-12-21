@@ -22,3 +22,12 @@ export const slug = (s: string): string =>
     .replace(/[[\]]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+const inr2Format = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+/** ₹57.50 (paise shown: the message-cost breakdown, §14.2) */
+export const inr2 = (n: number): string => inr2Format.format(n);
