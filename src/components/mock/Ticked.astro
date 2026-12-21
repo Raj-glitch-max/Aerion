@@ -1,0 +1,20 @@
+---
+/** Chat text with each ✓ drawn as the check icon (Geist has no ✓, D-012). */
+import Icon from '../ui/Icon.astro';
+interface Props {
+  t: string;
+}
+const parts = Astro.props.t.split('✓');
+---
+
+{parts.map((p, i) => (
+  <>
+    {p}
+    {i < parts.length - 1 && (
+      <span class="tick">
+        <Icon name="check" size={14} sw={2} />
+        <span class="visually-hidden">✓</span>
+      </span>
+    )}
+  </>
+))}

@@ -1,0 +1,9 @@
+---
+/** Text with hyphenated words kept whole: "no-shows" never breaks at its hyphen (.nw). */
+interface Props {
+  t: string;
+}
+const parts = Astro.props.t.split(/(\S*-\S*)/);
+---
+
+{parts.map((p) => (p.includes('-') ? <span class="nw">{p}</span> : p))}
