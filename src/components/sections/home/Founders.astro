@@ -1,11 +1,10 @@
 ---
 /**
- * §12.11 Founders from content/founders.json (FA §1.1): portrait (initials tile when the photo is
- * missing), name, mono role and the `short` line, verbatim. No LinkedIn or GitHub links (none were
+ * §12.11 Founders from content/founders.json (FA §1.1): monogram (no photos, D-122), name, mono role and the `short` line, verbatim. No LinkedIn or GitHub links (none were
  * supplied). H2 says "founders", not "engineers": Pranav leads operations (D-097).
  */
 import Section from '../../layout/Section.astro';
-import Portrait from '../../founders/Portrait.astro';
+import Monogram from '../../founders/Monogram.astro';
 import { FOUNDERS } from '../../../data/site';
 const principles = [
   'Fixed prices, always written.',
@@ -31,12 +30,14 @@ const principles = [
   </p>
   {FOUNDERS.map((f) => (
     <article class="cp h-founder" data-reveal="item">
-      <Portrait photo={f.photo} alt={f.photoAlt} initials={f.initials} class="h-portrait" />
-      <div class="h-founder-t">
-        <h3 class="t20">{f.name}</h3>
-        <span class="mono h-role">{f.monoRole}</span>
-        <p>{f.short}</p>
+      <div class="fd-head">
+        <Monogram initials={f.initials} />
+        <div class="fd-id">
+          <h3 class="t20">{f.name}</h3>
+          <span class="mono h-role">{f.monoRole}</span>
+        </div>
       </div>
+      <p>{f.short}</p>
     </article>
   ))}
   <ol class="cols h-princ" role="list">

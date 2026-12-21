@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Timeline from '../components/Timeline.astro';
 import AerialScene from '../components/maquette/AerialScene.astro';
-import Portrait from '../components/founders/Portrait.astro';
+import Monogram from '../components/founders/Monogram.astro';
 import { FOUNDERS, FOUNDER_SPLIT, HOW_STEPS } from '../data/site';
 import { AREA_SERVED, SIGNOFF } from '../lib/site';
 import { foundersLd } from '../data/seo';
@@ -80,12 +80,16 @@ const SPLIT = [
     <div class="ab-fd-list">
       {FOUNDERS.map((f) => (
         <article class="ab-founder" data-reveal="item" aria-labelledby={`fd-${f.id}`}>
-          <Portrait photo={f.photo} alt={f.photoAlt} initials={f.initials} class="ab-port" />
           <div class="ab-founder-t">
-            <h3 class="h3" id={`fd-${f.id}`}>
-              {f.name}
-            </h3>
-            <span class="mono ab-role">{f.monoRole}</span>
+            <div class="fd-head">
+              <Monogram initials={f.initials} class="fm-l" />
+              <div class="fd-id">
+                <h3 class="h3" id={`fd-${f.id}`}>
+                  {f.name}
+                </h3>
+                <span class="mono ab-role">{f.monoRole}</span>
+              </div>
+            </div>
             <p>{f.bio}</p>
             <h4 class="eb ab-leads-h">{founders.leadsLabel}</h4>
             <ul class="ab-leads" role="list">

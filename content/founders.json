@@ -16,8 +16,6 @@
         "Company planning and organizational growth",
         "Project coordination and operational management"
       ],
-      "photo": "/founders/pranav-magar.jpg",
-      "photoAlt": "Portrait of Pranav Magar, Co-founder and Operations Lead",
       "initials": "PM"
     },
     {
@@ -38,8 +36,6 @@
         "Software testing, deployment and maintenance",
         "Technical research and innovation"
       ],
-      "photo": "/founders/raj-founder.jpg",
-      "photoAlt": "Portrait of Raj, Co-founder and Technology Lead",
       "initials": "R"
     }
   ],
@@ -48,5 +44,5 @@
     "raj": "Leads the complete technical side: software development, engineering, architecture, AI, infrastructure and product development.",
     "together": "Both founders take part in major business decisions, company strategy and client relationships."
   },
-  "photoRules": "One portrait per founder, reused on the homepage and About. Black and white by default, colour on hover and focus. If the file is missing at build time, render the initials tile (hairline square, mono initials) instead of a broken image."
+  "photoRules": "No photos are published (founders' decision, 21 Dec 2026). Each founder card leads with a monogram: a hairline square with the initials in Geist Mono, beside the name (D-122)."
 }

@@ -161,14 +161,14 @@ html.lenis body {
 [data-mask] {
   transition: clip-path var(--d-reveal) var(--ease-out);
 }
-[data-mask] > :is(img, svg, .br, .fp-init) {
+[data-mask] > :is(img, svg, .br) {
   transition: transform 1000ms var(--ease-out);
 }
 html.motion [data-mask]:not(.is-in) {
   clip-path: inset(0 0 100% 0);
 }
 @media (min-width: 600px) {
-  html.motion:not(.save-data) [data-mask]:not(.is-in) > :is(img, svg, .br, .fp-init) {
+  html.motion:not(.save-data) [data-mask]:not(.is-in) > :is(img, svg, .br) {
     transform: scale(1.06);
   }
 }

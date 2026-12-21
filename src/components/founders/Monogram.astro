@@ -1,0 +1,16 @@
+---
+/**
+ * Founder monogram (D-122). The founders chose not to publish photos, so each founder card leads
+ * with a small hairline square holding the initials in Geist Mono, beside the name. It is
+ * decorative: the name next to it is the accessible text.
+ */
+interface Props {
+  initials: string;
+  class?: string;
+}
+const { initials, class: cls } = Astro.props;
+---
+
+<span class:list={['fm', cls]} aria-hidden="true">
+  {initials}
+</span>

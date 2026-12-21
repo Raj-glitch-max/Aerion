@@ -77,16 +77,10 @@
 }
 .ab-founder {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-.ab-port {
-  flex: 0 0 220px;
-  align-self: flex-start;
 }
 .ab-founder-t {
   display: flex;
-  flex: 1 1 240px;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 10px;
 }
@@ -98,8 +92,8 @@
   letter-spacing: 0.08em;
   color: var(--ink-2);
 }
-.ab-founder-t p {
-  margin: 6px 0 0;
+.ab-founder-t > p {
+  margin: 14px 0 0;
   line-height: 1.6;
   color: var(--body-ink);
 }
