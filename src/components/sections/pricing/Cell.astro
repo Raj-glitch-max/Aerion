@@ -1,0 +1,22 @@
+---
+/** A feature-table value: ✓ as an icon, — as a drawn dash (both with text for AT), else mono. */
+import Icon from '../../ui/Icon.astro';
+interface Props {
+  v: string;
+}
+const { v } = Astro.props;
+---
+
+{v === '✓' ? (
+  <span class="p-yes">
+    <Icon name="check" size={16} sw={2} />
+    <span class="visually-hidden">Included</span>
+  </span>
+) : v === '—' ? (
+  <span class="p-no">
+    <span class="p-dash" aria-hidden="true" />
+    <span class="visually-hidden">Not included</span>
+  </span>
+) : (
+  <span class="mono p-txt">{v}</span>
+)}
