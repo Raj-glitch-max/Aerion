@@ -1,0 +1,136 @@
+import { test, expect, type Page } from '@playwright/test';
+import verticals from '../../content/verticals.json' with { type: 'json' };
+
+// Phase 8: /clinics and /coaching-institutes from one template (§14.1).
+const PAGES = [
+  { path: '/clinics', key: 'clinic', page: 'clinics' },
+  { path: '/coaching-institutes', key: 'coaching', page: 'coaching-institutes' },
+] as const;
+const events = (page: Page) =>
+  page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
+const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
+
+for (const { path, key, page: pageKey } of PAGES) {
+  const v = verticals.V[key];
+  const en = v.hero.en;
+
+  test.describe(path, () => {
+    test('8 sections in order, H1 and copy from verticals.json (§14.1)', async ({ page }) => {
+      await page.goto(path);
+      const idx = (await page.locator('main .idx > span:first-of-type').allTextContents()).map(
+        norm,
+      );
+      expect(idx).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `0${n} / 08`));
+      await expect(page.locator('h1')).toHaveCount(1);
+      expect(norm(await page.locator('h1').textContent())).toBe(
+        norm(`${en.h1a} ${en.h1b}${en.acc}${en.h1c}`),
+      );
+      await expect(page.locator('#top .lead')).toHaveText(en.lead);
+      await expect(page.locator('#top [data-h="micro"]')).toHaveText(en.micro);
+      await expect(page.locator('#problem h2')).toHaveText(
+        norm(v.probH.a + v.probH.acc + v.probH.b),
+      );
+      await expect(page.locator('.v-prob-t')).toHaveText(v.problems.map((p) => p.t));
+      await expect(page.locator('.v-kit-t')).toHaveText(v.kit.map((k) => k.t));
+      await expect(page.locator('#kit .eb')).toHaveText(`What the ${v.kitName} includes`);
+      await expect(page.locator('#care h2')).toHaveText(`Built carefully for ${v.careFor}.`);
+      await expect(page.locator('.v-care-list p')).toHaveText(v.care.map((c) => c.t));
+      await expect(page.locator('.v-care-note')).toHaveCount(v.careNote ? 1 : 0);
+      await expect(page.locator('.v-kitcol-rows li')).toHaveText(v.kitRows);
+      await expect(page.locator('#questions .faq-q')).toHaveCount(6);
+      await expect(page.locator('#cta h2')).toHaveText(`Let's put your ${v.noun} on the map.`);
+      await expect(page.locator('#cta .lead')).toHaveText(v.ctaSub);
+      await expect(page.locator('#cta .btn').first()).toContainText(v.ctaBtn);
+    });
+
+    test('the story component is reused with this vertical’s steps (§8.10)', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('#story .story-step .story-t')).toHaveText(
+        v.steps.map((s) => s[1] ?? ''),
+      );
+      await expect(page.locator('#story .idx')).toContainText('04 / 08');
+      await expect(page.locator('#story .ss-search [data-seq="query"]').first()).toHaveText(
+        v.demo.query,
+      );
+      await expect(page.locator('#story .ss-site-in b').first()).toHaveText(v.site.brand);
+    });
+
+    test('concept labels and placeholders are kept (§19)', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('#price .tag').first()).toHaveText(/concept project/i);
+      await expect(page.locator('.v-proj-m')).toHaveText('LIGHTHOUSE [—] · LCP [—]s · CLS [—]');
+      await expect(page.locator('.v-proj-h')).toHaveText(v.proj.title);
+      await expect(page.locator('.am-label')).toHaveText(v.beaconLabel);
+      await expect(page.locator('.am')).toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('a[href="/pricing"]', { hasText: 'Full pricing' })).toHaveCount(1);
+    });
+
+    test('language switch re-renders the hero and sets lang, without a reload (§4.4, §14.1)', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const sec = page.locator('#top');
+      const enSize = await page
+        .locator('#v-h1 [data-h="h1a"]')
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      await expect(page.locator('#v-lang button[data-value="mr"]')).toHaveAttribute('lang', 'mr');
+      await expect(page.locator('#v-lang button[data-value="hi"]')).toHaveAttribute('lang', 'hi');
+      for (const lang of ['mr', 'hi'] as const) {
+        const h = v.hero[lang];
+        await page.locator(`#v-lang button[data-value="${lang}"]`).click();
+        await expect(sec).toHaveAttribute('lang', lang);
+        await expect(page.locator('#top .lead')).toHaveText(h.lead);
+        await expect(page.locator('#top [data-h="cta"]')).toHaveText(h.cta);
+        expect(norm(await page.locator('h1').textContent())).toBe(
+          norm(`${h.h1a} ${h.h1b}${h.acc}${h.h1c}`),
+        );
+        expect(await events(page)).toContainEqual({
+          name: 'lang_switch',
+          props: { page: pageKey, lang },
+        });
+      }
+      // 104% of the Latin size (§4.4), and English labels keep their own lang
+      const hiSize = await page
+        .locator('#v-h1 [data-h="h1a"]')
+        .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(hiSize / enSize).toBeCloseTo(1.04, 2);
+      await expect(page.locator('#top .eb')).toHaveAttribute('lang', 'en');
+      expect(
+        await page.locator('#top .eb').evaluate((el) => getComputedStyle(el).fontFamily),
+      ).toMatch(/Mono/);
+      await page.locator('#v-lang button[data-value="en"]').click();
+      await expect(sec).toHaveAttribute('lang', 'en');
+      await expect(page.locator('#top .lead')).toHaveText(en.lead);
+    });
+
+    test('no horizontal overflow at 360 in every language', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await page.goto(path);
+      for (const lang of ['en', 'mr', 'hi']) {
+        await page.locator(`#v-lang button[data-value="${lang}"]`).click();
+        await expect(page.locator('#top')).toHaveAttribute('lang', lang);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      }
+    });
+
+    test('links: work case study, WhatsApp text per vertical (§17.3)', async ({ page }) => {
+      await page.goto(path);
+      const slug = v.site.brand
+        .toLowerCase()
+        .replace(/[[\]]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      await expect(page.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
+      const wa = (await page.locator('#top .btn-wa').getAttribute('href')) ?? '';
+      expect(decodeURIComponent(wa)).toContain(
+        key === 'clinic' ? 'I run a clinic' : 'I run a coaching institute',
+      );
+    });
+  });
+}
+
+test('“no-shows” never breaks at its hyphen', async ({ page }) => {
+  await page.goto('/clinics');
+  await expect(page.locator('#v-h1 .nw')).toHaveText('no-shows.');
+  await expect(page.locator('#v-h1 .nw')).toHaveCSS('white-space', 'nowrap');
+});
