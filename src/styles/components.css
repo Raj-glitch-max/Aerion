@@ -1358,13 +1358,16 @@ html.page-hidden .mq {
   backdrop-filter: blur(12px) saturate(1.2);
   border-bottom-color: var(--line);
 }
+/* over night (also unscrolled: pages that open on a night hero, D-084) */
+.nav.night {
+  color: var(--on-night);
+}
+.nav.night .lockup {
+  color: var(--on-night);
+}
 .nav.night.scrolled {
   background-color: rgba(10, 11, 13, 0.85);
   border-bottom-color: var(--night-line);
-  color: var(--on-night);
-}
-.nav.night.scrolled .lockup {
-  color: var(--on-night);
 }
 .nav.hide {
   transform: translateY(-100%);
@@ -1454,6 +1457,10 @@ html.page-hidden .mq {
   .nav {
     background-color: var(--paper);
     border-bottom-color: var(--line);
+  }
+  .nav.night {
+    background-color: var(--night);
+    border-bottom-color: var(--night-line);
   }
   .nav-in {
     display: flex;

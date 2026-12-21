@@ -1,0 +1,495 @@
+/* §14.2 /whatsapp-automation. Values follow design/WhatsAppAutomation.dc.html; the spec wins
+   where they differ (D-083). */
+
+/* 01 Hero, night, 7/5 */
+.wa-hero {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(64px, 8vw, 120px);
+  overflow: hidden;
+}
+.wa-hero .w {
+  align-items: center;
+}
+.wa-hero-text {
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.wa-btns,
+.wa-demo .h-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wa-micro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--on-night-2);
+}
+.wa-hero-visual {
+  grid-column: 8 / 13;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.wa-hero-phone {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+}
+.wa-hero-phone .ph {
+  width: 100%;
+}
+.wa-hero-phone .ps {
+  height: 560px;
+}
+.wa-hero-phone .cb {
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.wa-slots {
+  display: flex;
+  gap: 6px;
+}
+.wa-slot {
+  padding: 8px 12px;
+  border-radius: var(--r-mock);
+  background: #fff;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.wa-slot.is-on {
+  background: var(--signal);
+}
+.wa-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-end;
+  font-size: 10px;
+  color: var(--ink-2);
+}
+.wa-dbl {
+  display: inline-flex;
+}
+.wa-dbl .ic + .ic {
+  margin-left: -7px;
+}
+html.motion .wa-pop {
+  animation: v-pop 600ms var(--ease-out) calc(var(--d, 0s) + 600ms) backwards;
+}
+
+/* 02 Flow: five nodes, connectors in the column gap */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flow-step {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.flow-node {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.flow-node.is-core {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-night);
+}
+.flow-n {
+  font-size: 12px;
+}
+.is-core .flow-n {
+  color: var(--signal);
+}
+.flow-t {
+  font-size: var(--body);
+  font-weight: 500;
+}
+.flow-d {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.is-core .flow-d {
+  color: var(--on-night-2);
+}
+.wire {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 40px;
+  height: 2px;
+  margin-top: -1px;
+}
+.wire svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wire line {
+  stroke-width: 2;
+}
+.wire-base {
+  stroke: var(--line);
+}
+.wire-on {
+  stroke: var(--signal);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+html.motion .wire-on {
+  stroke-dashoffset: 1;
+}
+.wire-v {
+  display: none;
+}
+.wire-dot {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  opacity: 0;
+}
+
+/* 03 Use cases */
+.wa-uses-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wa-uses-grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px;
+  background: var(--paper);
+}
+.wa-uses-grid h3 {
+  margin: 0;
+}
+.wa-uses-grid p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* 04 Demo: bot.css; eyebrow above the heading */
+.wa-demo .eb {
+  margin: 0;
+}
+
+/* 05 Running cost, 4/8 */
+.wa-cost .w,
+.wa-dont .w {
+  align-items: center;
+}
+.wa-cost-l {
+  grid-column: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.wa-calc {
+  grid-column: 5 / 13;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--ink);
+  color: var(--on-night);
+}
+.wa-calc .eb {
+  color: var(--on-night-2);
+}
+.wa-range-lab {
+  display: block;
+  font-weight: 500;
+}
+.wa-range-track {
+  position: relative;
+  padding-top: 40px;
+}
+.wa-bubble {
+  position: absolute;
+  top: 0;
+  left: calc(10px + var(--p, 0) * (100% - 20px));
+  padding: 4px 8px;
+  border: 1px solid var(--night-line);
+  font-size: 14px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.wa-range input {
+  --fill: calc(10px + var(--p, 0) * (100% - 20px));
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.wa-range input::-webkit-slider-runnable-track {
+  height: 1px;
+  background:
+    linear-gradient(var(--on-night), var(--on-night)) 0 0 / var(--fill) 100% no-repeat,
+    var(--night-line);
+}
+.wa-range input::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -9.5px;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--on-night);
+  appearance: none;
+}
+.wa-range input::-moz-range-track {
+  height: 1px;
+  background: var(--night-line);
+}
+.wa-range input::-moz-range-progress {
+  height: 1px;
+  background: var(--on-night);
+}
+.wa-range input::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--r-circle);
+  background: var(--on-night);
+}
+.wa-range input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.wa-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--on-night-2);
+}
+.wa-break {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--night-line);
+  font-size: 13px;
+  color: var(--on-night-2);
+}
+.wa-break > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.wa-break dd {
+  margin: 0;
+}
+.wa-total {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wa-total-v {
+  display: inline-block;
+  min-width: min(9ch, 100%);
+  font-size: clamp(56px, 6vw, 88px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.wa-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--on-night-2);
+}
+
+/* 06 What we don't do, 7/5 */
+.wa-dont-l {
+  grid-column: 1 / 8;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.wa-dont-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.wa-dont-rows li {
+  display: flex;
+  gap: 16px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.wa-ban {
+  flex: none;
+  margin-top: 2px;
+  color: var(--signal-ink);
+}
+.wa-dont-rows b {
+  font-size: 18px;
+  font-weight: 500;
+}
+.wa-dont-rows p {
+  margin: 6px 0 0;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.wa-dont-box {
+  grid-column: 8 / 13;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--ink);
+  color: var(--on-night);
+}
+.wa-dont-box p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* 07 Packages */
+.wa-pk-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.wa-pk-link {
+  font-weight: 500;
+}
+.wa-pk-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+.wa-pk-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 3vw, 32px);
+}
+.wa-pk-col + .wa-pk-col {
+  border-left: 1px solid var(--line);
+}
+.wa-pk-col.nt {
+  background: var(--ink);
+}
+.wa-pk-name {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wa-pk-price {
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.wa-pk-meta {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.nt .wa-pk-meta {
+  color: var(--on-night-2);
+}
+.wa-pk-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wa-pk-rows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.nt .wa-pk-rows li {
+  border-color: var(--night-line);
+}
+.wa-pk-tick {
+  flex: none;
+}
+.nt .wa-pk-tick {
+  color: var(--signal);
+}
+.wa-pk-col .btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+@media (max-width: 1100px) {
+  .wa-uses-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  .wire {
+    top: auto;
+    right: auto;
+    bottom: 100%;
+    left: 32px;
+    width: 2px;
+    height: 32px;
+    margin: 0;
+  }
+  .wire-h,
+  .wire-dot {
+    display: none;
+  }
+  .wire-v {
+    display: block;
+  }
+  .wa-pk-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa-pk-col + .wa-pk-col {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+  .wa-hero-phone .ps {
+    height: 520px;
+  }
+}
+@media (max-width: 600px) {
+  .wa-uses-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wa-uses-grid > li {
+    padding: 24px;
+  }
+}

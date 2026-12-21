@@ -15,6 +15,7 @@ import { initWorkTrack } from './work';
 import { initKit } from './kit';
 import { initPinDrop } from './pinDrop';
 import { initHero } from './hero';
+import { initFlow } from './flow';
 
 let started = false;
 
@@ -35,6 +36,7 @@ export async function init(): Promise<void> {
   initCounters();
   initKit();
   initPinDrop();
+  initFlow();
   initMagnetic();
   initFooterWord();
   initTransitions(stopClock);

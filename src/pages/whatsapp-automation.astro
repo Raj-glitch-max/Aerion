@@ -1,0 +1,36 @@
+---
+/** §14.2 /whatsapp-automation: 9 sections from content/whatsapp-automation.json + the design. */
+import Base from '../layouts/Base.astro';
+import '../styles/vertical.css';
+import '../styles/wa.css';
+import WHero from '../components/sections/wa/WHero.astro';
+import WFlow from '../components/sections/wa/WFlow.astro';
+import WUses from '../components/sections/wa/WUses.astro';
+import WDemo from '../components/sections/wa/WDemo.astro';
+import WCost from '../components/sections/wa/WCost.astro';
+import WDont from '../components/sections/wa/WDont.astro';
+import WPackages from '../components/sections/wa/WPackages.astro';
+import WFaq from '../components/sections/wa/WFaq.astro';
+import CtaBand from '../components/sections/CtaBand.astro';
+import { CTA } from '../components/sections/wa/data';
+---
+
+<Base
+  page="whatsapp-automation"
+  deva
+  title="WhatsApp automation — AERION | Pune"
+  description="A WhatsApp assistant for local businesses in Pune: answers questions, books appointments, sends reminders and review requests, and hands over to your staff."
+>
+  <WHero />
+  <WFlow />
+  <WUses />
+  <WDemo />
+  <WCost />
+  <WDont />
+  <WPackages />
+  <WFaq />
+  <CtaBand n={9} total={9} section="cta" lead={CTA.lead} eyebrow="Free audit · 24 hours">
+    <!-- prettier-ignore -->
+    <Fragment slot="title">Let's put you <span class="sr">on the map.</span></Fragment>
+  </CtaBand>
+</Base>
