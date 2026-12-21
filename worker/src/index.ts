@@ -1,0 +1,164 @@
+/**
+ * §17 AERION Worker: serves the static site (Workers static assets, dist/client) and handles
+ * POST /api/audit, POST /api/contact and POST /api/e; the cron trigger runs the retention purge.
+ *
+ * Forms answer JSON when the client asks for it (`Accept: application/json`, the §8.13 morph):
+ * `200 {ok:true}`, `400 {field, message}`, `429`, `500`. A native no-JS POST gets a 303 back to
+ * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
+ */
+import type { Ctx, Env, Fetch } from './env';
+import { insert, notify, purge, verifyTurnstile } from './services';
+import { SOURCES, validateAudit, validateContact, type Fields, type Invalid } from './validate';
+import { cleanEvent } from './events';
+
+const DAY = 86_400_000;
+/** event rows hold no personal data; kept 13 months for year-on-year comparison (D-095) */
+const EVENT_DAYS = 395;
+const HONEYPOT = 'company_site';
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+const redirect = (to: string) =>
+  new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
+
+async function readFields(req: Request): Promise<Fields | null> {
+  const ct = req.headers.get('Content-Type') ?? '';
+  try {
+    if (ct.includes('application/json')) return (await req.json()) as Fields;
+    if (ct.includes('form')) {
+      const fd = await req.formData();
+      const out: Fields = {};
+      fd.forEach((v, k) => {
+        if (typeof v === 'string') out[k] = v;
+      });
+      return out;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+const deleteAfter = (env: Env, now: Date) => {
+  const days = Number(env.RETENTION_DAYS);
+  return Number.isFinite(days) && days > 0
+    ? new Date(now.getTime() + days * DAY).toISOString()
+    : null;
+};
+
+interface FormSpec {
+  table: string;
+  anchor: string;
+  validate: (f: Fields) => { ok: true; row: object } | Invalid;
+  subject: (row: Record<string, unknown>) => string;
+}
+const FORMS: Record<string, FormSpec> = {
+  '/api/audit': {
+    table: 'audit_requests',
+    anchor: 'audit',
+    validate: validateAudit,
+    subject: (r) =>
+      `Audit request: ${String(r['biz'])} (${String(r['type'])}, ${String(r['city'])})`,
+  },
+  '/api/contact': {
+    table: 'contact_messages',
+    anchor: 'contact',
+    validate: validateContact,
+    subject: (r) => `Message from ${String(r['name'])}`,
+  },
+};
+
+export async function handleForm(
+  req: Request,
+  env: Env,
+  ctx: Ctx,
+  fetch: Fetch,
+  now: Date,
+): Promise<Response> {
+  const spec = FORMS[new URL(req.url).pathname];
+  if (!spec) return json(404, { ok: false });
+  const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
+  const fields = await readFields(req);
+  const page = SOURCES[typeof fields?.['source'] === 'string' ? fields['source'] : ''] ?? '/';
+  const back = (q: string) =>
+    redirect(`${page}?${q}#${spec.anchor}-${q.startsWith('sent') ? 'sent' : 'error'}`);
+  const fail = (status: number, field: string, message: string) =>
+    wantsJson
+      ? json(status, { ok: false, field, message })
+      : back(`error=${encodeURIComponent(field)}`);
+
+  if (!fields) return fail(400, 'form', 'Could not read the form.');
+  const ip = req.headers.get('CF-Connecting-IP') ?? '';
+
+  // §17.1 rate limit, per IP
+  if (env.FORM_LIMITER) {
+    const { success } = await env.FORM_LIMITER.limit({ key: `${spec.anchor}:${ip}` });
+    if (!success) return fail(429, 'form', 'Too many tries. Please wait a few minutes.');
+  }
+  // honeypot: bots that fill it get a normal-looking success and nothing is stored
+  if (typeof fields[HONEYPOT] === 'string' && fields[HONEYPOT] !== '') {
+    return wantsJson ? json(200, { ok: true }) : back('sent=1');
+  }
+
+  const v = spec.validate(fields);
+  if (!v.ok) return fail(400, v.field, v.message);
+
+  // Turnstile (§17.1). A no-JS post cannot carry a token: it is kept, but marked for review.
+  const token = String(fields['turnstileToken'] ?? fields['cf-turnstile-response'] ?? '');
+  let status = 'new';
+  if (token) {
+    if (!env.TURNSTILE_SECRET) return fail(500, 'form', 'Not configured.');
+    if (!(await verifyTurnstile(fetch, env.TURNSTILE_SECRET, token, ip)))
+      return fail(400, 'form', 'Please try again.');
+  } else if (wantsJson && env.TURNSTILE_SECRET) {
+    return fail(400, 'form', 'Please try again.');
+  } else {
+    status = 'unverified';
+  }
+
+  const row = { ...v.row, status, delete_after: deleteAfter(env, now) };
+  if (!(await insert(fetch, env, spec.table, row))) return fail(500, 'form', 'Could not save.');
+  ctx.waitUntil(notify(fetch, env, spec.subject(row), JSON.stringify(v.row, null, 2)));
+  return wantsJson ? json(200, { ok: true }) : back('sent=1');
+}
+
+export async function handleEvent(
+  req: Request,
+  env: Env,
+  fetch: Fetch,
+  now: Date,
+): Promise<Response> {
+  let body: unknown;
+  try {
+    body = JSON.parse(await req.text());
+  } catch {
+    return new Response(null, { status: 204 });
+  }
+  const ev = cleanEvent(body);
+  if (ev)
+    await insert(fetch, env, 'events', {
+      ...ev,
+      delete_after: new Date(now.getTime() + EVENT_DAYS * DAY).toISOString(),
+    });
+  // beacons ignore the reply; 204 either way so nothing about validity leaks
+  return new Response(null, { status: 204 });
+}
+
+export default {
+  async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
+    const { pathname } = new URL(req.url);
+    if (pathname.startsWith('/api/')) {
+      if (req.method !== 'POST') return json(405, { ok: false });
+      const f: Fetch = (i, init) => fetch(i, init);
+      if (pathname === '/api/e') return handleEvent(req, env, f, new Date());
+      return handleForm(req, env, ctx, f, new Date());
+    }
+    return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
+  },
+  async scheduled(_c: unknown, env: Env, ctx: Ctx): Promise<void> {
+    ctx.waitUntil(purge((i, init) => fetch(i, init), env, new Date()));
+  },
+};
