@@ -1,0 +1,83 @@
+---
+/** §14.7 /404: paper, lockup-only nav, split 6/6, the 404 aerial (§10.4). noindex; served with
+ *  status 404 as the host's 404.html. */
+import Base from '../layouts/Base.astro';
+import Button from '../components/ui/Button.astro';
+import Pin404 from '../components/maquette/Pin404.astro';
+import { CONTACT } from '../data/site';
+---
+
+<Base
+  page="404"
+  title="Page not found — AERION | Pune"
+  description="This page isn't on the map. The link may be old, or the page moved."
+  noindex
+>
+  <section class="nf" aria-labelledby="nf-h1">
+    <div class="w nf-in">
+      <div class="nf-l">
+        <p class="eb">Error 404</p>
+        <h1 class="d1" id="nf-h1" data-split>
+          This page isn't <span class="sr">on the map.</span>
+        </h1>
+        <p class="lead">The link may be old, or the page moved. Let's get you back on track.</p>
+        <div class="nf-btns">
+          <Button href="/" magnetic>
+            Home
+          </Button>
+          <Button href="/pricing" variant="secondary">
+            Pricing
+          </Button>
+          <Button
+            href={CONTACT.waHref}
+            variant="whatsapp"
+            data-event="whatsapp_click"
+            data-section="404"
+          >
+            Chat on WhatsApp
+          </Button>
+        </div>
+      </div>
+      <div class="nf-r">
+        <Pin404 />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf-in {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 48px;
+    align-items: center;
+    min-height: calc(100svh - var(--nav-h));
+    padding-block: 48px;
+  }
+  .nf-l {
+    grid-column: 1 / 7;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .nf-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .nf-r {
+    grid-column: 7 / 13;
+    display: flex;
+    justify-content: center;
+  }
+  @media (max-width: 900px) {
+    .nf-l,
+    .nf-r {
+      grid-column: 1 / -1;
+    }
+    .nf-in {
+      align-content: center;
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 /**
  * Base document for every page (§11): skip link, Nav (+ mega panel), MobileMenu, main, Footer,
- * MobileActionBar (not on /free-audit) and the toast host.
+ * MobileActionBar (not on /free-audit or /404) and the toast host. /404 gets a lockup-only nav.
  */
 import '../styles/tokens.css';
 import '../styles/type.css';
@@ -59,12 +59,12 @@ const {
       Skip to content
     </a>
     <Nav page={page} />
-    <MobileMenu />
+    {page !== '404' && <MobileMenu />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer index={footerIndex} />
-    {page !== 'free-audit' && <MobileActionBar />}
+    {page !== 'free-audit' && page !== '404' && <MobileActionBar />}
     <Toast />
     <script>
       import '../lib/motion/boot';

@@ -12,56 +12,62 @@ const { page } = Astro.props;
 const showWa = page !== 'about' && page !== 'contact';
 const showCall = page !== 'free-audit';
 const solutionsActive = SOLUTION_PAGES.includes(page);
+/** §14.7 the 404 nav is the lockup alone: no links, no CTAs, no menu */
+const bare = page === '404';
 ---
 
 <header class="nav" data-nav>
   <div class="w nav-in">
     <Lockup />
-    <nav aria-label="Main" class="nav-c dk">
-      <button
-        type="button"
-        class="nav-l nav-sol"
-        aria-expanded="false"
-        aria-controls="mega"
-        aria-current={solutionsActive ? 'page' : undefined}
-        data-mega-trigger
-      >
-        Solutions <Icon name="chevron" size={16} />
-      </button>
-      {NAV_LINKS.map((l) => (
-        <a class="nav-l" href={l.href} aria-current={l.key === page ? 'page' : undefined}>
-          {l.label}
-        </a>
-      ))}
-    </nav>
-    <div class="nav-r">
-      {showWa && (
-        <a href={CONTACT.waHref} class="ib ib-wa" aria-label="Chat on WhatsApp">
-          <Icon name="whatsapp" />
-        </a>
-      )}
-      {showCall && (
-        <a href="/contact#book" class="btn btn-sm dk" data-magnetic>
-          Book a call
-          <Icon name="arrow" size={18} />
-        </a>
-      )}
-      <button
-        type="button"
-        class="ib ib-sq nav-menu mb"
-        aria-label="Menu"
-        aria-expanded="false"
-        aria-controls="menu"
-        data-menu-trigger
-      >
-        <span class="burger" aria-hidden="true">
-          <span></span>
-          <span></span>
-        </span>
-      </button>
-    </div>
+    {!bare && (
+      <nav aria-label="Main" class="nav-c dk">
+        <button
+          type="button"
+          class="nav-l nav-sol"
+          aria-expanded="false"
+          aria-controls="mega"
+          aria-current={solutionsActive ? 'page' : undefined}
+          data-mega-trigger
+        >
+          Solutions <Icon name="chevron" size={16} />
+        </button>
+        {NAV_LINKS.map((l) => (
+          <a class="nav-l" href={l.href} aria-current={l.key === page ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+    )}
+    {!bare && (
+      <div class="nav-r">
+        {showWa && (
+          <a href={CONTACT.waHref} class="ib ib-wa" aria-label="Chat on WhatsApp">
+            <Icon name="whatsapp" />
+          </a>
+        )}
+        {showCall && (
+          <a href="/contact#book" class="btn btn-sm dk" data-magnetic>
+            Book a call
+            <Icon name="arrow" size={18} />
+          </a>
+        )}
+        <button
+          type="button"
+          class="ib ib-sq nav-menu mb"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="menu"
+          data-menu-trigger
+        >
+          <span class="burger" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    )}
   </div>
-  <MegaMenu />
+  {!bare && <MegaMenu />}
 </header>
 
 <script>
