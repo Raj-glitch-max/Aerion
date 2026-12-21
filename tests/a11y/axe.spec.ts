@@ -8,6 +8,9 @@ const PAGES = [
   '/clinics',
   '/coaching-institutes',
   '/whatsapp-automation',
+  '/work',
+  '/work/smile-dental',
+  '/work/name-classes',
   '/dev/kitchen-sink',
 ];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];

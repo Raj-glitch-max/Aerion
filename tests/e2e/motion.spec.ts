@@ -2,7 +2,16 @@ import { expect, test, type Page } from '@playwright/test';
 
 // Phase 3: motion core (§8.1–§8.9, §8.15, §8.18–§8.20).
 const KS = '/dev/kitchen-sink';
-const PAGES = ['/', '/pricing', '/clinics', '/coaching-institutes', '/whatsapp-automation', KS];
+const PAGES = [
+  '/',
+  '/pricing',
+  '/clinics',
+  '/coaching-institutes',
+  '/whatsapp-automation',
+  '/work',
+  '/work/smile-dental',
+  KS,
+];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');
 
 const ready = async (page: Page) =>
