@@ -158,11 +158,6 @@ html.motion .v-pop {
     transform: translateY(8px);
   }
 }
-.tick {
-  display: inline-flex;
-  vertical-align: -2px;
-  margin: 0 1px;
-}
 
 /* §10.3 mini aerial */
 .am {

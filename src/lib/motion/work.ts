@@ -14,6 +14,10 @@ export function initWorkTrack(): void {
     if (wide) pinTrack(sec);
     if (fine()) cardHover(sec);
   });
+  // /work grid cards get the same hover preview (§8.11 "This also applies on /work")
+  document.querySelectorAll<HTMLElement>('[data-work-grid]').forEach((grid) => {
+    if (fine()) cardHover(grid, '.wk-card');
+  });
 }
 
 function pinTrack(sec: HTMLElement): void {
@@ -114,8 +118,8 @@ function pinTrack(sec: HTMLElement): void {
 }
 
 /** Hovering a card scrolls its concept site slowly to show the long page; leaving returns it. */
-export function cardHover(root: ParentNode): void {
-  root.querySelectorAll<HTMLElement>('.h-card').forEach((card) => {
+export function cardHover(root: ParentNode, sel = '.h-card'): void {
+  root.querySelectorAll<HTMLElement>(sel).forEach((card) => {
     const site = card.querySelector<HTMLElement>('[data-card-site]');
     const frame = site?.parentElement;
     if (!site || !frame) return;

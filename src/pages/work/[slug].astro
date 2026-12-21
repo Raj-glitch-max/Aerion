@@ -1,0 +1,257 @@
+---
+/**
+ * §14.3 /work/[slug]: one case study per PROJECTS entry. Header (back link, tags, H1, lead with
+ * "Not a real client.", metrics), the hero shot at 1000px, reading sections at a 680px measure,
+ * the annotated screenshot (where written), the WhatsApp flow (night, indexed), Stack, next and
+ * previous projects, CTA. No results or testimonials for concepts (§14.3, §19).
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/layout/Section.astro';
+import Tag from '../../components/ui/Tag.astro';
+import Phone from '../../components/mock/Phone.astro';
+import Ticked from '../../components/mock/Ticked.astro';
+import ConceptSite from '../../components/work/ConceptSite.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import { PROJECTS, type WorkProject } from '../../data/work';
+import '../../styles/work.css';
+
+export function getStaticPaths() {
+  return PROJECTS.map((p, i) => ({
+    params: { slug: p.slug },
+    props: {
+      p,
+      prev: PROJECTS[(i - 1 + PROJECTS.length) % PROJECTS.length],
+      next: PROJECTS[(i + 1) % PROJECTS.length],
+    },
+  }));
+}
+interface Props {
+  p: WorkProject;
+  prev: WorkProject;
+  next: WorkProject;
+}
+const { p, prev, next } = Astro.props;
+const cs = p.cs;
+const [head, ...tail] = p.title.split(', ');
+const total = cs.flow ? 2 : 1;
+const STACK = [
+  ['Site', 'Astro · Cloudflare Pages'],
+  ['Forms', 'Cloudflare Worker · Turnstile'],
+  ['Data', 'Supabase (Mumbai) · Google Sheets'],
+  ['Messaging', 'WhatsApp Business Platform'],
+] as const;
+const METRICS = [
+  ['Lighthouse', '[—]'],
+  ['LCP, mobile', '[—]s'],
+  ['CLS', '[—]'],
+  ['Delivery', '[—] days'],
+] as const;
+const desc = `${p.title}: a concept build by AERION, Pune (${p.vert.toLowerCase()}). What we built, the stack and the WhatsApp flow. Not a real client; metrics follow real runs.`;
+---
+
+<Base page="work" title={`${p.title} — AERION | Pune`} description={desc}>
+  <div class="cs">
+    <header class="cs-head w">
+      <a class="ln cs-back" href="/work">
+        <span aria-hidden="true">←</span> All work
+      </a>
+      <div class="cs-tags">
+        {cs.tags.map((t) => (
+          <Tag>{t}</Tag>
+        ))}
+      </div>
+      <h1 class="d1" id="cs-h1" data-split>
+        {tail.length ? (
+          <>
+            {head}, <span class="sr">{tail.join(', ')}.</span>
+          </>
+        ) : (
+          <>{head}.</>
+        )}
+      </h1>
+      <p class="lead cs-lead">
+        {cs.lead} <strong>Not a real client.</strong>
+      </p>
+      <dl class="cs-metrics">
+        {METRICS.map(([k, v]) => (
+          <div>
+            <dt class="eb">{k}</dt>
+            <dd class="mono">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    <div class="w cs-shot-w">
+      <div class="cs-wide" role="img" aria-label={`Concept website for ${p.name}`}>
+        <ConceptSite p={p} class="sh cs-shot" />
+      </div>
+    </div>
+
+    <div class="w cs-body">
+      <section class="cs-rd" aria-labelledby="cs-biz">
+        <h2 class="h3" id="cs-biz">
+          The business
+        </h2>
+        <p>{cs.business}</p>
+      </section>
+      <section class="cs-rd" aria-labelledby="cs-prob">
+        <h2 class="h3" id="cs-prob">
+          The problem
+        </h2>
+        <p>{cs.problem}</p>
+      </section>
+      <section class="cs-rd" aria-labelledby="cs-built">
+        <h2 class="h3" id="cs-built">
+          What we built
+        </h2>
+        <p>{cs.built}</p>
+      </section>
+    </div>
+
+    {cs.notes && (
+      <div class="w cs-shot-w">
+        <figure class="cs-wide cs-anno">
+          <div class="br sh cs-anno-br" aria-hidden="true">
+            <div class="br-bar">
+              <span />
+              <span />
+              <span />
+            </div>
+            <div class="cs-anno-site">
+              <div class="cs-anno-l">
+                <b class="cs-anno-h">Our doctors</b>
+                <div class="cs-doc cs-mark">
+                  <span class="cs-pin mono is-l">01</span>
+                  <i />
+                  <span>
+                    <b>Dr. Mehta</b>
+                    <br />
+                    <span>Orthodontics · Mon–Sat 10–2</span>
+                  </span>
+                </div>
+                <div class="cs-doc">
+                  <i />
+                  <span>
+                    <b>Dr. Kulkarni</b>
+                    <br />
+                    <span>General dentistry · Mon–Fri 5–9</span>
+                  </span>
+                </div>
+              </div>
+              <div class="cs-anno-r">
+                <div class="cs-open cs-mark">
+                  <span class="cs-pin mono is-r">02</span>
+                  <b>Open today</b>
+                  <span class="mono">10:00–14:00 · 17:00–21:00</span>
+                </div>
+                <div class="cs-map2 cs-mark">
+                  <span class="cs-pin mono is-r">03</span>
+                  Map · 3 min from Karve Road
+                </div>
+                <span class="cs-book cs-mark">
+                  Book on WhatsApp
+                  <span class="cs-pin mono is-r">04</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <figcaption>
+            <ol class="cs-notes" role="list">
+              {cs.notes.map((n, i) => (
+                <li>
+                  <span class="mono cs-pin-n">{String(i + 1).padStart(2, '0')}</span>
+                  {n}
+                </li>
+              ))}
+            </ol>
+          </figcaption>
+        </figure>
+      </div>
+    )}
+
+    {cs.flow && (
+      <Section
+        id="flow"
+        n={1}
+        total={total}
+        label="THE WHATSAPP FLOW"
+        tone="night"
+        class="cs-flow"
+        labelledby="flow-h"
+      >
+        <div class="cs-flow-l">
+          <p class="eb">The WhatsApp flow</p>
+          <h2 class="h2" id="flow-h" data-split>
+            Four taps from "hi" to <span class="sr">booked.</span>
+          </h2>
+          <p class="lead">{cs.flow.lead}</p>
+          <a class="ln cs-flow-link" href="/whatsapp-automation#demo">
+            Try the live demo <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div
+          class="cs-flow-r"
+          role="img"
+          aria-label={`Illustrative WhatsApp booking: ${cs.flow.chat.map(([, t]) => t).join(' / ')}`}
+        >
+          <div aria-hidden="true">
+            <Phone
+              night
+              chat={{ name: cs.flow.name, status: 'Assistant · online' }}
+              class="cs-phone"
+            >
+              {cs.flow.chat.map(([from, t]) => (
+                <div class:list={['bub', from]}>
+                  <Ticked t={t} />
+                </div>
+              ))}
+            </Phone>
+          </div>
+        </div>
+      </Section>
+    )}
+
+    <div class="w cs-body">
+      <section class="cs-rd" aria-labelledby="cs-stack">
+        <h2 class="h3" id="cs-stack">
+          Stack
+        </h2>
+        <ul class="cs-stack" role="list">
+          {STACK.map(([k, v]) => (
+            <li>
+              <span>{k}</span>
+              <span class="mono">{v}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <nav class="w cs-pn" aria-label="More projects">
+      <a href={`/work/${prev.slug}`} class="cs-pn-a">
+        <span class="eb">
+          <span aria-hidden="true">←</span> Previous
+        </span>
+        <span class="cs-pn-t">{prev.title}</span>
+        <span class="cs-pn-m">{prev.vert} · Concept</span>
+      </a>
+      <a href={`/work/${next.slug}`} class="cs-pn-a cs-pn-next">
+        <span class="eb">
+          Next <span aria-hidden="true">→</span>
+        </span>
+        <span class="cs-pn-t">{next.title}</span>
+        <span class="cs-pn-m">{next.vert} · Concept</span>
+      </a>
+    </nav>
+  </div>
+  <CtaBand
+    n={total}
+    total={total}
+    section="case-study"
+    lead="Start with a free audit. Report on WhatsApp within 24 hours."
+  >
+    <!-- prettier-ignore -->
+    <Fragment slot="title">Let's put your {cs.noun}{' '}<span class="sr">on the map.</span></Fragment>
+  </CtaBand>
+</Base>

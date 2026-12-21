@@ -1907,3 +1907,10 @@ html.motion .btn-spin {
 .t td.mono {
   font-size: 14px;
 }
+
+/* Ticked: ✓ drawn as the check icon inline (D-012) */
+.tick {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin: 0 1px;
+}
