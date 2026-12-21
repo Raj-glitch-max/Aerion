@@ -1,0 +1,50 @@
+/* §8.16 CTA band (inner pages). Same geometry as the home CTA (home.css .h-cta). */
+.cta-band {
+  position: relative;
+  overflow: hidden;
+}
+.cta-band > .w {
+  position: relative;
+}
+.cta-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cta-bg .mq-night {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(1400px, 160%);
+  transform: translateX(-50%);
+  opacity: 0.35;
+}
+.cta-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 60%, rgba(10, 11, 13, 0.55), var(--night) 75%);
+}
+.cta-in {
+  grid-column: 3 / 11;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(24px, 4vw, 64px) 0;
+  text-align: center;
+}
+.cta-in .lead {
+  max-width: 560px;
+}
+.cta-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .cta-acts {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}

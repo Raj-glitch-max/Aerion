@@ -1,0 +1,90 @@
+---
+/**
+ * §8.16 CTA band for inner pages: night, the night aerial at 35% behind the heading with the pin
+ * drop, the heading line-reveal at ~900ms, then the lead and the actions. Default actions are
+ * "Get my free audit →" (/free-audit) and "Chat on WhatsApp"; pass a default slot to replace them.
+ * Usage: <CtaBand n={8} total={8} section="pricing" lead="…"><Fragment slot="title">…</Fragment></CtaBand>
+ */
+import Section from '../layout/Section.astro';
+import Button from '../ui/Button.astro';
+import NightMaquette from '../maquette/NightMaquette.astro';
+import { waLink } from '../../lib/wa';
+import '../../styles/maquette.css';
+import '../../styles/cta.css';
+interface Props {
+  id?: string;
+  n: number;
+  total: number;
+  label?: string;
+  eyebrow?: string;
+  lead: string;
+  /** analytics `section` value */
+  section: string;
+  waText?: string;
+}
+const {
+  id = 'cta',
+  n,
+  total,
+  label = 'FREE AUDIT · 24 HOURS',
+  eyebrow,
+  lead,
+  section,
+  waText,
+} = Astro.props;
+---
+
+<Section
+  id={id}
+  n={n}
+  total={total}
+  label={label}
+  tone="night"
+  class="cta-band"
+  labelledby={`${id}-h`}
+  data-reveal-start="top 60%"
+  data-reveal-delay="0.8"
+>
+  <div slot="bg" class="cta-bg" aria-hidden="true">
+    <NightMaquette pin uid={`${id}-n`} />
+    <span class="cta-veil"></span>
+  </div>
+  <div class="cta-in">
+    {eyebrow && (
+      <p class="eb" data-reveal="lead">
+        {eyebrow}
+      </p>
+    )}
+    <h2 class="dl" id={`${id}-h`} data-split>
+      <slot name="title" />
+    </h2>
+    <p class="lead" data-reveal="lead">
+      {lead}
+    </p>
+    <div class="cta-acts" data-reveal="cta">
+      {Astro.slots.has('default') ? (
+        <slot />
+      ) : (
+        <>
+          <Button
+            href="/free-audit"
+            arrow
+            magnetic
+            data-event="cta_audit_click"
+            data-section={section}
+          >
+            Get my free audit
+          </Button>
+          <Button
+            href={waLink(waText)}
+            variant="whatsapp"
+            data-event="whatsapp_click"
+            data-section={section}
+          >
+            Chat on WhatsApp
+          </Button>
+        </>
+      )}
+    </div>
+  </div>
+</Section>
