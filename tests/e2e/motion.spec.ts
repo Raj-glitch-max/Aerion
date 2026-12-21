@@ -12,6 +12,7 @@ const PAGES = [
   '/work/smile-dental',
   '/free-audit',
   '/about',
+  '/contact',
   KS,
 ];
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'desktop only');
