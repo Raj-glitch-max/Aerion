@@ -1920,3 +1920,8 @@ html.motion .btn-spin {
   vertical-align: -2px;
   margin: 0 1px;
 }
+
+/* a link whose URL is still a [placeholder] (§19) */
+.ln-ph {
+  border-bottom: 1px dotted currentColor;
+}

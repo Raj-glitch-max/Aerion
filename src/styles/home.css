@@ -6,9 +6,6 @@
 .h-full {
   grid-column: 1 / -1;
 }
-.ln-ph {
-  border-bottom: 1px dotted currentColor;
-}
 .h-btns {
   display: flex;
   flex-wrap: wrap;
