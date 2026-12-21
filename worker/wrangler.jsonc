@@ -1,0 +1,27 @@
+// §17 AERION Worker: static assets from dist/client plus /api/* and the retention cron.
+// Deploy only with the founders' go-ahead (Phase 14). Secrets (never committed):
+//   wrangler secret put SUPABASE_SERVICE_KEY | TURNSTILE_SECRET | RESEND_API_KEY
+{
+  "name": "aerion-site",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist/client",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
+  // §17.1: the binding supports 10s or 60s windows only (D-095)
+  "ratelimits": [
+    { "name": "FORM_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+  ],
+  // §17.1 retention purge, daily 03:00 IST (21:30 UTC)
+  "triggers": { "crons": ["30 21 * * *"] },
+  "vars": {
+    "SUPABASE_URL": "[supabase-project-url]",
+    "RETENTION_DAYS": "[retention-days]",
+    "NOTIFY_TO": "[email]",
+    "NOTIFY_FROM": "[notify-from-address]",
+  },
+}
