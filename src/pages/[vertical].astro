@@ -14,7 +14,7 @@ import VFaq from '../components/sections/vertical/VFaq.astro';
 import CtaBand from '../components/sections/CtaBand.astro';
 import Button from '../components/ui/Button.astro';
 import { VERTICAL_PAGES, V } from '../data/verticals';
-import { waLink } from '../lib/wa';
+import { EMAIL_HREF } from '../lib/site';
 
 export function getStaticPaths() {
   return VERTICAL_PAGES.map((p) => ({ params: { vertical: p.slug }, props: { meta: p } }));
@@ -57,7 +57,7 @@ const story = {
   description={meta.description}
   ld={[professionalServiceLd(`/${meta.page}`)]}
 >
-  <VHero v={v} page={meta.page} wa={meta.wa} />
+  <VHero v={v} page={meta.page} pricingHref={meta.pricingHref} />
   <VProblems v={v} />
   <VKit v={v} />
   <Story n={4} total={8} label={v.storyEb.toUpperCase()} steps={steps} data={story}>
@@ -79,13 +79,8 @@ const story = {
     >
       {v.ctaBtn}
     </Button>
-    <Button
-      href={waLink(meta.wa)}
-      variant="whatsapp"
-      data-event="whatsapp_click"
-      data-section="cta"
-    >
-      Chat on WhatsApp
-    </Button>
+    <a class="ln cta-mail" href={EMAIL_HREF} data-event="email_click" data-section="cta">
+      Email us <span aria-hidden="true">→</span>
+    </a>
   </CtaBand>
 </Base>

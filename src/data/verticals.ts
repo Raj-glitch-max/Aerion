@@ -1,9 +1,8 @@
 /**
  * §14.1 one template, data blocks in content/verticals.json → V. Adding a vertical means adding
- * its data block there and one entry here (route, page key, metadata, WhatsApp text).
+ * its data block there and one entry here (route, page key, metadata, pricing link).
  */
 import verticals from '../../content/verticals.json';
-import { WA_TEXT } from '../lib/wa';
 import type { PageKey } from './site';
 
 export type VKey = keyof typeof verticals.V;
@@ -15,25 +14,26 @@ export const VERTICAL_PAGES: {
   page: PageKey;
   title: string;
   description: string;
-  wa: string;
+  /** the hero's secondary "See pricing" (FA §4; the content key is still `wa`) */
+  pricingHref: string;
 }[] = [
   {
     key: 'clinic',
     slug: 'clinics',
     page: 'clinics',
-    title: 'Clinics — AERION | Pune',
+    title: 'Clinics — AERION',
     description:
-      'A fast clinic website, a Google profile that shows up in near-me searches, and WhatsApp booking with automatic reminders for Pune clinics. Live in 7 days.',
-    wa: WA_TEXT.clinic,
+      'A fast clinic website, a Google profile that shows up in near-me searches, and WhatsApp booking with automatic reminders for clinics. Live in 7 days.',
+    pricingHref: '/pricing?v=clinic',
   },
   {
     key: 'coaching',
     slug: 'coaching-institutes',
     page: 'coaching-institutes',
-    title: 'Coaching institutes — AERION | Pune',
+    title: 'Coaching institutes — AERION',
     description:
-      'Batch pages, a Google profile that parents find, and WhatsApp demo-class booking with fee reminders for coaching institutes in Pune. Live in 7 days.',
-    wa: WA_TEXT.coaching,
+      'Batch pages, a Google profile that parents find, and WhatsApp demo-class booking with fee reminders for coaching institutes across India. Live in 7 days.',
+    pricingHref: '/pricing?v=coaching',
   },
 ];
 

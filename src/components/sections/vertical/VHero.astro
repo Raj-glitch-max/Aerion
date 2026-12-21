@@ -13,13 +13,12 @@ import Ticked from '../../mock/Ticked.astro';
 import AerialMini from './AerialMini.astro';
 import Nw from '../../ui/Nw.astro';
 import type { Vertical } from '../../../data/verticals';
-import { waLink } from '../../../lib/wa';
 interface Props {
   v: Vertical;
   page: string;
-  wa: string;
+  pricingHref: string;
 }
-const { v, page, wa } = Astro.props;
+const { v, page, pricingHref } = Astro.props;
 const h = v.hero.en;
 const LANGS = [
   { label: 'English', value: 'en', lang: 'en' },
@@ -57,7 +56,7 @@ const chatLabel = `Illustrative WhatsApp chat: ${v.heroChat.map((m) => m.t).join
       <Button href="#cta" arrow magnetic data-event="cta_audit_click" data-section="hero">
         <span data-h="cta">{h.cta}</span>
       </Button>
-      <Button href={waLink(wa)} variant="whatsapp" data-event="whatsapp_click" data-section="hero">
+      <Button href={pricingHref} variant="secondary">
         <span data-h="wa">{h.wa}</span>
       </Button>
     </div>
