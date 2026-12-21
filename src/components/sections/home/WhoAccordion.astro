@@ -1,0 +1,94 @@
+---
+/**
+ * MP §6.3 image accordion for Home 06 at ≥1024px (`polish.json → WHO_STYLE: "accordion"`).
+ * Tabs semantics (§7.9): the tablist uses `display: contents`, so its four tabs and the four
+ * tabpanels sit in one grid row and each pair shares a column. The active column widens to
+ * 5fr (4fr below 1280); its body has a fixed min-width, so the copy never reflows while the
+ * columns tween. Below 1024 the §7.9 chip row in Who.astro shows instead.
+ */
+import Icon from '../../ui/Icon.astro';
+import type { IconName } from '../../../lib/icons';
+import home from '@content/home.json';
+
+interface Props {
+  href: string[];
+  vt: (string | undefined)[];
+}
+const { href, vt } = Astro.props;
+const ICONS: IconName[] = ['calendar', 'doc', 'chat', 'clock'];
+const pad = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<div class="who" data-who data-active="0">
+  <div class="who-tabs" role="tablist" aria-label="Business type">
+    {home.TABS.map((t, i) => (
+      <button
+        type="button"
+        role="tab"
+        class="who-tab"
+        id={`whoa-tab-${i}`}
+        aria-controls={`whoa-panel-${i}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+        style={`grid-column:${i + 1}`}
+        data-i={i}
+      >
+        <span class="mono who-num">{pad(i)}</span>
+        <span class="who-name">{t.name}</span>
+        <Icon name={ICONS[i] ?? 'check'} size={20} class="who-ic" />
+      </button>
+    ))}
+  </div>
+  {home.TABS.map((t, i) => (
+    <div
+      class:list={['who-panel', i === 0 && 'is-on']}
+      role="tabpanel"
+      id={`whoa-panel-${i}`}
+      aria-labelledby={`whoa-tab-${i}`}
+      style={`grid-column:${i + 1}`}
+      data-i={i}
+    >
+      <div class="who-body">
+        <div class="who-copy">
+          <h3 class="h3">{t.h}</h3>
+          <ul role="list" class="h-ticks">
+            {t.b.map((b) => (
+              <li>
+                <Icon name="check" />
+                {b}
+              </li>
+            ))}
+          </ul>
+          <a class="ln" href={href[i]} data-vt-key={vt[i]}>
+            {t.link}
+          </a>
+        </div>
+        <div class="br who-br" aria-hidden="true" data-vt-frame={vt[i] ? `${vt[i]}` : undefined}>
+          <div class="br-bar">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div class="br-body h-who-mock">
+            <span class="eb">{t.mockTag}</span>
+            <b class="h-who-mh">{t.mockH}</b>
+            <div class="h-who-rows">
+              {t.rows.map((r) => (
+                <div>
+                  <span>{r.a}</span>
+                  <span class="mono">{r.b}</span>
+                </div>
+              ))}
+            </div>
+            <span class="mk-btn fill">{t.mockCta}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { initWho } from '../../../lib/home/who';
+  document.querySelectorAll<HTMLElement>('[data-who]').forEach(initWho);
+</script>

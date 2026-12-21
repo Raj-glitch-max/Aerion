@@ -5,12 +5,18 @@ import VerticalTabs from '../../ui/VerticalTabs.astro';
 import TabPanel from '../../ui/TabPanel.astro';
 import Icon from '../../ui/Icon.astro';
 import home from '@content/home.json';
+import polish from '@content/polish.json';
+import WhoAccordion from './WhoAccordion.astro';
+/** MP §6.3: "accordion" adds the ≥1024 image accordion; "tabs" keeps §7.9 at every width. */
+const ACCORDION = polish.WHO_STYLE === 'accordion';
 const HREF = [
   '/clinics',
   '/coaching-institutes',
   '/contact?topic=restaurants',
   '/contact?topic=services',
 ];
+/** MP §5.2: the two vertical pages open with this frame morphing into their hero browser. */
+const VT = ['vertical:clinics', 'vertical:coaching-institutes', undefined, undefined];
 ---
 
 <Section
@@ -19,7 +25,7 @@ const HREF = [
   total={14}
   label="WHO IT'S FOR"
   tone="paper2"
-  class="h-who"
+  class:list={['h-who', ACCORDION && 'has-acc']}
   labelledby="for-h"
 >
   <h2 class="h2 h-who-h" id="for-h" data-split>
@@ -38,7 +44,7 @@ const HREF = [
               </li>
             ))}
           </ul>
-          <a class="ln" href={HREF[i]}>
+          <a class="ln" href={HREF[i]} data-vt-key={VT[i]}>
             {t.link}
           </a>
         </TabPanel>
@@ -69,6 +75,7 @@ const HREF = [
       </div>
     ))}
   </div>
+  {ACCORDION && <WhoAccordion href={HREF} vt={VT} />}
 </Section>
 
 <script>
