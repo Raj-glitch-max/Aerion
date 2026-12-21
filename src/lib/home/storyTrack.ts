@@ -8,11 +8,36 @@ import { playScreen } from './storyScreens';
 
 export function trackRail(track: HTMLElement, rail: HTMLElement | null): void {
   if (!rail) return;
+  // The rail runs from the first snap stop to the last. Cards that snap to centre leave the last
+  // stop before the end of the scroll range: Safari, Firefox and a finger all stop there.
+  const items = [...track.querySelectorAll<HTMLElement>('li, .story-card, .h-card')].filter(
+    (el) => getComputedStyle(el).scrollSnapAlign !== 'none',
+  );
+  let from = 0;
+  let to = 0;
+  const measure = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    const tr = track.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+    const stop = (el: HTMLElement | undefined) => {
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      const left = r.left - tr.left + track.scrollLeft;
+      const x =
+        getComputedStyle(el).scrollSnapAlign.split(' ').pop() === 'start'
+          ? left - pad
+          : left + r.width / 2 - track.clientWidth / 2;
+      return Math.max(0, Math.min(max, x));
+    };
+    from = items.length > 1 ? stop(items[0]) : 0;
+    to = items.length > 1 ? stop(items[items.length - 1]) : max;
+  };
   let raf = 0;
   const set = () => {
     raf = 0;
-    const max = track.scrollWidth - track.clientWidth;
-    rail.style.setProperty('--p', String(max > 0 ? Math.min(1, track.scrollLeft / max) : 0));
+    const span = to - from;
+    const p = span > 0 ? (track.scrollLeft - from) / span : 0;
+    rail.style.setProperty('--p', String(Math.min(1, Math.max(0, Math.round(p * 1000) / 1000))));
   };
   track.addEventListener(
     'scroll',
@@ -21,6 +46,11 @@ export function trackRail(track: HTMLElement, rail: HTMLElement | null): void {
     },
     { passive: true },
   );
+  new ResizeObserver(() => {
+    measure();
+    set();
+  }).observe(track);
+  measure();
   set();
 }
 
