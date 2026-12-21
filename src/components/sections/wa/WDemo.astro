@@ -1,0 +1,130 @@
+---
+/**
+ * §14.2.4 Demo, night, split 5/7: the §8.14 bot with a vertical switch (Clinic · Coaching ·
+ * Restaurant) over BOTS. The scripts are English only, so there is no language switch here.
+ */
+import Section from '../../layout/Section.astro';
+import Segmented from '../../ui/Segmented.astro';
+import Button from '../../ui/Button.astro';
+import Phone from '../../mock/Phone.astro';
+import ChatBubble from '../../mock/ChatBubble.astro';
+import QuickReply from '../../mock/QuickReply.astro';
+import Icon from '../../ui/Icon.astro';
+import wa from '@content/whatsapp-automation.json' with { type: 'json' };
+import { fnTemplate } from '../../../lib/content';
+import { waLink, WA_TEXT } from '../../../lib/wa';
+import type { Script } from '../../../lib/home/bot';
+import '../../../styles/bot.css';
+
+const KEYS = [
+  { key: 'clinic', label: 'Clinic' },
+  { key: 'coaching', label: 'Coaching' },
+  { key: 'restaurant', label: 'Restaurant' },
+] as const;
+const toScript = (b: (typeof wa.BOTS)[keyof typeof wa.BOTS]): Script => ({
+  hi: b.hi,
+  menu: b.menu,
+  doc: b.q[0] ?? '',
+  docs: b.o[0] ?? [],
+  day: b.q[1] ?? '',
+  days: b.o[1] ?? [],
+  slot: b.q[2] ?? '',
+  slots: b.o[2] ?? [],
+  // done(a): a[0] doctor/course/people, a[1] day, a[2] time → the bot's {d} {day} {t} holes
+  confirm: fnTemplate(b.done)
+    .replace('{a0}', '{d}')
+    .replace('{a1}', '{day}')
+    .replace('{a2}', '{t}'),
+  answers: ['', ...b.answers],
+  again: 'Start over',
+  online: 'Assistant · online',
+  typing: 'typing…',
+  name: b.name,
+  initial: b.initial,
+  cta: b.cta,
+});
+const scripts = Object.fromEntries(KEYS.map(({ key }) => [key, toScript(wa.BOTS[key])]));
+const first = wa.BOTS.clinic;
+---
+
+<Section
+  id="demo"
+  n={4}
+  total={9}
+  label="TRY IT · 30 SECONDS"
+  tone="night"
+  class="h-bot wa-demo"
+  labelledby="demo-h"
+  data-bot={JSON.stringify(scripts)}
+  data-bot-key="vertical"
+>
+  <div class="h-bot-l">
+    <p class="eb" data-reveal="lead">
+      Try it · 30 seconds
+    </p>
+    <h2 class="h2" id="demo-h" data-split>
+      Be the customer. <span class="sr">Book</span> something.
+    </h2>
+    <p class="lead" data-reveal="lead">
+      Pick a business and tap through it like a customer would.
+    </p>
+    <div data-reveal="cta">
+      <Segmented
+        label="Business type"
+        id="bot-vert"
+        options={KEYS.map(({ key, label }) => ({ label, value: key }))}
+      />
+    </div>
+    <p class="h-bot-note" data-reveal="lead">
+      Scripted demo. Your assistant is set up with your real services, timings and prices, and hands
+      over to your staff when needed.
+    </p>
+    <div class="h-bot-card" hidden data-bot-card tabindex="-1">
+      <b class="t20" data-bot-cta>
+        {first.cta}
+      </b>
+      <div class="h-btns">
+        <Button
+          href={waLink(WA_TEXT.generic)}
+          variant="whatsapp"
+          data-event="whatsapp_click"
+          data-section="demo"
+        >
+          Chat on WhatsApp
+        </Button>
+        <Button href="#cta" data-event="cta_audit_click" data-section="demo">
+          Get a free audit
+        </Button>
+      </div>
+    </div>
+  </div>
+  <template data-tick>
+    <Icon name="check" size={14} sw={2} class="bot-tick" />
+    <span class="visually-hidden">✓</span>
+  </template>
+  <div class="h-bot-r" data-reveal="visual">
+    <Phone
+      night
+      chat={{
+        name: first.name,
+        initial: first.initial,
+        tag: 'CONCEPT',
+        status: 'Assistant · online',
+      }}
+      lang="en"
+      class="h-bot-phone"
+      bodyId="bot-log"
+      label="Demo conversation"
+    >
+      <ChatBubble>{first.hi}</ChatBubble>
+      <div slot="foot" class="ch-foot" data-bot-replies>
+        <QuickReply options={first.menu} label="Reply options" />
+      </div>
+    </Phone>
+  </div>
+</Section>
+
+<script>
+  import { initBot } from '../../../lib/home/bot';
+  document.querySelectorAll<HTMLElement>('[data-bot]').forEach(initBot);
+</script>
