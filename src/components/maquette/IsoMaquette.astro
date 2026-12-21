@@ -59,8 +59,9 @@ const delay = (n: number) => `${(0.4 + n * 0.45).toFixed(2)}s`;
       ),
     )}
     {v.beacons.map((b, n) => (
-      <g class="bcn" style={`--d:${delay(n)}`}>
+      <g class:list={['bcn', n === 0 && 'bcn-first']} style={`--d:${delay(n)}`}>
         <circle cx={f(b.x)} cy={f(b.ty - 4)} r="30" fill={`url(#${uid}-gl)`} class="bcn-glow" />
+        {n === 0 && <circle cx={f(b.x)} cy={f(b.sy + 5)} r="9" class="bcn-ring" />}
         <line x1={f(b.x)} y1={f(b.y)} x2={f(b.x)} y2={f(b.ty)} class="bcn-stem" />
         <rect x={f(b.sx)} y={f(b.sy)} width="10" height="10" class="bcn-head" />
       </g>

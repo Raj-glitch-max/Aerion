@@ -77,9 +77,17 @@ const b0 = v.beacons[0];
   {pin && (
     <g class="pin" data-pin>
       <g class="pin-drop">
-        <circle cx={f(v.pin.x)} cy={f(v.pin.y)} r="44" fill={`url(#${uid}-gl)`} class="pin-glow" />
-        <line x1={f(v.pin.x)} y1={f(v.pin.y)} x2={f(v.pin.x)} y2={f(v.pin.ty)} class="pin-stem" />
-        <rect x={f(v.pin.sx)} y={f(v.pin.sy)} width="14" height="14" class="pin-head" />
+        <g class="pin-fall" style={`transform-origin:${f(v.pin.x)}px ${f(v.pin.y)}px`}>
+          <circle
+            cx={f(v.pin.x)}
+            cy={f(v.pin.y)}
+            r="44"
+            fill={`url(#${uid}-gl)`}
+            class="pin-glow"
+          />
+          <line x1={f(v.pin.x)} y1={f(v.pin.y)} x2={f(v.pin.x)} y2={f(v.pin.ty)} class="pin-stem" />
+          <rect x={f(v.pin.sx)} y={f(v.pin.sy)} width="14" height="14" class="pin-head" />
+        </g>
       </g>
       <circle cx={f(v.pin.x)} cy={f(v.pin.y)} r="2.5" class="pin-dot" />
       <circle cx={f(v.pin.x)} cy={f(v.pin.y)} r="10" class="pin-ring" />

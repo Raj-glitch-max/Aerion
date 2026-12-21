@@ -128,9 +128,18 @@
   transform-origin: center;
 }
 
-/* §8.16 Pin drop. Pre-state only under html.motion; nightScrub-free: pinDrop.ts adds .is-dropped
-   at top 60%. Reduced motion / no JS: pin drawn, building lit. */
+/* MP §7.2 pin landing (replaces §8.16's table). pinDrop.ts adds .is-dropped at top 60%, once.
+   0–100ms anticipation (lift 6, stretch scaleY 1.04, aInOut) · 100–800ms drop (y aOut, x +14 → 0
+   aInOut on the outer group: an arc) with the stem drawing alongside · 800ms contact: squash
+   .90/1.06 for 90ms, back to 1 over 240ms aOut (never past 1) and the ring pulse (2.2, 900ms) ·
+   850ms the building lights (500ms aInOut). Reduced motion / no JS: pin drawn, building lit. */
+.pin-fall {
+  transform-box: view-box;
+}
 html.motion .has-pin:not(.is-dropped) .pin-drop {
+  transform: translateX(14px);
+}
+html.motion .has-pin:not(.is-dropped) .pin-fall {
   opacity: 0;
   transform: translateY(-120px);
 }
@@ -147,24 +156,57 @@ html.motion .has-pin:not(.is-dropped) .mqn-lit .mqn-lf {
   fill: #0e0f12;
 }
 html.motion .has-pin .mqn-lit polygon {
-  transition: fill 500ms var(--ease-inout) 750ms;
+  transition: fill 500ms var(--ease-inout) 850ms;
 }
 html.motion .has-pin.is-dropped .pin-drop {
-  animation: pin-drop 700ms var(--ease-out) both;
+  animation: pin-arc 800ms var(--ease-inout) both;
+}
+html.motion .has-pin.is-dropped .pin-fall {
+  animation: pin-fall 1130ms var(--ease-out) both;
 }
 html.motion .has-pin.is-dropped .pin-stem {
-  animation: pin-stem 700ms var(--ease-out) both;
+  animation: pin-stem 700ms var(--ease-out) 100ms both;
 }
 html.motion .has-pin.is-dropped .pin-ring {
-  animation: pin-ring 900ms var(--ease-out) 700ms both;
+  animation: pin-ring 900ms var(--ease-out) 800ms both;
 }
-@keyframes pin-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-120px);
+@keyframes pin-arc {
+  0% {
+    transform: translateX(14px);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
   }
-  20% {
+  12.5% {
+    transform: translateX(14px);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes pin-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  8.85% {
     opacity: 1;
+    transform: translateY(-126px) scale(1, 1.04);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  70.8% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  78.76% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06, 0.9);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
   }
 }
 @keyframes pin-stem {
@@ -216,6 +258,39 @@ html.motion .mq-label {
 @keyframes bcn-pulse {
   50% {
     transform: scale(1.25);
+  }
+}
+/* MP §7.1: the first beacon is exaggerated (1 → 1.4 → 1) and sends one ring out to 1.6 */
+.bcn-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+html.motion .bcn-first .bcn-head {
+  animation:
+    bcn-in 200ms var(--ease-out) calc(var(--d) + 700ms) backwards,
+    bcn-pulse-1 600ms var(--ease-inout) calc(var(--d) + 900ms);
+}
+html.motion .bcn-first .bcn-ring {
+  animation: bcn-ring 900ms var(--ease-out) calc(var(--d) + 900ms);
+}
+@keyframes bcn-pulse-1 {
+  50% {
+    transform: scale(1.4);
+  }
+}
+@keyframes bcn-ring {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
   }
 }
 @keyframes bcn-glow {
