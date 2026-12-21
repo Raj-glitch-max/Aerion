@@ -1,0 +1,177 @@
+---
+/**
+ * §13.3 Build your quote: paper-2, split 7/5. Left: package radio cards, add-on switches, two
+ * steppers. Right: the sticky night summary (top 104px); on ≤900px a bottom sheet with a 64px
+ * bar. The server renders the default quote (Growth Kit, nothing added) so the total, the lines
+ * and the WhatsApp link are right without JS.
+ */
+import Section from '../../layout/Section.astro';
+import RadioCard from '../../ui/RadioCard.astro';
+import Toggle from '../../ui/Toggle.astro';
+import Stepper from '../../ui/Stepper.astro';
+import Icon from '../../ui/Icon.astro';
+import { inr } from '../../../lib/format';
+import { waLink } from '../../../lib/wa';
+import {
+  ADDONS,
+  BASE,
+  NAMES,
+  PAGE_EACH,
+  CITY_EACH,
+  STEP_MAX,
+  quote,
+  quoteMessage,
+} from '../../../lib/pricing/quote';
+
+const state = { vert: 'clinic' as const, pkg: 1, add: {}, pages: 0, city: 0 };
+const q = quote(state);
+const names = NAMES.clinic;
+---
+
+<Section
+  id="quote"
+  n={3}
+  total={8}
+  label="BUILD YOUR QUOTE"
+  tone="paper2"
+  class="p-quote"
+  labelledby="quote-h"
+  data-hide-mbar
+>
+  <div class="p-quote-head">
+    <p class="eb" data-reveal="lead">
+      Build your quote
+    </p>
+    <h2 class="h2" id="quote-h" data-split>
+      Pick a kit. Add what you <span class="sr">need</span>.
+    </h2>
+    <p class="lead" data-reveal="lead">
+      The total updates as you go. Send it to us on WhatsApp and we'll confirm the written scope
+      within 24 hours.
+    </p>
+  </div>
+  <div class="p-quote-body" data-quote data-names={JSON.stringify(NAMES)}>
+    <div class="p-ctrls" data-reveal="visual">
+      <div class="p-step">
+        <p class="eb" id="pkg-l">
+          1 · Package
+        </p>
+        <RadioCard
+          name="pkg"
+          legend="Package"
+          class="p-pkgs"
+          selected={1}
+          options={names.map((n, i) => ({
+            label: n,
+            price: inr(BASE[i] ?? 0),
+            value: String(i),
+          }))}
+        />
+      </div>
+      <fieldset class="p-step">
+        <legend class="eb">2 · Add-ons</legend>
+        <div class="p-adds">
+          {ADDONS.map((a) => (
+            <Toggle
+              id={`add-${a.id}`}
+              label={a.name}
+              hint={a.hint}
+              meta={`+${inr(a.price)}`}
+              class="p-add"
+              data-addon={a.id}
+            />
+          ))}
+          <Stepper
+            id="q-pages"
+            label="Extra pages"
+            noun="extra pages"
+            hint={`Beyond your package's pages · +${inr(PAGE_EACH)} each`}
+            max={STEP_MAX}
+            class="p-add"
+          />
+          <Stepper
+            id="q-city"
+            label="City landing pages"
+            noun="city landing pages"
+            hint={`One page per area you serve · +${inr(CITY_EACH)} each`}
+            max={STEP_MAX}
+            class="p-add"
+          />
+        </div>
+      </fieldset>
+    </div>
+    <aside class="nt p-sum" aria-labelledby="sum-h" data-sum>
+      <button
+        type="button"
+        class="p-sum-bar"
+        aria-expanded="false"
+        aria-controls="sum-body"
+        data-sum-toggle
+      >
+        <span class="eb">Your quote</span>
+        <span class="p-sum-bar-n" data-total-bar>
+          {inr(q.total)}
+        </span>
+        <Icon name="chevron" size={20} class="p-sum-chev" />
+        <span class="visually-hidden">Show the full quote</span>
+      </button>
+      <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-total-live>
+        Total {inr(q.total)}. 50% to start: {inr(q.advance)}. Balance on launch: {inr(q.balance)}.
+      </p>
+      <div class="p-sum-body" id="sum-body" data-lenis-prevent>
+        <p class="eb p-sum-eb" id="sum-h">
+          Your quote
+        </p>
+        <ul class="p-lines" role="list" data-lines>
+          {q.lines.map((l) => (
+            <li class="p-line" data-id={l.id}>
+              <div>
+                <span>{l.name}</span>
+                <span class="mono">{inr(l.price)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div class="p-total">
+          <span class="eb">Total</span>
+          <span class="p-total-n" aria-hidden="true" data-total>
+            {inr(q.total)}
+          </span>
+        </div>
+        <p class="mono p-half">
+          <span>50% to start</span>
+          <span class="p-half-n" aria-hidden="true" data-advance>
+            {inr(q.advance)}
+          </span>
+        </p>
+        <p class="mono p-half">
+          <span>Balance on launch</span>
+          <span aria-hidden="true" data-balance>
+            {inr(q.balance)}
+          </span>
+        </p>
+        <a
+          class="btn p-send"
+          href={waLink(quoteMessage(q))}
+          target="_blank"
+          rel="noopener"
+          data-send
+        >
+          Send this quote on WhatsApp
+        </a>
+        <a class="ln p-call" href="/contact#book" data-event="book_call_click" data-section="quote">
+          Book a 15-min call
+        </a>
+        <p class="p-fine">
+          Prices exclude domain renewal and Meta message charges, both passed through at cost.
+        </p>
+      </div>
+    </aside>
+  </div>
+</Section>
+
+<script>
+  import { initQuote } from '../../../lib/pricing/configurator';
+  const root = document.querySelector<HTMLElement>('[data-quote]');
+  if (root) initQuote(root);
+</script>
