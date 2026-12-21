@@ -1,7 +1,9 @@
 ---
-/** §12.3 Problem: the 41% stat and three hairline rows. */
+/**
+ * §12.3 Problem: three equal hairline compartments, full width (side by side on desktop, stacked on
+ * mobile). No statistic: the unsourced 41% figure is removed (FA §3 item 13, docs/REMOVED_CLAIMS.md).
+ */
 import Section from '../../layout/Section.astro';
-import Counter from '../../Counter.astro';
 import Icon from '../../ui/Icon.astro';
 const rows = [
   {
@@ -23,25 +25,10 @@ const rows = [
 ---
 
 <Section id="problem" n={3} total={14} label="THE PROBLEM" class="h-prob pt0" labelledby="prob-h">
-  <div class="h-prob-l">
-    <h2 class="visually-hidden" id="prob-h">
-      The problem
-    </h2>
-    <p class="h-stat">
-      <Counter value={41} suffix="%" ch={3} />
-    </p>
-    <p class="h-stat-cap" data-reveal="lead">
-      of 73,568 local businesses listed on Google Maps across 24 Indian cities had no website of
-      their own.
-    </p>
-    <p class="h-src" data-reveal="lead">
-      Source:{' '}
-      <span class="ln-ph" title="Source URL to be added before launch">
-        Google Maps crawl, November 2026 [source link]
-      </span>
-    </p>
-  </div>
-  <div class="h-prob-r">
+  <h2 class="visually-hidden" id="prob-h">
+    The problem
+  </h2>
+  <div class="cols h-prob-rows">
     {rows.map((r) => (
       <div class="cp h-prow" data-reveal="item" data-reveal-icon={r.icon}>
         <Icon name={r.icon} size={24} />
@@ -51,8 +38,8 @@ const rows = [
         </div>
       </div>
     ))}
-    <a class="ln t20 h-fix" href="#story" data-reveal="cta">
-      We fix all three in one package. <Icon name="arrow-down" />
-    </a>
   </div>
+  <a class="ln t20 h-fix" href="#story" data-reveal="cta">
+    We fix all three in one package. <Icon name="arrow-down" />
+  </a>
 </Section>

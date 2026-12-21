@@ -134,9 +134,8 @@ function map(s: HTMLElement, r: ReturnType<typeof runner>): void {
 }
 
 function site(s: HTMLElement, r: ReturnType<typeof runner>): void {
+  // the clinic site scrolls once inside the phone (no speed chip: nothing is measured yet, FA §3)
   const page = s.querySelector<HTMLElement>('[data-seq="site"]');
-  const chip = s.querySelector<HTMLElement>('[data-seq="chip"]');
-  if (chip) r.hide([chip]);
   if (page) {
     const over = Math.max(0, page.scrollHeight - s.clientHeight);
     r.at(400, () =>
@@ -146,11 +145,6 @@ function site(s: HTMLElement, r: ReturnType<typeof runner>): void {
       }),
     );
   }
-  if (chip)
-    r.at(600, () => {
-      chip.style.opacity = '';
-      r.anim(chip, ...rise(6, 400));
-    });
 }
 
 /** Chat screens: each item appears at its time; typing dots fill the gaps before bot replies. */
