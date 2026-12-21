@@ -13,8 +13,8 @@ interface Props {
 }
 const {
   score = 58,
-  business = 'Example Clinic, Pune',
-  date = '[date]',
+  business = 'Example Clinic',
+  date = '',
   rows = [
     { area: 'Found', status: 'bad', label: 'NEEDS WORK' },
     { area: 'Trusted', status: 'fair', label: 'FAIR' },
@@ -41,7 +41,7 @@ const summary = rows.map((r) => `${r.area} ${r.label.toLowerCase()}`).join(', ')
     <div>
       <span class="eb">Audit report · sample</span>
       <b class="rm-title">{business}</b>
-      <span class="mono small">{date}</span>
+      {date && <span class="mono small">{date}</span>}
     </div>
     <svg
       width="96"

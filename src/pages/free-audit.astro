@@ -14,41 +14,35 @@ import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import ReportMock from '../components/mock/ReportMock.astro';
 import fa from '../../content/free-audit.json' with { type: 'json' };
-import { CONTACT } from '../data/site';
+import { EMAIL, EMAIL_HREF } from '../lib/site';
 import '../styles/audit.css';
 
+const C = fa.COPY;
+const F = Object.fromEntries(C.fields.map((f) => [f.name, f]));
+const label = (n: string): string => F[n]?.label ?? '';
 const TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'];
+const [subA = '', subB = ''] = C.successSub.split('{email}');
+const [delA = '', delB = ''] = C.data.deleting.split('{email}');
 const BULLETS = [
-  'Done by an engineer, not a tool',
+  'Done by a founder, not a tool',
   '12 checks, top 3 fixes, plain language',
   'Useful even if you never hire us',
 ];
-const STEPS = [
-  ['01 · Today', 'Submit', 'Five fields. Under a minute.'],
-  ['02 · Same or next day', 'We audit', 'Manually, by an engineer, on a real phone.'],
-  [
-    '03 · Within 24 hours',
-    'Report on WhatsApp',
-    'One page, three fixes. No sales call unless you ask.',
-  ],
-] as const;
+const STEPS = C.steps;
 ---
 
 <Base
   page="free-audit"
-  title="Free website and Google profile audit — AERION | Pune"
-  description="A free audit of your Google profile, website and WhatsApp setup by an AERION engineer in Pune: twelve checks and the top three fixes, on WhatsApp in 24 hours."
+  title="Free audit — AERION"
+  description="A free audit of your Google profile, website and WhatsApp setup by an AERION founder: twelve checks and the top three fixes, by email within 24 hours."
 >
   <Section id="top" n={1} total={5} label="FREE AUDIT" class="fa-hero" labelledby="fa-h1" data-hero>
     <div class="fa-hero-l">
-      <p class="eb">Free audit · no obligation</p>
+      <p class="eb">{C.eyebrow}</p>
       <h1 class="fa-h1" id="fa-h1" data-split>
         Free website and Google profile <span class="sr">audit.</span>
       </h1>
-      <p class="lead">
-        We check how easily customers can find you, trust you and book you, and send a one-page
-        report on WhatsApp within 24 hours.
-      </p>
+      <p class="lead">{C.lead}</p>
       <ul class="fa-bul" role="list" data-reveal="item">
         {BULLETS.map((b) => (
           <li>
@@ -66,51 +60,48 @@ const STEPS = [
         aria-label="Request a free audit"
         data-validate
         data-audit-form
-        data-wa={CONTACT.waHref}
         novalidate
       >
         <input type="hidden" name="source" value="free-audit" />
         <FormGuard anchor="audit" />
         <input type="hidden" name="interest" value="" data-interest />
         <Field
-          label="Business name"
+          label={label('biz')}
           name="biz"
           required
           autocomplete="organization"
           enterkeyhint="next"
         />
-        <Select label="Business type" name="type" options={TYPES} data-type-select />
+        <Select label={label('type')} name="type" options={TYPES} data-type-select />
         <Field
-          label="City"
+          label={label('city')}
           name="city"
-          value="Pune"
+          required
           autocomplete="address-level2"
           enterkeyhint="next"
         />
         <Field
-          label="Google Maps link"
+          label={label('maps')}
           name="maps"
-          helper="Optional. Helps us find the right listing."
+          helper={`Optional. ${F['maps']?.helper ?? ''}`}
           type="url"
           inputmode="url"
           placeholder="https://maps.app.goo.gl/…"
           enterkeyhint="next"
         />
         <Field
-          label="WhatsApp number"
-          name="wa"
-          helper="The report arrives here."
-          prefix="+91"
-          type="tel"
-          inputmode="tel"
-          autocomplete="tel-national"
+          label={label('email')}
+          name="email"
+          helper={F['email']?.helper ?? ''}
+          type="email"
+          inputmode="email"
+          autocomplete="email"
           required
-          data-mobile
           enterkeyhint="send"
         />
         <Checkbox name="consent" required>
           <!-- prettier-ignore -->
-          <span>I agree to be contacted about my audit. <a class="ln" href="#privacy">How we use this</a>.</span>
+          <span>{C.consent} <a class="ln" href="#privacy">How we use this</a>.</span>
         </Checkbox>
         <div>
           <Button type="submit" arrow data-submit>
@@ -123,10 +114,10 @@ const STEPS = [
           <Icon name="check" size={24} sw={2} />
         </span>
         <h2 class="h3" tabindex="-1">
-          Got it. You'll hear from [Founder A] on WhatsApp within 24 hours.
+          {C.success}
         </h2>
         <!-- prettier-ignore -->
-        <p>Nothing else to do. If you'd rather talk now, <a class="ln" href={CONTACT.waHref} data-event="whatsapp_click" data-section="free-audit">message us on WhatsApp</a>.</p>
+        <p>{subA}<a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="free-audit">{EMAIL}</a>{subB}</p>
       </div>
     </div>
   </Section>
@@ -228,27 +219,21 @@ const STEPS = [
       <dl class="fa-dl">
         <div>
           <dt>What we collect</dt>
-          <dd>
-            The five fields above. Nothing from your phone or browser beyond what any website
-            receives.
-          </dd>
+          <dd>{C.data.collect}</dd>
         </div>
         <div>
           <dt>Why</dt>
-          <dd>
-            To run your audit and send you the report. We don't sell it or add you to a mailing
-            list.
-          </dd>
+          <dd>{C.data.why}</dd>
         </div>
         <div>
           <dt>How long</dt>
-          <dd>[Retention period], then deleted, unless you become a client.</dd>
+          <dd>{C.data.howLong}</dd>
         </div>
         <div>
           <dt>Deleting it</dt>
           <dd>
             <!-- prettier-ignore -->
-            <span>Message "delete my data" on WhatsApp or email [email], and we'll confirm when it's done. Full details in the <a class="ln" href="/privacy">privacy policy</a>.</span>
+            <span>{delA}<a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="free-audit">{EMAIL}</a>{delB} Full details in the <a class="ln" href="/privacy">privacy policy</a>.</span>
           </dd>
         </div>
       </dl>
@@ -263,6 +248,6 @@ const STEPS = [
   document.querySelectorAll<HTMLFormElement>('form[data-audit-form]').forEach((f) => {
     presetType(f, location.search);
     initValidation(f);
-    initSubmit(f, { event: 'audit_form_submit', waHref: f.dataset['wa'] ?? '' });
+    initSubmit(f, { event: 'audit_form_submit' });
   });
 </script>
