@@ -1,19 +1,10 @@
 /**
- * Site-wide facts and navigation. Everything in [brackets] is a founder fact not yet supplied
- * (§19): render as is, never invent. Tracked in docs/LAUNCH_CHECKLIST.md.
+ * Navigation and shared page data. Facts (email, status line, area) live in content/site.json and
+ * are read through src/lib/site.ts; founders come from content/founders.json (FA §1.1).
  */
 import home from '../../content/home.json';
-import { WA_BASE } from '../lib/wa';
-
-export const CONTACT = {
-  waHref: WA_BASE,
-  telHref: 'tel:+91XXXXXXXXXX',
-  phoneLabel: '+91 [phone]',
-  emailHref: 'mailto:[email]',
-  emailLabel: '[email]',
-  hours: 'Mon–Sat, 10 am–7 pm',
-  founders: ['[Founder A]', '[Founder B]'] as const,
-} as const;
+import site from '../../content/site.json' with { type: 'json' };
+import founders from '../../content/founders.json' with { type: 'json' };
 
 /** Page keys drive the nav's active state and per-page CTA rules (§7.2). */
 export type PageKey =
@@ -32,12 +23,12 @@ export type PageKey =
 
 export const SOLUTION_PAGES: PageKey[] = ['clinics', 'coaching-institutes', 'whatsapp-automation'];
 
-export const NAV_LINKS: { label: string; href: string; key: PageKey }[] = [
-  { label: 'Pricing', href: '/pricing', key: 'pricing' },
-  { label: 'Work', href: '/work', key: 'work' },
-  { label: 'Free audit', href: '/free-audit', key: 'free-audit' },
-  { label: 'About', href: '/about', key: 'about' },
-];
+/** §7.2 nav: Solutions ▾ · Pricing · Work · About · Contact (five items, FA §4). */
+export const NAV_LINKS: { label: string; href: string; key: PageKey }[] = site.nav.links
+  .filter((l): l is { label: string; href: string } => 'href' in l && typeof l.href === 'string')
+  .map((l) => ({ label: l.label, href: l.href, key: l.href.slice(1) as PageKey }));
+export const NAV_CTA = site.nav.cta;
+export const ACTION_BAR = site.mobileActionBar;
 
 const tab = (name: string) => home.TABS.find((t) => t.name === name)?.h ?? '';
 
@@ -82,76 +73,20 @@ export const MOBILE_LINKS: { label: string; href: string }[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
-/** §7.22 footer columns */
-export const FOOTER_COLS: { head: string; links: { label: string; href: string }[] }[] = [
-  {
-    head: 'Solutions',
-    links: [
-      { label: 'Clinics', href: '/clinics' },
-      { label: 'Coaching institutes', href: '/coaching-institutes' },
-      { label: 'WhatsApp automation', href: '/whatsapp-automation' },
-      { label: 'Pricing', href: '/pricing' },
-    ],
-  },
-  {
-    head: 'Company',
-    links: [
-      { label: 'About', href: '/about' },
-      { label: 'Work', href: '/work' },
-      { label: 'Free audit', href: '/free-audit' },
-      { label: 'Contact', href: '/contact' },
-    ],
-  },
-  {
-    head: 'Legal',
-    links: [
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Terms', href: '/terms' },
-      { label: 'Refund & cancellation', href: '/refund-policy' },
-      { label: 'Grievance contact', href: '/grievance' },
-    ],
-  },
-  {
-    head: 'Contact',
-    links: [
-      { label: 'WhatsApp', href: CONTACT.waHref },
-      { label: CONTACT.phoneLabel, href: CONTACT.telHref },
-      { label: CONTACT.emailLabel, href: CONTACT.emailHref },
-    ],
-  },
-];
+/** §7.22 footer columns (content/site.json): the Contact column is the email and the form. */
+export const FOOTER_COLS: {
+  head: string;
+  email?: string;
+  links: { label: string; href: string }[];
+}[] = site.footer.columns.map((c) => ({
+  head: c.h,
+  ...('email' in c && c.email ? { email: c.email } : {}),
+  links: c.links.map(([label, href]) => ({ label: label ?? '', href: href ?? '' })),
+}));
 
-/** §12.11 / §14.5 founders. Every value is a [placeholder] until supplied (§19). A link whose
- *  href doesn't start with http renders as visible placeholder text, never as a dead link. */
-export const FOUNDERS = [
-  {
-    name: '[Founder A]',
-    role: 'CO-FOUNDER · ENGINEERING',
-    line: 'Builds and ships every site.',
-    /** /about (§14.5): the longer role and bio from design/About.dc.html */
-    roleLong: 'CO-FOUNDER · ENGINEERING',
-    bio: "Builds and ships every site. [Two or three lines: background, what you've built before, why you care about local business.]",
-    slot: 'Founder A portrait',
-    photo: '',
-    links: [
-      { label: 'LinkedIn', href: '[link]' },
-      { label: 'GitHub', href: '[link]' },
-    ],
-  },
-  {
-    name: '[Founder B]',
-    role: 'CO-FOUNDER · AUTOMATION',
-    line: 'Runs automation and your monthly care.',
-    roleLong: 'CO-FOUNDER · AUTOMATION AND CARE',
-    bio: "Runs automation and your monthly care. [Two or three lines: background, what you've built before, why you care about local business.]",
-    slot: 'Founder B portrait',
-    photo: '',
-    links: [
-      { label: 'LinkedIn', href: '[link]' },
-      { label: 'GitHub', href: '[link]' },
-    ],
-  },
-];
+/** §12.11 / §14.5 founders (content/founders.json), verbatim. */
+export const FOUNDERS = founders.founders;
+export const FOUNDER_SPLIT = founders.split;
 
 /** §7.17 / §12.8 / §14.5 the four steps, shared by home 08 and /about 04. */
 export const HOW_STEPS = [
