@@ -1,0 +1,45 @@
+---
+/**
+ * §10.5 abstract aerial scene (About 05): blocks, roads and a river in night colours. Geometry from
+ * design/About.dc.html; fills mapped to palette tokens (D-091). FA §3: an illustration, not a
+ * location, so no labels, no city name and no pin.
+ */
+const BLOCKS = [
+  [90, 40, 70, 50],
+  [170, 30, 50, 70],
+  [360, 40, 80, 60],
+  [450, 60, 50, 40],
+  [40, 160, 60, 50],
+  [120, 170, 80, 45],
+  [350, 170, 60, 40],
+  [420, 160, 70, 40],
+  [250, 40, 50, 60],
+  [20, 280, 80, 40],
+  [330, 320, 90, 40],
+  [430, 320, 60, 45],
+  [120, 300, 70, 60],
+] as const;
+const RIVER = 'M0 250 C 90 230, 150 280, 240 250 S 400 190, 520 220';
+---
+
+<svg
+  class="pmap"
+  viewBox="0 0 520 380"
+  role="img"
+  aria-label="Abstract aerial illustration of a neighbourhood at night"
+>
+  <path d={RIVER} fill="none" stroke="var(--night-2)" stroke-width="18"></path>
+  <path d={RIVER} fill="none" stroke="var(--night-line)" stroke-width="2"></path>
+  <path
+    d="M60 0 L 220 380 M 0 120 L 520 150 M 330 0 L 300 380 M 0 330 L 520 300"
+    stroke="var(--night-line)"
+    stroke-width="6"
+    fill="none"
+  ></path>
+  <g fill="var(--night-2)">
+    {BLOCKS.map(([x, y, w, h]) => (
+      <rect x={x} y={y} width={w} height={h} />
+    ))}
+    <rect x="236" y="168" width="44" height="44"></rect>
+  </g>
+</svg>

@@ -1,67 +1,59 @@
 ---
-/** §14.5 /about: hero + story, principles, founders, how we work, where we are. */
+/**
+ * §14.5 /about from content/about.json and content/founders.json (FA §4): hero + two paragraphs,
+ * principles, founders (portrait or initials tile, full bio, "Leads" list, the three-line split),
+ * how we work, where we work (India, the abstract aerial scene, the status line, the sign-off).
+ */
 import Base from '../layouts/Base.astro';
 import Section from '../components/layout/Section.astro';
 import Timeline from '../components/Timeline.astro';
-import PuneMap from '../components/maquette/PuneMap.astro';
-import { FOUNDERS, HOW_STEPS } from '../data/site';
+import AerialScene from '../components/maquette/AerialScene.astro';
+import Portrait from '../components/founders/Portrait.astro';
+import { FOUNDERS, FOUNDER_SPLIT, HOW_STEPS } from '../data/site';
+import { AREA_SERVED, SIGNOFF } from '../lib/site';
+import { foundersLd } from '../data/seo';
+import about from '../../content/about.json' with { type: 'json' };
 import '../styles/about.css';
 
-const PRINCIPLES = [
-  [
-    'Fixed prices, always written.',
-    'One number before we start, with the scope beside it. If something new comes up, you get a new written quote, never a surprise invoice.',
-  ],
-  [
-    'You own everything.',
-    'The domain is in your name. You get the code, the logins and your data. If you leave, you take it all with you.',
-  ],
-  [
-    'No fake reviews, no fake numbers.',
-    'Not on our site, not on yours. Every demo is labelled as a concept, and every result we publish is real.',
-  ],
-  [
-    'Engineers answer your messages.',
-    'No call centre, no account manager in between. The person who built your site reads your WhatsApp.',
-  ],
+const { hero, values, founders, how, where } = about;
+// the step titles are the shared timeline's (§7.17); the bodies are about.json's, without a
+// repeated "Title: " lead
+const steps = how.steps.map(([head = '', body = ''], i) => {
+  const base = HOW_STEPS[i];
+  const [n = '', when = ''] = head.split(' · ');
+  const title = base?.title ?? '';
+  const rest = body.startsWith(`${title}: `) ? body.slice(title.length + 2) : body;
+  return { n, when: when.toUpperCase(), title, body: rest.charAt(0).toUpperCase() + rest.slice(1) };
+});
+const SPLIT = [
+  ['Pranav', FOUNDER_SPLIT.pranav],
+  ['Raj', FOUNDER_SPLIT.raj],
+  ['Together', FOUNDER_SPLIT.together],
 ] as const;
-const AREAS = ['[AREA]', '[AREA]', '[AREA]', '[AREA]'];
 ---
 
 <Base
+  ld={foundersLd()}
   page="about"
-  title="About — AERION | Pune"
-  description="AERION is two engineers in Pune building fixed-price websites, Google profiles and WhatsApp automation for clinics, coaching institutes and local shops."
+  title="About — AERION"
+  description="AERION is run by two founders, Pranav Magar and Raj, building fixed-price websites, Google profiles and WhatsApp booking for businesses across India."
 >
   <Section id="top" n={1} total={5} label="ABOUT" class="ab-hero" labelledby="ab-h1" data-hero>
     <div class="ab-hero-l">
-      <p class="eb">About</p>
-      <h1 class="d1" id="ab-h1" data-split>
-        We help local businesses get <span class="sr">found.</span>
-      </h1>
+      <p class="eb">{hero.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h1 class="d1" id="ab-h1" data-split>{hero.h1a}<span class="sr">{hero.h1acc}</span>{hero.h1b}</h1>
     </div>
     <div class="ab-story" data-reveal="lead">
-      <p>
-        [Founder A] and [Founder B] are two engineers from Pune. We kept seeing the same thing: good
-        clinics, tutors and shops with loyal customers, and almost no way for a new customer to find
-        them, trust them or book them online.
-      </p>
-      <p>
-        Most of them had been quoted for “a website” by someone who disappeared after launch, or
-        told to pay a monthly fee for a builder they never had time to use. Nobody had connected the
-        three things that actually bring in customers: a Google profile, a fast site and WhatsApp.
-      </p>
-      <p>
-        So we built a fixed kit that does exactly that, in seven days, at a price written down
-        before we start. We answer your messages ourselves, and you own everything we build.{' '}
-        <span class="ab-note">[Founders: rewrite this in your own words.]</span>
-      </p>
+      {hero.paras.map((p) => (
+        <p>{p}</p>
+      ))}
     </div>
   </Section>
 
   <Section id="principles" n={2} total={5} label="PRINCIPLES" class="ab-pr" aria-label="Principles">
     <ol class="ab-pr-l" role="list">
-      {PRINCIPLES.map(([t, d], i) => (
+      {values.items.map(([t, d], i) => (
         <li data-reveal="row">
           <span class="mono">{String(i + 1).padStart(2, '0')}</span>
           <h2 class="ab-pr-t">{t}</h2>
@@ -81,65 +73,49 @@ const AREAS = ['[AREA]', '[AREA]', '[AREA]', '[AREA]'];
     labelledby="ab-fd-h"
   >
     <div class="ab-fd-head">
-      <p class="eb">Who you're working with</p>
-      <h2 class="h2" id="ab-fd-h" data-split>
-        Two engineers. <span class="sr">No</span> middlemen.
-      </h2>
+      <p class="eb">{founders.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="ab-fd-h" data-split>{founders.h2a}<span class="sr">{founders.h2acc}</span>{founders.h2b}</h2>
     </div>
     <div class="ab-fd-list">
       {FOUNDERS.map((f) => (
-        <article
-          class="ab-founder"
-          data-reveal="item"
-          aria-labelledby={`fd-${f.slot.split(' ')[1]}`}
-        >
-          <div class="ab-port">
-            {f.photo ? (
-              <img
-                src={f.photo}
-                alt={`Portrait of ${f.name}`}
-                width="440"
-                height="550"
-                loading="lazy"
-              />
-            ) : (
-              <span>{f.slot}</span>
-            )}
-          </div>
+        <article class="ab-founder" data-reveal="item" aria-labelledby={`fd-${f.id}`}>
+          <Portrait photo={f.photo} alt={f.photoAlt} initials={f.initials} class="ab-port" />
           <div class="ab-founder-t">
-            <h3 class="h3" id={`fd-${f.slot.split(' ')[1]}`}>
+            <h3 class="h3" id={`fd-${f.id}`}>
               {f.name}
             </h3>
-            <span class="mono ab-role">{f.roleLong}</span>
+            <span class="mono ab-role">{f.monoRole}</span>
             <p>{f.bio}</p>
-            <div class="ab-links">
-              {f.links.map((l) =>
-                l.href.startsWith('http') ? (
-                  <a class="ln" href={l.href} rel="me noopener">
-                    {l.label}
-                  </a>
-                ) : (
-                  <span class="ln-ph" title="Link to be added">
-                    {l.label} {l.href}
-                  </span>
-                ),
-              )}
-            </div>
+            <h4 class="eb ab-leads-h">{founders.leadsLabel}</h4>
+            <ul class="ab-leads" role="list">
+              {f.leads.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
           </div>
         </article>
       ))}
     </div>
+    <dl class="cols ab-split" data-reveal="item">
+      {SPLIT.map(([k, v]) => (
+        <div class="cp">
+          <dt class="mono">{k.toUpperCase()}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
   </Section>
 
   <Section id="how" n={4} total={5} label="HOW WE WORK" class="ab-how" labelledby="ab-how-h">
     <div class="ab-how-head">
-      <p class="eb">How we work</p>
+      <p class="eb">{how.eyebrow}</p>
       <h2 class="h2" id="ab-how-h" data-split>
         Four steps. <span class="sr">No</span> surprises.
       </h2>
     </div>
     <div class="ab-full" data-reveal="item">
-      <Timeline steps={HOW_STEPS} />
+      <Timeline steps={steps} />
     </div>
   </Section>
 
@@ -147,30 +123,25 @@ const AREAS = ['[AREA]', '[AREA]', '[AREA]', '[AREA]'];
     id="where"
     n={5}
     total={5}
-    label="WHERE WE ARE"
+    label="WHERE WE WORK"
     tone="night"
     class="ab-where"
     labelledby="ab-where-h"
   >
     <div class="ab-where-l">
-      <p class="eb">Where we are</p>
+      <p class="eb">{where.eyebrow}</p>
       <h2 class="h2" id="ab-where-h" data-split>
-        Pune, <span class="sr">Maharashtra.</span>
+        Across <span class="sr">India.</span>
       </h2>
       <p class="lead" data-reveal="lead">
-        We meet clients in person across Pune and PCMC, and work with businesses anywhere in
-        Maharashtra over calls and WhatsApp.
+        {AREA_SERVED}
       </p>
-      <p class="mono ab-served">Pune and PCMC in person; all of Maharashtra online</p>
-      <ul class="ab-areas" role="list" aria-label="Areas served">
-        {AREAS.map((a) => (
-          <li class="mono">{a}</li>
-        ))}
-      </ul>
       <p class="mono ab-status">Founder-run, not yet incorporated.</p>
+      <p class="ab-sign">{SIGNOFF}</p>
     </div>
     <div class="ab-where-r" data-reveal="visual">
-      <PuneMap />
+      <AerialScene />
+      <p class="mono ab-note">{where.note}</p>
     </div>
   </Section>
 </Base>
