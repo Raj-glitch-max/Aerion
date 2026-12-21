@@ -1,4 +1,5 @@
 ---
+import polish from '@content/polish.json';
 /**
  * §13.3 Build your quote: paper-2, split 7/5. Left: package radio cards, add-on switches, two
  * steppers. Right: the sticky night summary (top 104px); on ≤900px a bottom sheet with a 64px
@@ -47,8 +48,8 @@ const names = NAMES.clinic;
       Pick a kit. Add what you <span class="sr">need</span>.
     </h2>
     <p class="lead" data-reveal="lead">
-      The total updates as you go. Send it to us on WhatsApp and we'll confirm the written scope
-      within 24 hours.
+      The total updates as you go. Send it to us and we'll confirm the written scope within 24
+      hours.
     </p>
   </div>
   <div class="p-quote-body" data-quote data-names={JSON.stringify(NAMES)}>
@@ -109,12 +110,15 @@ const names = NAMES.clinic;
         aria-controls="sum-body"
         data-sum-toggle
       >
+        <span class="p-sum-grab" aria-hidden="true"></span>
         <span class="eb">Your quote</span>
         <span class="p-sum-bar-n" data-total-bar>
           {inr(q.total)}
         </span>
         <Icon name="chevron" size={20} class="p-sum-chev" />
-        <span class="visually-hidden">Show the full quote</span>
+        <span class="visually-hidden" data-sum-label>
+          {polish.LABELS.sheetOpen}
+        </span>
       </button>
       <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-total-live>
         Total {inr(q.total)}. 50% to start: {inr(q.advance)}. Balance on launch: {inr(q.balance)}.

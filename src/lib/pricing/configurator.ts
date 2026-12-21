@@ -11,6 +11,7 @@ import { pulse } from '../motion/micro';
 import { inr } from '../format';
 // a named JSON import: only the address is bundled
 import { email } from '../../../content/site.json';
+import { LABELS } from '../../../content/polish.json';
 import {
   ADDONS,
   BASE,
@@ -184,13 +185,21 @@ export function initQuote(root: HTMLElement): void {
   const body = $('#sum-body');
   if (sum && toggle && body) {
     sum.classList.add('is-sheet');
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
+    const label = toggle.querySelector<HTMLElement>('[data-sum-label]');
+    const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
       sum.classList.toggle('is-open', open);
+      if (label) label.textContent = open ? LABELS.sheetClose : LABELS.sheetOpen;
+    };
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setOpen(open);
       if (open)
         void animate(body, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: EASE_OUT });
     });
+    // MP §5.4 / §10: the drag loads only where the sheet exists (below 901px)
+    if (matchMedia('(max-width: 900px)').matches)
+      void import('./sheet').then((m) => m.initSheet(sum, toggle, body, setOpen));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && sum.classList.contains('is-open')) {
         toggle.click();

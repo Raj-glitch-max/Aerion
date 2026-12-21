@@ -533,6 +533,8 @@
     border-width: 1px 0 0;
   }
   .p-sum.is-sheet .p-sum-bar {
+    position: relative;
+    touch-action: none;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -546,6 +548,17 @@
   }
   .p-sum-bar .eb {
     color: var(--on-night-2);
+  }
+  /* MP §5.4: the drag affordance, a 40×4 grabber (not orange) */
+  .p-sum-grab {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: var(--line);
   }
   .p-sum-bar-n {
     margin-left: auto;
