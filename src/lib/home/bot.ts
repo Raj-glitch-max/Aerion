@@ -3,6 +3,8 @@
  * Fees and Location answering once and returning to the menu. Works with or without motion;
  * under reduced motion replies are immediate, nothing rises, and the ring becomes a static
  * outline for 1.5s (§8.19). Copy comes from content (BOT/BOTS) via `data-bot` JSON.
+ * `data-bot-key="lang"` (home: switch sets `lang` on the screen) or `"vertical"` (WhatsApp page:
+ * switch swaps the business name, initial and card title). Events carry that key (§17.5).
  */
 import { animate, reduced, EASE_OUT } from '../ui/motion-lite';
 import { fill } from '../content';
@@ -23,6 +25,10 @@ export interface Script {
   again: string;
   online: string;
   typing: string;
+  /** vertical scripts (WhatsApp page): business name, avatar initial and the card title */
+  name?: string;
+  initial?: string;
+  cta?: string;
 }
 
 type Stage = 'menu' | 'doc' | 'day' | 'slot' | 'done';
@@ -40,6 +46,7 @@ export function initBot(root: HTMLElement): void {
   const tick = root.querySelector<HTMLTemplateElement>('template[data-tick]');
   if (!logEl || !foot) return;
   const log: HTMLElement = logEl;
+  const key = root.dataset['botKey'] === 'vertical' ? 'vertical' : 'lang';
   let lang = Object.keys(scripts)[0] ?? 'en';
   let s = scripts[lang];
   let stage: Stage = 'menu';
@@ -123,7 +130,7 @@ export function initBot(root: HTMLElement): void {
   };
 
   const confirmed = () => {
-    track('bot_demo_complete', { lang });
+    track('bot_demo_complete', { [key]: lang });
     if (phone) {
       const r = document.createElement('span');
       r.className = reduced() ? 'bot-ring is-static' : 'bot-ring';
@@ -161,7 +168,7 @@ export function initBot(root: HTMLElement): void {
     const my = gen;
     if (!started) {
       started = true;
-      track('bot_demo_start', { lang });
+      track('bot_demo_start', { [key]: lang });
     }
     if (stage === 'done') {
       reset(true);
@@ -203,6 +210,17 @@ export function initBot(root: HTMLElement): void {
     busy = false;
   }
 
+  /** vertical switch: business name (keeping the CONCEPT tag), avatar initial, card title */
+  function identity(sc: Script): void {
+    const name = root.querySelector('.ch-name')?.firstChild;
+    if (name && sc.name) name.textContent = `${sc.name} `;
+    const av = root.querySelector('.ch-av');
+    if (av && sc.initial) av.textContent = sc.initial;
+    const title = card?.querySelector('[data-bot-cta]');
+    if (title && sc.cta) title.textContent = sc.cta;
+    if (card && !card.hidden) card.hidden = true;
+  }
+
   function reset(focus: boolean): void {
     gen++;
     busy = false;
@@ -228,7 +246,8 @@ export function initBot(root: HTMLElement): void {
     lang = v;
     s = scripts[v];
     const swap = () => {
-      screen?.setAttribute('lang', v);
+      if (key === 'lang') screen?.setAttribute('lang', v);
+      else if (s) identity(s);
       reset(false);
       void animate(screen ?? log, [{ opacity: 0 }, { opacity: 1 }], {
         duration: 280,

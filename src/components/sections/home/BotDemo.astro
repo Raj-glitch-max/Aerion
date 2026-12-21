@@ -10,6 +10,7 @@ import { CONTACT } from '../../../data/site';
 import Icon from '../../ui/Icon.astro';
 import home from '@content/home.json';
 import { fnTemplate } from '../../../lib/content';
+import '../../../styles/bot.css';
 const en = home.BOT.en;
 const scripts = Object.fromEntries(
   (['en', 'mr', 'hi'] as const).map((k) => [
@@ -52,7 +53,9 @@ const scripts = Object.fromEntries(
       hands over to your staff when needed.
     </p>
     <div class="h-bot-card" hidden data-bot-card tabindex="-1">
-      <b class="t20">Want this for your clinic?</b>
+      <b class="t20" data-bot-cta>
+        Want this for your clinic?
+      </b>
       <div class="h-btns">
         <Button
           href={CONTACT.waHref}
@@ -70,6 +73,7 @@ const scripts = Object.fromEntries(
   </div>
   <template data-tick>
     <Icon name="check" size={14} sw={2} class="bot-tick" />
+    <span class="visually-hidden">✓</span>
   </template>
   <div class="h-bot-r" data-reveal="visual">
     <Phone

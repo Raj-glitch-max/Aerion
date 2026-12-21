@@ -27,8 +27,11 @@ export function fnTemplate(src: string): string {
       const id = /^[A-Za-z_$][\w$]*/.exec(body.slice(i))?.[0];
       if (!id || !params.includes(id))
         throw new Error(`unexpected token in [fn]: ${body.slice(i, i + 20)}`);
-      out += `{${id}}`;
       i += id.length;
+      // array access `a[1]` becomes the hole {a1}
+      const at = /^\[(\d+)\]/.exec(body.slice(i));
+      out += at ? `{${id}${at[1] ?? ''}}` : `{${id}}`;
+      i += at ? at[0].length : 0;
     }
     skip();
   }
