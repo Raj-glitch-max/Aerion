@@ -1,14 +1,12 @@
 /**
  * §18 SEO data. `SITE_URL` stays a reserved `.example` host until the founders confirm the
- * production domain ([domain], LAUNCH_CHECKLIST); astro.config.mjs reads it for `site`.
+ * production domain (LAUNCH_CHECKLIST); astro.config.mjs reads it for `site`.
  */
 import pricing from '@content/pricing.json' with { type: 'json' };
-import { CONTACT } from './site';
+import founders from '@content/founders.json' with { type: 'json' };
+import { EMAIL } from '../lib/site';
 
 export const SITE_URL = 'https://aerion.example';
-export const AREA = ['Pune', 'Pimpri-Chinchwad', 'Maharashtra'];
-/** the founders' profile URLs go here once supplied (§18 sameAs) */
-export const SAME_AS: string[] = [];
 
 export const abs = (path: string) => new URL(path, SITE_URL).href.replace(/\/$/, '');
 /** og image slug for a path: / → home, /work/smile-dental → work-smile-dental */
@@ -17,10 +15,9 @@ export const ogSlug = (path: string) =>
 
 type Ld = Record<string, unknown>;
 const ctx = 'https://schema.org';
-const areaServed = AREA.map((name) => ({
-  '@type': name === 'Maharashtra' ? 'State' : 'City',
-  name,
-}));
+/** FA §1.3: all of India, remotely */
+const areaServed = { '@type': 'Country', name: 'India' };
+const founder = founders.founders.map((f) => ({ '@type': 'Person', name: f.name }));
 
 /** On every page (§18). Never a legalName with a company-type suffix (§0.3). */
 export const organizationLd = (): Ld => ({
@@ -30,14 +27,15 @@ export const organizationLd = (): Ld => ({
   name: 'AERION',
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
-  ...(SAME_AS.length ? { sameAs: SAME_AS } : {}),
+  founder,
+  email: EMAIL,
   areaServed,
 });
 
 const prices = pricing.BASE;
 const priceRange = `₹${Math.min(...prices).toLocaleString('en-IN')}–₹${Math.max(...prices).toLocaleString('en-IN')}`;
 
-/** Home and verticals (§18): address placeholder, hours and price range [confirm]. */
+/** Home and verticals (§18): no address, telephone or opening hours (FA §5). */
 export const professionalServiceLd = (path: string): Ld => ({
   '@context': ctx,
   '@type': 'ProfessionalService',
@@ -46,18 +44,21 @@ export const professionalServiceLd = (path: string): Ld => ({
   url: abs(path),
   image: `${SITE_URL}/og/home.png`,
   parentOrganization: { '@id': `${SITE_URL}/#org` },
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: '[Address]',
-    addressLocality: 'Pune',
-    addressRegion: 'Maharashtra',
-    addressCountry: 'IN',
-  },
-  telephone: CONTACT.phoneLabel,
-  openingHours: 'Mo-Sa 10:00-19:00',
+  founder,
+  email: EMAIL,
   priceRange,
   areaServed,
 });
+
+/** About (§18): one Person per founder, name and job title from content/founders.json */
+export const foundersLd = (): Ld[] =>
+  founders.founders.map((f) => ({
+    '@context': ctx,
+    '@type': 'Person',
+    name: f.name,
+    jobTitle: f.designation,
+    worksFor: { '@id': `${SITE_URL}/#org` },
+  }));
 
 /** Pricing (§18): one Service with an Offer per package; prices from pricing.json. */
 export const pricingLd = (): Ld => ({

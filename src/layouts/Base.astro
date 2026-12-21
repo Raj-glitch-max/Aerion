@@ -101,7 +101,7 @@ const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
       <slot />
     </main>
     <Footer index={footerIndex} />
-    {page !== 'free-audit' && page !== '404' && <MobileActionBar />}
+    {page !== 'free-audit' && page !== 'contact' && page !== '404' && <MobileActionBar />}
     <Toast />
     <script>
       import '../lib/motion/boot';

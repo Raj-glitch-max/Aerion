@@ -1,11 +1,11 @@
 /**
  * §18 /llms.txt: a short plain summary for AI search: services, prices, area and contact routes.
- * Prices come from content/pricing.json; placeholders stay as they are (§19).
+ * Prices come from content/pricing.json; contact is the form and the email only (FA §1.2).
  */
 import type { APIRoute } from 'astro';
 import pricing from '@content/pricing.json' with { type: 'json' };
-import { CONTACT } from '../data/site';
 import { SITE_URL } from '../data/seo';
+import { AREA_SERVED, EMAIL, STATUS_LINE } from '../lib/site';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
@@ -15,7 +15,7 @@ export const GET: APIRoute = () => {
     .join('\n');
   const body = `# AERION
 
-> A two-engineer studio in Pune, India. We build websites, set up Google Business Profiles and automate WhatsApp bookings and reminders for clinics, coaching institutes and local businesses. Fixed prices, written scope, live in 7 days.
+> A founder-run studio serving businesses across India, remotely. We build websites, set up Google Business Profiles and automate WhatsApp bookings and reminders for clinics, coaching institutes and local businesses. Fixed prices, written scope, live in 7 days.
 
 ## Services
 - Websites for clinics, coaching institutes and local businesses
@@ -25,17 +25,17 @@ export const GET: APIRoute = () => {
 
 ## Packages (prices in INR)
 ${plans}
-- WhatsApp automation on its own: setup from ₹14,999 [confirm]; Meta message charges at cost
+- WhatsApp automation on its own: setup from ₹14,999; Meta message charges extra
 
 ## Area
-Pune and Pimpri-Chinchwad in person; the rest of Maharashtra online.
+${AREA_SERVED}
 
 ## Contact
-- Free audit (Google profile, website, WhatsApp; report on WhatsApp within 24 hours): ${SITE_URL}/free-audit
-- WhatsApp: ${CONTACT.waHref}
-- Email: ${CONTACT.emailLabel}
-- Book a 15-minute call: ${SITE_URL}/contact#book
-- Hours: ${CONTACT.hours}
+- Free audit (Google profile, website, WhatsApp; report by email within 24 hours): ${SITE_URL}/free-audit
+- Contact form: ${SITE_URL}/contact
+- Email: ${EMAIL}
+
+${STATUS_LINE}
 
 ## Pages
 - [Pricing](${SITE_URL}/pricing)
