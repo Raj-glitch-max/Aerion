@@ -24,6 +24,7 @@ import {
 import type { Env, Fetch } from './env';
 import { json, redirect, wantsJson } from './http';
 import { BACKGROUND, insert, rows, verifyTurnstile } from './services';
+import { remove, upload } from './storage';
 
 export const TABLE = 'career_applications';
 /** the 2 MiB resume, the other fields and the multipart framing */
@@ -171,7 +172,10 @@ export async function handleApply(
   const hash = await ipHash(ip, salt);
   const address = email(application.email);
 
+  // 8, 9: the resume first, then the row that points to it
   const id = crypto.randomUUID();
+  const path = pdf ? `${id}.pdf` : null;
+  if (pdf && path && !(await upload(fetch, env, path, pdf))) return fail(502, { form: 'generic' });
   const row: ApplicationRow = {
     id,
     created_at: now.toISOString(),
@@ -182,12 +186,16 @@ export async function handleApply(
     name: line(application.name),
     email: address,
     link: link(application.link) || null,
-    resume_path: null,
+    resume_path: path,
     message: text(application.message),
     consent_at: now.toISOString(),
     ip_hash: hash,
   };
-  return (await save(fetch, env, row)) ? done() : fail(500, { form: 'generic' });
+  if (!(await save(fetch, env, row))) {
+    if (path) await remove(fetch, env, [path]);
+    return fail(500, { form: 'generic' });
+  }
+  return done();
 }
 
 /** Stores the row. When the answer was lost on the way, its id tells if it was stored after all. */
