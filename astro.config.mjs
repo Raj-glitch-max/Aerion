@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import widows from './src/integrations/widows.mjs';
+import linkCheck from './src/integrations/link-check.mjs';
 
 // §18 canonical origin: a reserved .example host until [domain] is confirmed (src/data/seo.ts).
 const SITE = 'https://aerion.example';
@@ -16,7 +17,7 @@ export default defineConfig({
   output: 'static',
   // MP §3.3: hover or focus fetches the next page's HTML (no prerender speculation)
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) }), widows()],
+  integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) }), widows(), linkCheck()],
   // Images are optimised at build time (no Cloudflare Images binding); prerendering runs in Node.
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   trailingSlash: 'never',
