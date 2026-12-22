@@ -11,6 +11,14 @@ import { slug } from '../lib/format';
 export type Project = (typeof work.PROJECTS)[number];
 /** the /work H1: text, the serif accent, text */
 export const WORK_HERO = work.HERO;
+
+/** A case study H1: "Name." or "Name, *the rest.*", the part after the first comma as the accent. */
+export const caseHeadline = (title: string) => {
+  const [head, ...tail] = title.split(', ');
+  return tail.length
+    ? { h1a: `${head}, `, h1acc: `${tail.join(', ')}.`, h1b: '' }
+    : { h1a: `${head}.`, h1acc: '', h1b: '' };
+};
 export const FILTERS = work.FILTERS;
 
 export interface Flow {
