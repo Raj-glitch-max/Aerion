@@ -3,7 +3,7 @@
  */
 import founders from '@content/founders.json' with { type: 'json' };
 import { isoDay, type RoleData, type RoleType } from '../lib/careers';
-import { contactEmail } from '../lib/emails';
+import { careersEmail, contactEmail } from '../lib/emails';
 import { SITE_URL, abs } from '../lib/site';
 
 export { SITE_URL, abs };
@@ -19,11 +19,19 @@ const founder = founders.founders.map((f) => ({
   jobTitle: f.designation,
 }));
 
+const contactPoint = (contactType: string, email: string): Ld => ({
+  '@type': 'ContactPoint',
+  contactType,
+  email,
+  areaServed,
+});
+
 /**
  * On every page (§18). Never a legalName with a company-type suffix (§0.3). The business email
- * and its customer-service contact point only once the email is set (Release 2 §5.1).
+ * and its customer-service contact point only once the email is set (Release 2 §5.1); the careers
+ * address on /careers (§3.7).
  */
-export const organizationLd = (): Ld => ({
+export const organizationLd = (recruiting = false): Ld => ({
   '@context': ctx,
   '@type': 'Organization',
   '@id': `${SITE_URL}/#org`,
@@ -31,15 +39,13 @@ export const organizationLd = (): Ld => ({
   url: abs('/'),
   logo: abs('/icon-512.png'),
   founder,
-  ...(contactEmail
+  ...(contactEmail ? { email: contactEmail } : {}),
+  ...(contactEmail || recruiting
     ? {
-        email: contactEmail,
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'customer service',
-          email: contactEmail,
-          areaServed,
-        },
+        contactPoint: [
+          ...(contactEmail ? [contactPoint('customer service', contactEmail)] : []),
+          ...(recruiting ? [contactPoint('recruitment', careersEmail)] : []),
+        ],
       }
     : {}),
   areaServed,

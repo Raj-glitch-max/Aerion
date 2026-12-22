@@ -5,7 +5,7 @@ test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
 import { SITE_URL as SITE, abs } from '../../src/lib/site';
-import { contactEmail } from '../../src/lib/emails';
+import { careersEmail, contactEmail } from '../../src/lib/emails';
 import founders from '../../content/founders.json' with { type: 'json' };
 
 type Ld = Record<string, unknown> & { '@type'?: string };
@@ -100,20 +100,19 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
       areaServed: { '@type': 'Country', name: 'India' },
       logo: abs('/icon-512.png'),
     });
-    // Release 2 §5.1: the business email and its contact point only once the email is set
-    if (contactEmail)
-      expect(org, p).toMatchObject({
-        email: contactEmail,
-        contactPoint: {
-          '@type': 'ContactPoint',
-          contactType: 'customer service',
-          email: contactEmail,
-        },
-      });
-    else {
-      expect(org?.['email'], p).toBeUndefined();
-      expect(org?.['contactPoint'], p).toBeUndefined();
-    }
+    // Release 2 §5.1: the business email and its contact point only once the email is set;
+    // §3.7: the careers address on /careers alone
+    const points = [
+      ...(contactEmail ? [['customer service', contactEmail]] : []),
+      ...(p === '/careers' ? [['recruitment', careersEmail]] : []),
+    ].map(([contactType, email]) => ({
+      '@type': 'ContactPoint',
+      contactType,
+      email,
+      areaServed: { '@type': 'Country', name: 'India' },
+    }));
+    expect(org?.['email'], p).toBe(contactEmail ?? undefined);
+    expect(org?.['contactPoint'] ?? [], p).toEqual(points);
     expect(
       h.ld.filter((x) => x['@type'] === 'WebSite'),
       p,
@@ -126,7 +125,11 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
     ]);
     // name and job title only, from content/founders.json
     expect(org?.['founder'], p).toEqual(
-      founders.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.designation })),
+      founders.founders.map((f) => ({
+        '@type': 'Person',
+        name: f.name,
+        jobTitle: f.designation,
+      })),
     );
     // Release 2 §4.4: one business entity, and nothing it cannot back
     expect(

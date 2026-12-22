@@ -93,7 +93,11 @@ const ogImage = abs(`/og/${share.slug}.png`);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
-    <script type="application/ld+json" is:inline set:html={ldJson(organizationLd())} />
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={ldJson(organizationLd(path === '/careers'))}
+    />
     <script type="application/ld+json" is:inline set:html={ldJson(websiteLd())} />
     {ld.map((x) => (
       <script type="application/ld+json" is:inline set:html={ldJson(x)} />
