@@ -7,8 +7,8 @@ import * as fontkit from 'fontkit';
 const range = (a, b) =>
   Array.from({ length: b - a + 1 }, (_, i) => String.fromCodePoint(a + i)).join('');
 
-// Basic Latin + Latin-1 Supplement + every symbol the content and design use (§4.6 list, plus
-// a scan of content/*.json and design/*.dc.html: © ° · ½ × – — ‘ ’ “ ” • … ₹ ← ↑ → − ▾ ★ ✓ ✕).
+// Basic Latin + Latin-1 Supplement + every symbol the site uses (§4.6 list, plus a scan of
+// content/*.json: © ° · ½ × – — ‘ ’ “ ” • … ₹ ← ↑ → − ▾ ★ ✓ ✕).
 const LATIN =
   range(0x20, 0x7e) +
   range(0xa0, 0xff) +

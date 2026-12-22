@@ -6,6 +6,7 @@
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { throttle } from './helpers';
+import { contactEmail } from '../../src/lib/emails';
 
 declare global {
   interface Window {
@@ -72,7 +73,7 @@ for (const rate of [1, 4]) {
   const limit = rate === 1 ? 104 : 200;
   test.describe(`interactions at ${rate}× CPU`, () => {
     test.skip(({ isMobile }) => isMobile, 'desktop interactions');
-    test(`home, pricing and contact controls respond within ${limit}ms`, async ({ page }) => {
+    test(`home and contact controls respond within ${limit}ms`, async ({ page }) => {
       await observe(page);
       await page.goto('/');
       await page.waitForTimeout(1500);
@@ -84,28 +85,19 @@ for (const rate of [1, 4]) {
       await page.keyboard.press('Escape');
       for (const i of [1, 2, 3, 0]) rec(await act(page, page.locator(`#whoa-tab-${i}`)));
       rec(await act(page, page.locator('#faq [aria-expanded]').first()));
-      rec(await act(page, page.locator('#price-vert button').nth(1)));
       rec(await act(page, page.locator('#bot-lang button').nth(1)));
       const qr = page.locator('[data-bot-replies] .qr, #demo .qr').first();
       if (await qr.isVisible()) rec(await act(page, qr));
       const s1 = worst.sort((a, b) => b.d - a.d)[0] ?? null;
       expect(s1?.d ?? 0, JSON.stringify(s1)).toBeLessThanOrEqual(limit);
 
-      await page.goto('/pricing');
-      await page.waitForTimeout(1000);
-      if (rate > 1) await throttle(page, rate);
-      const p: { d: number }[] = [];
-      const a1 = await act(page, page.locator('#add-mr'));
-      const a2 = await act(page, page.getByRole('button', { name: 'More extra pages' }));
-      for (const e of [a1, a2]) if (e) p.push(e);
-      const s2 = p.sort((a, b) => b.d - a.d)[0] ?? null;
-      expect(s2?.d ?? 0, JSON.stringify(s2)).toBeLessThanOrEqual(limit);
-
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       await page.goto('/contact');
       await page.waitForTimeout(800);
       if (rate > 1) await throttle(page, rate);
-      const s3 = await act(page, page.locator('[data-copy]').first());
+      // the copy button once the business email is set, until then the form's own button
+      const control = contactEmail ? '[data-copy]' : '[data-contact-form] button[type=submit]';
+      const s3 = await act(page, page.locator(control).first());
       expect(s3?.d ?? 0, JSON.stringify(s3)).toBeLessThanOrEqual(limit);
     });
   });
@@ -175,11 +167,11 @@ test('a prefetched page reaches DOMContentLoaded within 400ms of the click', asy
   test.skip(isMobile, 'hover prefetch is a desktop behaviour (MP §9: tap on mobile)');
   await page.goto('/about');
   await page.waitForTimeout(800);
-  const link = page.locator('.nav a.nav-l[href="/pricing"]');
+  const link = page.locator('.nav a.nav-l[href="/work"]');
   await link.hover();
   await page.waitForTimeout(300);
   await link.click();
-  await page.waitForURL('**/pricing', { waitUntil: 'domcontentloaded' });
+  await page.waitForURL('**/work', { waitUntil: 'domcontentloaded' });
   // measured from the moment the navigation started (the click), on the new page's own clock
   const dcl = await page.evaluate(
     () =>

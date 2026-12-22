@@ -22,7 +22,7 @@ const VT = ['vertical:clinics', 'vertical:coaching-institutes', undefined, undef
 <Section
   id="for"
   n={6}
-  total={14}
+  total={13}
   label="WHO IT'S FOR"
   tone="paper2"
   class:list={['h-who', ACCORDION && 'has-acc']}
@@ -51,7 +51,7 @@ const VT = ['vertical:clinics', 'vertical:coaching-institutes', undefined, undef
       ))}
     </VerticalTabs>
   </div>
-  <div class="h-who-r bleed" data-reveal="visual" aria-hidden="true">
+  <div class="h-who-r bleed" data-reveal="visual" data-mock aria-hidden="true">
     {home.TABS.map((t, i) => (
       <div class="br h-who-br" data-who-mock={i} hidden={i !== 0}>
         <div class="br-bar">

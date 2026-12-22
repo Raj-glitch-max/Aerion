@@ -2,7 +2,7 @@
 /**
  * §14.4 /free-audit: hero with the form, the twelve checks, the sample report, three steps and
  * "Your data". No "Book a call" in the nav and no mobile action bar (Base/Nav, §7.2). `?type=`
- * preselects the business type (D-090). Endpoint and no-JS fallback: Phase 11.
+ * preselects the business type.
  */
 import DoneBeacon from '../components/ui/DoneBeacon.astro';
 import Base from '../layouts/Base.astro';
@@ -15,15 +15,17 @@ import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
 import ReportMock from '../components/mock/ReportMock.astro';
 import fa from '../../content/free-audit.json' with { type: 'json' };
-import { EMAIL, EMAIL_HREF } from '../lib/site';
+import { contactEmail, mailtoHref } from '../lib/emails';
 import '../styles/audit.css';
 
 const C = fa.COPY;
 const F = Object.fromEntries(C.fields.map((f) => [f.name, f]));
 const label = (n: string): string => F[n]?.label ?? '';
 const TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'];
+// Release 2 §5.1: these lines offer the business email once it is set, until then the contact form
 const [subA = '', subB = ''] = C.successSub.split('{email}');
 const [delA = '', delB = ''] = C.data.deleting.split('{email}');
+const [formA = '', formB = ''] = C.data.deletingNoEmail.split('{form}');
 const BULLETS = [
   'Done by a founder, not a tool',
   '12 checks, top 3 fixes, plain language',
@@ -40,9 +42,8 @@ const STEPS = C.steps;
   <Section id="top" n={1} total={5} label="FREE AUDIT" class="fa-hero" labelledby="fa-h1" data-hero>
     <div class="fa-hero-l">
       <p class="eb">{C.eyebrow}</p>
-      <h1 class="fa-h1" id="fa-h1" data-split>
-        Free website and Google profile <span class="sr">audit.</span>
-      </h1>
+      <!-- prettier-ignore -->
+      <h1 class="fa-h1" id="fa-h1" data-split>{C.h1a}<span class="sr">{C.h1acc}</span>{C.h1b}</h1>
       <p class="lead">{C.lead}</p>
       <ul class="fa-bul" role="list" data-reveal="item">
         {BULLETS.map((b) => (
@@ -119,7 +120,7 @@ const STEPS = C.steps;
           {C.success}
         </h2>
         <!-- prettier-ignore -->
-        <p>{subA}<a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="free-audit">{EMAIL}</a>{subB}</p>
+        <p>{contactEmail ? <>{subA}<a class="ln" href={mailtoHref(contactEmail)} data-event="email_click" data-section="free-audit">{contactEmail}</a>{subB}</> : C.successSubNoEmail}</p>
       </div>
     </div>
   </Section>
@@ -235,7 +236,7 @@ const STEPS = C.steps;
           <dt>Deleting it</dt>
           <dd>
             <!-- prettier-ignore -->
-            <span>{delA}<a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="free-audit">{EMAIL}</a>{delB} Full details in the <a class="ln" href="/privacy">privacy policy</a>.</span>
+            <span>{contactEmail ? <>{delA}<a class="ln" href={mailtoHref(contactEmail)} data-event="email_click" data-section="free-audit">{contactEmail}</a>{delB}</> : <>{formA}<a class="ln" href="/contact">contact form</a>{formB}</>} Full details in the <a class="ln" href="/privacy">privacy policy</a>.</span>
           </dd>
         </div>
       </dl>

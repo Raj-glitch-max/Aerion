@@ -1,5 +1,5 @@
-// Full-page screenshots at 390 and 1440 for the definition of done (PROGRESS.md).
-// Usage: npm run shots -- <phase> [/path ...]   (serves dist/client; run npm run build first)
+// Full-page screenshots at 390 and 1440, for a look at the pages after a change.
+// Usage: npm run shots -- <name> [/path ...]   (serves dist/client; run npm run build first)
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';

@@ -6,11 +6,17 @@ import { HOW_STEPS } from '../../../data/site';
 const steps = HOW_STEPS;
 ---
 
-<Section id="how" n={8} total={14} label="HOW IT WORKS" labelledby="how-h">
+<Section id="how" n={8} total={13} label="HOW IT WORKS" labelledby="how-h">
   <h2 class="h2 h-how-h" id="how-h" data-split>
     Four steps. <span class="sr">No</span> surprises.
   </h2>
   <div class="h-full" data-reveal="item">
     <Timeline steps={steps} />
   </div>
+  <p class="mono h-how-note" data-reveal="item">
+    Every project is scoped to the business.{' '}
+    <a class="ln" data-inline href="/contact">
+      Tell us about yours →
+    </a>
+  </p>
 </Section>

@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import home from '../../content/home.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 5: signature interactions (§8.10–§8.14, §8.16, §8.17).
+// Signature interactions (§8.10–§8.14, §8.16, §8.17).
 const ready = (page: Page) =>
   page.waitForFunction(() => document.documentElement.classList.contains('motion-ready'));
 
@@ -60,30 +61,6 @@ test.describe('bot demo (§8.14)', () => {
   });
 });
 
-test.describe('pricing toggle (§12.10)', () => {
-  test('swaps plan names and inclusions, keeps prices', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const sec = page.locator('#pricing');
-    await sec.getByRole('button', { name: 'Coaching' }).click();
-    await expect(sec.locator('[data-plan-name]').nth(1)).toHaveText(
-      home.PLANS.coaching[1]?.[0] ?? '',
-    );
-    await expect(sec.locator('[data-plan-inc]').nth(1)).toHaveText(
-      home.PLANS.coaching[1]?.[1] ?? '',
-    );
-    expect(await sec.locator('.h-plan .ctr').allTextContents()).toEqual([
-      '₹9,999',
-      '₹21,999',
-      '₹37,999',
-    ]);
-    const ev = await page.evaluate(() =>
-      window.__aerionEvents?.find((e) => e.name === 'pricing_toggle'),
-    );
-    expect(ev?.props).toEqual({ vertical: 'coaching' });
-  });
-});
-
 test.describe('audit form submit (§8.13)', () => {
   const fillForm = async (page: Page) => {
     const f = page.locator('form[data-audit-form]');
@@ -121,12 +98,16 @@ test.describe('audit form submit (§8.13)', () => {
     await page.goto('/');
     const f = await fillForm(page);
     await f.getByRole('button', { name: /Get my free audit/ }).click();
-    await expect(page.locator('.toast')).toContainText("Couldn't send. Please try again, or");
-    await expect(page.locator('.toast a')).toHaveText('email us instead.');
-    await expect(page.locator('.toast a')).toHaveAttribute(
-      'href',
-      'mailto:careers.aerion@gmail.com',
-    );
+    // Release 2 §5.1: the business email once it is set, else a plain retry
+    if (contactEmail) {
+      await expect(page.locator('.toast')).toContainText("Couldn't send. Please try again, or");
+      await expect(page.locator('.toast a')).toHaveText('email us instead.');
+      await expect(page.locator('.toast a')).toHaveAttribute('href', mailtoHref(contactEmail));
+    } else {
+      await expect(page.locator('.toast')).toHaveText(
+        "Couldn't send. Please try again in a few minutes.",
+      );
+    }
     await expect(f.getByLabel('Business name')).toHaveValue('Smile Dental');
     await expect(f.getByRole('button', { name: /Get my free audit/ })).toBeVisible();
     await expect(page.locator('[data-form-done]')).toBeHidden();
@@ -259,21 +240,21 @@ test.describe('CTA pin drop (§8.16)', () => {
   });
 });
 
-test.describe('kit bento (§8.17)', () => {
+test.describe('setup bento (§8.17)', () => {
   test('motion: tiles end in their final state (stars, checks, spark)', async ({ page }) => {
     await page.goto('/');
     await ready(page);
-    await page.locator('#kit .t-f').scrollIntoViewIfNeeded();
+    await page.locator('#setup .t-f').scrollIntoViewIfNeeded();
     await page.waitForTimeout(2200);
-    await expect(page.locator('[data-kit-stars] .ic').last()).toHaveCSS(
+    await expect(page.locator('[data-setup-stars] .ic').last()).toHaveCSS(
       'color',
       'rgb(217, 64, 14)',
     );
     const off = await page
-      .locator('[data-kit-checks] .ic path')
+      .locator('[data-setup-checks] .ic path')
       .first()
       .evaluate((p) => getComputedStyle(p).strokeDashoffset);
     expect(off).toMatch(/^0(px)?$/);
-    await expect(page.locator('#kit [data-counter="142"]')).toHaveText('142');
+    await expect(page.locator('#setup [data-counter="142"]')).toHaveText('142');
   });
 });

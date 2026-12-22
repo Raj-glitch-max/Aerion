@@ -38,7 +38,7 @@
         },
         {
           "icon": "M4 6h16M4 12h16M4 18h10",
-          "t": "Clear timings and prices"
+          "t": "Clear timings and fees"
         },
         {
           "icon": "M6 10V7a6 6 0 0 1 12 0v3M4 10h16v11H4z",
@@ -72,7 +72,9 @@
   ],
   "COPY": {
     "eyebrow": "FREE AUDIT · NO OBLIGATION",
-    "h1": "Free website and Google profile audit.",
+    "h1a": "Free website and Google profile ",
+    "h1acc": "audit.",
+    "h1b": "",
     "lead": "We check how easily customers can find you, trust you and book you, and send a one-page report by email within 24 hours.",
     "fields": [
       {
@@ -111,6 +113,7 @@
     "submit": "Get my free audit →",
     "success": "Got it. You'll hear from us by email within 24 hours.",
     "successSub": "Nothing else to do. If you'd rather write to us directly, email {email}.",
+    "successSubNoEmail": "Nothing else to do.",
     "steps": [
       [
         "01 · TODAY",
@@ -132,7 +135,8 @@
       "collect": "The five fields above. Nothing from your phone or browser beyond what any website receives.",
       "why": "To run your audit and send you the report. We don't sell it or add you to a mailing list.",
       "howLong": "Only as long as we need it to reply to you and, if you become a client, to run your project. Then it is deleted.",
-      "deleting": "Email \"delete my data\" to {email}, and we'll confirm when it's done."
+      "deleting": "Email \"delete my data\" to {email}, and we'll confirm when it's done.",
+      "deletingNoEmail": "Send \"delete my data\" through the {form}, and we'll confirm when it's done."
     },
     "sampleTag": "Audit report · sample · Example Clinic"
   }

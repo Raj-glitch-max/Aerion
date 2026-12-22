@@ -1,4 +1,4 @@
-/* §14.1 Vertical template (/clinics, /coaching-institutes). Values follow design/Clinics.dc.html. */
+/* §14.1 Vertical template (/clinics, /coaching-institutes) */
 .v-full {
   grid-column: 1 / -1;
   min-width: 0;
@@ -67,8 +67,12 @@
   gap: 12px;
   font-size: 13px;
 }
+.v-site-top b {
+  white-space: nowrap;
+}
 .v-site-top span {
   color: var(--ink-2);
+  text-align: right;
 }
 .v-site-h {
   max-width: 16ch;
@@ -135,8 +139,13 @@
   width: 26px;
   height: 26px;
 }
+.v-ph .ch-name {
+  font-size: 12px;
+  white-space: nowrap;
+}
 .v-ph .ch-status {
   font-size: 10px;
+  white-space: nowrap;
 }
 /* the mini header has no room beside the name: the glyph sits on the avatar's corner */
 .v-ph .ch {
@@ -213,21 +222,21 @@ html.motion .v-pop {
   font-size: 13px;
 }
 .v-prob-t,
-.v-kit-t {
+.v-setup-t {
   margin: 0;
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 .v-prob-c p,
-.v-kit-c p {
+.v-setup-c p {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.55;
 }
 
-/* 03 Kit */
-.v-kit-head {
+/* 03 What we set up */
+.v-setup-head {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -235,29 +244,22 @@ html.motion .v-pop {
   align-items: flex-end;
   gap: 24px;
 }
-.v-kit-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-weight: 500;
-}
-.v-kit-cols {
+.v-setup-cols {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
 }
-.v-kit-c {
+.v-setup-c {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 200px;
   padding: 28px;
 }
-.v-kit-t {
+.v-setup-t {
   font-size: 18px;
 }
-.v-kit-c p {
+.v-setup-c p {
   font-size: 15px;
   line-height: 1.5;
 }
@@ -303,7 +305,7 @@ html.motion .v-pop {
   line-height: 1.45;
 }
 
-/* 06 Concept project + kit column */
+/* 06 Concept project + what is in it */
 .v-proj-l {
   grid-column: 1 / 8;
   display: flex;
@@ -319,6 +321,7 @@ html.motion .v-pop {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 16px;
   aspect-ratio: 16 / 8;
   padding: clamp(20px, 3vw, 40px);
   background: var(--paper);
@@ -361,7 +364,7 @@ html.motion .v-pop {
   letter-spacing: -0.01em;
 }
 .v-proj-link,
-.v-kitcol-link {
+.v-setup-col-link {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -369,7 +372,7 @@ html.motion .v-pop {
   min-height: 44px;
   font-weight: 500;
 }
-.v-kitcol {
+.v-setup-col {
   grid-column: 8 / 13;
   display: flex;
   flex-direction: column;
@@ -378,72 +381,35 @@ html.motion .v-pop {
   padding: 32px;
   background: var(--ink);
 }
-.v-kitcol-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.v-kitcol-name {
+.v-setup-col-name {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
-.v-kitcol-price {
-  display: block;
-  font-size: clamp(48px, 5vw, 72px);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.v-kitcol-once {
-  display: block;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--on-night-2);
-}
-.v-kitcol-rows {
+.v-setup-col-rows {
   margin: 0;
   padding: 0;
 }
-.v-kitcol-rows li {
+.v-setup-col-rows li {
   display: flex;
   gap: 12px;
   padding: 11px 0;
   border-top: 1px solid var(--night-line);
   font-size: 15px;
 }
-.v-kitcol-rows .ic {
+.v-setup-col-rows .ic {
   flex: none;
   margin-top: 2px;
-  color: var(--on-night); /* the inverted column's ticks, as on /pricing (D-116) */
+  color: var(--on-night); /* the inverted column's ticks (D-116) */
 }
-.v-kitcol-care {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-}
-.v-kitcol-care li {
-  padding: 8px 10px;
-  border: 1px solid var(--night-line);
-  border-radius: var(--r-touch);
-  font-size: 12px;
-}
-.v-kitcol-btn {
+.v-setup-col-btn {
   margin-top: auto;
 }
-.v-kitcol-link {
+.v-setup-col-link {
   align-self: center;
   font-size: 15px;
   color: var(--on-night);
 }
 
-/* 07 FAQ: two columns at ≥901px, like /pricing */
+/* 07 FAQ: two columns at ≥901px */
 @media (min-width: 901px) {
   .v-faq .faq {
     display: grid;
@@ -453,9 +419,9 @@ html.motion .v-pop {
   }
 }
 
-/* tablet: kit 2 columns, care 2 columns */
+/* tablet: setup 2 columns, care 2 columns */
 @media (max-width: 1100px) {
-  .v-kit-cols {
+  .v-setup-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -466,12 +432,12 @@ html.motion .v-pop {
   .v-visual {
     padding-bottom: 48px;
   }
-  .v-kitcol {
+  .v-setup-col {
     padding: 24px;
   }
 }
 @media (max-width: 600px) {
-  .v-kit-cols {
+  .v-setup-cols {
     grid-template-columns: minmax(0, 1fr);
   }
   .v-br {
@@ -483,6 +449,24 @@ html.motion .v-pop {
   }
   .v-ph .ps {
     height: 270px;
+  }
+  .v-ph .ch {
+    gap: 6px;
+    padding: 0 8px 0 10px;
+  }
+  .v-ph .ch-av {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .v-ph .ch-wa {
+    left: 24px;
+  }
+  .v-ph .ch-name {
+    font-size: 10px;
+  }
+  .v-ph .ch-status {
+    font-size: 9px;
   }
   .v-site-rows {
     max-width: 70%;

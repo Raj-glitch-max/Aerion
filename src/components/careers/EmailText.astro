@@ -1,0 +1,15 @@
+---
+/** A sentence of content/careers.json; the careers address takes the place of `{email}`. */
+import { careersEmail, mailtoHref } from '../../lib/emails';
+interface Props {
+  text: string;
+  /** the subject of the email */
+  subject: string;
+}
+const { text, subject } = Astro.props;
+const [before, after] = text.split('{email}');
+const link = after !== undefined;
+---
+
+<!-- prettier-ignore -->
+<Fragment>{before}{link && <a class="ln" href={mailtoHref(careersEmail, subject)}>{careersEmail}</a>}{after}</Fragment>

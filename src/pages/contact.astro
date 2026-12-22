@@ -2,7 +2,7 @@
 /**
  * §14.6 /contact from content/contact.json (FA §4): hero, two routes (a message form; the email
  * address with a copy button), then the details row (Area served, Email). No WhatsApp, phone,
- * scheduler, hours or map. `?topic=` and `?quote=` prefill the message (§17.3, D-092).
+ * scheduler, hours or map. `?topic=` prefills the message (D-092).
  */
 import DoneBeacon from '../components/ui/DoneBeacon.astro';
 import Base from '../layouts/Base.astro';
@@ -15,26 +15,34 @@ import Icon from '../components/ui/Icon.astro';
 import IconSwap from '../components/ui/IconSwap.astro';
 import contact from '../../content/contact.json' with { type: 'json' };
 import polish from '../../content/polish.json' with { type: 'json' };
-import { EMAIL, EMAIL_HREF } from '../lib/site';
+import { contactEmail, mailtoHref } from '../lib/emails';
 import { num } from '../lib/format';
 import '../styles/contact.css';
 const { hero, form, email, details } = contact;
 const msg = form.fields.find((f) => f.name === 'message');
 const MAX = msg?.max ?? 1000;
 const field = (n: string) => form.fields.find((f) => f.name === n);
+// Release 2 §5.1: until the business email is set the form is the only route: no email column,
+// no Email row, and nothing that promises an address
+const lead = contactEmail ? hero.lead : hero.leadForm;
+const rows = details.filter((d) => d.value !== '{email}' || contactEmail);
 ---
 
 <Base
   page="contact"
   title="Contact — AERION"
-  description="Talk to the founders of AERION: send a message or write to us by email. A founder reads every message and replies within one working day, across India."
+  description={
+    contactEmail
+      ? 'Talk to the founders of AERION. Send a message or write to us by email. A founder reads every message and replies within one working day.'
+      : 'Talk to the founders of AERION. Send a message with the form. A founder reads every message and replies within one working day.'
+  }
 >
   <Section id="top" n={1} total={3} label="CONTACT" class="ct-hero" labelledby="ct-h1" data-hero>
     <div class="ct-hero-in">
       <p class="eb">{hero.eyebrow}</p>
       <!-- prettier-ignore -->
       <h1 class="d1" id="ct-h1" data-split>{hero.h1a}<span class="sr">{hero.h1acc}</span>{hero.h1b}</h1>
-      <p class="lead">{hero.lead}</p>
+      <p class="lead">{lead}</p>
     </div>
   </Section>
 
@@ -42,14 +50,14 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
     id="routes"
     n={2}
     total={3}
-    label="TWO WAYS"
+    label={contactEmail ? 'TWO WAYS' : 'MESSAGE'}
     class="ct-routes"
-    aria-label="Two ways to reach us"
+    aria-label={contactEmail ? 'Two ways to reach us' : 'Send us a message'}
   >
-    <div class="cols ct-cols">
+    <div class:list={['cols ct-cols', { 'ct-cols-one': !contactEmail }]}>
       <article class="cp ct-col ct-msg" aria-labelledby="ct-msg-h" data-reveal="item">
         <div class="ct-col-top">
-          <span class="eb">01 · Message</span>
+          <span class="eb">{contactEmail ? '01 · Message' : 'Message'}</span>
           <Icon name="chat" size={28} />
         </div>
         <h2 class="h3" id="ct-msg-h">
@@ -123,31 +131,38 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
         </div>
       </article>
 
-      <article class="cp ct-col ct-mail" aria-labelledby="ct-mail-h" data-reveal="item">
-        <div class="ct-col-top">
-          <span class="eb">02 · Email</span>
-          <Icon name="mail" size={28} />
-        </div>
-        <h2 class="h3" id="ct-mail-h">
-          {email.label}
-        </h2>
-        <p>{email.hint}</p>
-        <div class="ct-email">
-          <a class="ln ct-addr" href={EMAIL_HREF} data-event="email_click" data-section="contact">
-            {EMAIL}
-          </a>
-          <button
-            type="button"
-            class="btn btn2 btn-sm ct-copy"
-            aria-label={polish.LABELS.copyEmail}
-            data-copy={EMAIL}
-            data-copied={email.copied}
-          >
-            <IconSwap a="copy" b="check" />
-            <span>{email.copy}</span>
-          </button>
-        </div>
-      </article>
+      {contactEmail && (
+        <article class="cp ct-col ct-mail" aria-labelledby="ct-mail-h" data-reveal="item">
+          <div class="ct-col-top">
+            <span class="eb">02 · Email</span>
+            <Icon name="mail" size={28} />
+          </div>
+          <h2 class="h3" id="ct-mail-h">
+            {email.label}
+          </h2>
+          <p>{email.hint}</p>
+          <div class="ct-email">
+            <a
+              class="ln ct-addr"
+              href={mailtoHref(contactEmail)}
+              data-event="email_click"
+              data-section="contact"
+            >
+              {contactEmail}
+            </a>
+            <button
+              type="button"
+              class="btn btn2 btn-sm ct-copy"
+              aria-label={polish.LABELS.copyEmail}
+              data-copy={contactEmail}
+              data-copied={email.copied}
+            >
+              <IconSwap a="copy" b="check" />
+              <span>{email.copy}</span>
+            </button>
+          </div>
+        </article>
+      )}
     </div>
   </Section>
 
@@ -160,13 +175,18 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
     aria-label="Contact details"
   >
     <dl class="ct-dl">
-      {details.map((d) => (
+      {rows.map((d) => (
         <div>
           <dt class="eb">{d.label}</dt>
           <dd>
-            {d.value === EMAIL ? (
-              <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="contact">
-                {d.value}
+            {d.value === '{email}' && contactEmail ? (
+              <a
+                class="ln"
+                href={mailtoHref(contactEmail)}
+                data-event="email_click"
+                data-section="contact"
+              >
+                {contactEmail}
               </a>
             ) : (
               d.value
@@ -182,7 +202,7 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
   import { initValidation } from '../lib/ui/validate';
   import { initSubmit } from '../lib/ui/submit';
   import { initCopy } from '../lib/contact/copy';
-  import { presetTopic, presetQuote } from '../lib/contact/topic';
+  import { presetTopic } from '../lib/contact/topic';
   import { num } from '../lib/format';
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => initCopy(b));
@@ -200,7 +220,7 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
         t = window.setTimeout(() => out.setAttribute('aria-live', 'polite'), 800);
       });
     }
-    if (!presetQuote(f, location.search)) presetTopic(f, location.search);
+    presetTopic(f, location.search);
     initValidation(f);
     initSubmit(f);
   });

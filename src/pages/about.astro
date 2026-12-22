@@ -16,15 +16,8 @@ import about from '../../content/about.json' with { type: 'json' };
 import '../styles/about.css';
 
 const { hero, values, founders, how, where } = about;
-// the step titles are the shared timeline's (§7.17); the bodies are about.json's, without a
-// repeated "Title: " lead
-const steps = how.steps.map(([head = '', body = ''], i) => {
-  const base = HOW_STEPS[i];
-  const [n = '', when = ''] = head.split(' · ');
-  const title = base?.title ?? '';
-  const rest = body.startsWith(`${title}: `) ? body.slice(title.length + 2) : body;
-  return { n, when: when.toUpperCase(), title, body: rest.charAt(0).toUpperCase() + rest.slice(1) };
-});
+// one data source for Home 08 and About 04 (§7.17)
+const steps = HOW_STEPS;
 const SPLIT = [
   ['Pranav', FOUNDER_SPLIT.pranav],
   ['Raj', FOUNDER_SPLIT.raj],
@@ -36,7 +29,7 @@ const SPLIT = [
   ld={foundersLd()}
   page="about"
   title="About — AERION"
-  description="AERION is run by two founders, Pranav Magar and Raj, building fixed-price websites, Google profiles and WhatsApp booking for businesses across India."
+  description="AERION is run by two founders, Pranav Magar and Raj, building websites, Google profiles and WhatsApp booking for clinics and businesses across India."
 >
   <Section id="top" n={1} total={5} label="ABOUT" class="ab-hero" labelledby="ab-h1" data-hero>
     <div class="ab-hero-l">

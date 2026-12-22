@@ -1,10 +1,11 @@
 /**
- * §17 outside calls: Turnstile siteverify, Supabase over PostgREST (service key, no client
- * library), and the founders' email through Resend. Each takes the injected `fetch`.
+ * §17 outside calls: Turnstile siteverify and Supabase over PostgREST (service key, no client
+ * library). Each takes the injected `fetch`. Mail goes through mail/relay.ts.
  */
 import type { Env, Fetch } from './env';
 
 const TIMEOUT = 1200; // keep the whole response under §17.1's 1.5s
+export const BACKGROUND = 10_000; // work after the reply and in the crons
 
 export async function verifyTurnstile(
   fetch: Fetch,
@@ -39,6 +40,7 @@ export async function insert(
   env: Env,
   table: string,
   row: Record<string, unknown>,
+  limit = TIMEOUT,
 ): Promise<boolean> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
   try {
@@ -46,7 +48,61 @@ export async function insert(
       method: 'POST',
       headers: headers(env),
       body: JSON.stringify(row),
-      signal: AbortSignal.timeout(TIMEOUT),
+      signal: AbortSignal.timeout(limit),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Reads rows with a PostgREST query (`table?column=eq.value&…`); null when that failed. */
+export async function rows<T>(fetch: Fetch, env: Env, query: string): Promise<T[] | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${query}`, {
+      headers: headers(env),
+      signal: AbortSignal.timeout(BACKGROUND),
+    });
+    return res.ok ? ((await res.json()) as T[]) : null;
+  } catch {
+    return null;
+  }
+}
+/** The same for the crons, where a failed read is an empty one: the next run reads again. */
+export const select = async <T>(fetch: Fetch, env: Env, query: string): Promise<T[]> =>
+  (await rows<T>(fetch, env, query)) ?? [];
+
+/** Changes one row by id. Used after the reply, so it can wait longer than an insert. */
+export async function update(
+  fetch: Fetch,
+  env: Env,
+  table: string,
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<boolean> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: headers(env),
+      body: JSON.stringify(patch),
+      signal: AbortSignal.timeout(BACKGROUND),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Deletes the rows a PostgREST query matches. */
+export async function erase(fetch: Fetch, env: Env, query: string): Promise<boolean> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${query}`, {
+      method: 'DELETE',
+      headers: headers(env),
+      signal: AbortSignal.timeout(BACKGROUND),
     });
     return res.ok;
   } catch {
@@ -72,21 +128,4 @@ export async function purge(fetch: Fetch, env: Env, now: Date): Promise<number[]
       return res.status;
     }),
   );
-}
-
-/** The founders' notification. Best effort: it runs in waitUntil and never blocks the reply. */
-export async function notify(fetch: Fetch, env: Env, subject: string, text: string): Promise<void> {
-  if (!env.RESEND_API_KEY || !env.NOTIFY_TO || !env.NOTIFY_FROM) return;
-  try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ from: env.NOTIFY_FROM, to: [env.NOTIFY_TO], subject, text }),
-    });
-  } catch {
-    // a failed email must not fail the request; the row is already stored
-  }
 }

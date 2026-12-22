@@ -1,0 +1,441 @@
+/* Release 2 §3.3 /careers, the role pages, the open application and /careers/applied. The parts
+   follow the pages that already have them: About (heads, numbered rows), Timeline and Contact. */
+
+/* /careers 01 hero */
+.car-hero-in {
+  grid-column: 1 / 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+.car-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.car-head {
+  grid-column: 1 / 10;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.car-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* 02 what to expect */
+.car-ex {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.car-ex-i {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+}
+.car-n {
+  margin-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.car-ex-i p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* 03 open roles */
+.car-list {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.car-list li {
+  border-bottom: 1px solid var(--line);
+}
+.car-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) auto;
+  align-items: baseline;
+  gap: 12px 32px;
+  padding: clamp(24px, 2.6vw, 40px) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.car-row-t {
+  margin: 0;
+  justify-self: start;
+  font-size: clamp(26px, 3.2vw, 48px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  transition: transform 240ms var(--ease-out);
+}
+.car-row-m {
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.car-row-go {
+  display: inline-flex;
+  gap: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.car-row-arr {
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 240ms var(--ease-out);
+}
+@media (hover: hover) {
+  .car-row:not(:hover, :focus-visible) .car-row-arr {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .car-row:hover .car-row-t,
+  .car-row:focus-visible .car-row-t {
+    transform: translateX(4px);
+  }
+}
+.car-empty {
+  grid-column: 1 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(24px, 3.4vw, 48px);
+  border: 1px solid var(--line);
+}
+.car-empty p {
+  max-width: 60ch;
+  margin: 0 0 12px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .car-ex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .car-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* a role's page and the open application */
+.car-page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 88px);
+  padding-block: clamp(48px, 6vw, 88px);
+}
+.car-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.car-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.car-h1 {
+  max-width: 16ch;
+  overflow-wrap: break-word;
+}
+.car-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  margin: 0;
+}
+.car-facts dt,
+.car-card dt {
+  color: var(--ink-2);
+}
+.car-facts dt {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.car-facts dd {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.car-body {
+  align-items: start;
+}
+/* the card comes first in the page, where a phone shows it, and sits on the right from 901px */
+.car-card {
+  grid-column: 9 / 13;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--line);
+}
+.car-card dl {
+  margin: 0;
+}
+.car-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.car-card dl > div:first-child {
+  padding-top: 0;
+}
+.car-card dd {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.car-text {
+  grid-column: 1 / 9;
+  grid-row: 1;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+/* the size of .h3: the page keeps one H1, and a role's own headings come from Markdown */
+.car-text h2 {
+  margin: 48px 0 16px;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.car-text h2:first-child {
+  margin-top: 0;
+}
+.car-text p {
+  margin: 0 0 16px;
+}
+.car-text ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+.car-text li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.car-text li::marker {
+  color: var(--ink-3);
+}
+.car-text strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.car-text a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .car-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .car-card,
+  .car-text {
+    grid-row: auto;
+  }
+  .car-card {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  /* the same facts are right above, under the H1 (D-135) */
+  .car-card dl {
+    display: none;
+  }
+}
+
+/* the application form, in one card */
+.car-apply {
+  padding: clamp(24px, 4vw, 56px);
+  border: 1px solid var(--line);
+}
+.car-apply-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.car-apply-head p {
+  margin: 0;
+  line-height: 1.5;
+}
+.car-for .mono {
+  margin-right: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.car-mail {
+  color: var(--ink-2);
+}
+.car-mail .ln,
+.car-apply .err .ln,
+.car-apply .form-nojs-err .ln {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.car-apply .form-nojs-err:target {
+  margin-bottom: 24px;
+}
+.car-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.car-wide {
+  grid-column: 1 / -1;
+}
+.car-ta {
+  height: auto;
+  min-height: 180px;
+  padding-block: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.car-count {
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.car-file {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 52px;
+}
+/* the browser's own file control, without JavaScript */
+.car-file-in {
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: 8px;
+  border-radius: var(--r-touch);
+  font: 400 16px/1.5 var(--f-sans);
+}
+.car-file-in:focus-visible + .btn {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.car-file-name {
+  min-width: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.car-file-x {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.car-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.car-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.car-send .err {
+  margin: 0;
+}
+.car-note {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* sent: the card in the form's place, and /careers/applied without JavaScript */
+.car-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+/* the full width, so src/lib/ui/widows.ts can tell whether two words fit on one line */
+.car-done .h2,
+.car-applied-card .h2 {
+  width: 100%;
+}
+.car-done .h2:focus {
+  outline: none;
+}
+.car-done p,
+.car-applied-card p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.car-applied {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 72svh;
+  padding-block: clamp(48px, 6vw, 88px);
+}
+.car-applied-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 56px);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.car-applied-card .car-back {
+  align-self: center;
+}
+@media (max-width: 900px) {
+  .car-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

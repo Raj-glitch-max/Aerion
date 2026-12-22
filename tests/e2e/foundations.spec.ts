@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Phase 1: tokens, type, fonts, grain, grid, bleed and the motion gate (§3–§6, §8.3).
+// Tokens, type, fonts, grain, grid, bleed and the motion gate (§3–§6, §8.3).
 const KS = '/dev/kitchen-sink';
 
 const css = (page: Page, sel: string, prop: string, pseudo?: string) =>
@@ -205,12 +205,12 @@ test.describe('motion gate (§8.3)', () => {
 });
 
 test.describe('kitchen sink', () => {
-  test('noindex, one H1, INR in en-IN grouping (§4.5)', async ({ page }) => {
+  test('noindex, one H1, numbers in en-IN grouping (§4.5)', async ({ page }) => {
     await page.goto(KS);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('#inr-a')).toHaveText('₹21,999');
-    await expect(page.locator('#inr-b')).toHaveText('₹1,00,000');
+    await expect(page.locator('#num-a')).toHaveText('21,999');
+    await expect(page.locator('#num-b')).toHaveText('1,00,000');
   });
 
   test('skip link is the first tab stop and moves focus to main', async ({ page }) => {

@@ -5,7 +5,7 @@ import { RETENTION_DEFAULT_DAYS } from '../../worker/src/index';
 import { cleanEvent } from '../../worker/src/events';
 import type { Env, Fetch } from '../../worker/src/env';
 
-// Phase 11: the §17 Worker (pure handlers with injected fetch) and the site's form plumbing.
+// The §17 Worker (pure handlers with injected fetch) and the site's form plumbing.
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'pure logic: run once');
 const NOW = new Date('2026-12-21T10:00:00Z');
 const AUDIT = {
@@ -23,12 +23,14 @@ interface Call {
   url: string;
   init?: RequestInit;
 }
-function harness(over: Partial<Env> = {}, turnstileOk = true) {
+const RELAY_URL = 'https://relay.example/exec';
+function harness(over: Partial<Env> = {}, turnstileOk = true, relay: object = { ok: true }) {
   const calls: Call[] = [];
   const waits: Promise<unknown>[] = [];
   const fetch: Fetch = async (url, init) => {
     calls.push({ url, ...(init ? { init } : {}) });
     if (url.includes('turnstile')) return Response.json({ success: turnstileOk });
+    if (url === RELAY_URL) return Response.json(relay);
     return new Response(null, { status: 201 });
   };
   const env: Env = {
@@ -36,9 +38,9 @@ function harness(over: Partial<Env> = {}, turnstileOk = true) {
     SUPABASE_SERVICE_KEY: 'svc',
     TURNSTILE_SECRET: 'ts',
     RETENTION_DAYS: '90',
-    RESEND_API_KEY: 're',
-    NOTIFY_TO: 'to@example.com',
-    NOTIFY_FROM: 'from@example.com',
+    MAIL_RELAY_URL: RELAY_URL,
+    MAIL_RELAY_SECRET: 'shh',
+    NOTIFY_CONTACT_TO: 'founder@example.com',
     ...over,
   };
   const ctx = { waitUntil: (p: Promise<unknown>) => void waits.push(p) };
@@ -59,6 +61,7 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     expect(email('a.b+c@clinic.co.in')).toBe('a.b+c@clinic.co.in');
     expect(email('9876543210')).toBe('');
     expect(email('a@b')).toBe('');
+    expect(email('name@example.c')).toBe('');
     expect(email(`${'x'.repeat(250)}@a.io`)).toBe('');
   });
 
@@ -116,8 +119,6 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     const base = { name: 'Asha', email: 'Asha@Example.com', message: 'Hello', consent: 'on' };
     const e = validateContact({ ...base, topic: 'whatsapp' });
     expect(e.ok && [e.row.email, e.row.topic]).toEqual(['asha@example.com', 'whatsapp']);
-    const q = validateContact({ ...base, topic: 'quote' });
-    expect(q.ok && q.row.topic).toBe('quote');
     const t = validateContact({ ...base, topic: 'nonsense' });
     expect(t.ok && t.row.topic).toBeNull();
     const bad = validateContact({ ...base, email: '9876543210' });
@@ -186,9 +187,49 @@ test.describe('worker routes (§17)', () => {
     expect(row).toMatchObject({ email: 'owner@example.com', status: 'new' });
     expect(row).not.toHaveProperty('wa');
     expect(row.delete_after).toBe('2027-03-21T10:00:00.000Z');
+    // Release 2 §5.3: saved first, mailed after the reply, and the result written to the row
     expect(h.waits).toHaveLength(1);
     await Promise.all(h.waits);
-    expect(h.calls[2]?.url).toBe('https://api.resend.com/emails');
+    expect(h.calls[2]?.url).toBe(RELAY_URL);
+    expect(JSON.parse(String(h.calls[2]?.init?.body))).toMatchObject({
+      kind: 'notify',
+      id: row.id,
+      to: 'founder@example.com',
+      subject: 'Audit request: Smile Dental (Clinic, Nashik)',
+      replyTo: 'owner@example.com',
+    });
+    expect(h.calls[3]?.url).toBe(`https://db.example/rest/v1/audit_requests?id=eq.${row.id}`);
+    expect(JSON.parse(String(h.calls[3]?.init?.body))).toEqual({
+      notified_at: NOW.toISOString(),
+      notify_error: null,
+    });
+  });
+
+  test('a mail failure never fails the form: the reason is stored for the retry', async () => {
+    const h = harness({}, true, { ok: false, reason: 'quota' });
+    const res = await handleForm(
+      post('/api/contact', {
+        source: 'contact',
+        name: 'Asha Rao',
+        email: 'asha@example.com',
+        message: 'Hello there',
+        consent: 'on',
+        'cf-turnstile-response': 'tok',
+      }),
+      h.env,
+      h.ctx,
+      h.fetch,
+      NOW,
+    );
+    expect(res.status).toBe(200);
+    await Promise.all(h.waits);
+    const patch = h.calls.at(-1);
+    expect(patch?.init?.method).toBe('PATCH');
+    expect(patch?.url).toContain('/rest/v1/contact_messages?id=eq.');
+    expect(JSON.parse(String(patch?.init?.body))).toEqual({
+      notify_attempts: 1,
+      notify_error: 'quota',
+    });
   });
 
   test('400 names the field; failed Turnstile and missing token are refused', async () => {
@@ -291,7 +332,7 @@ test.describe('worker routes (§17)', () => {
     const get = await worker.fetch(new Request('https://aerion.example/api/audit'), h.env, h.ctx);
     expect(get.status).toBe(405);
     const page = await worker.fetch(
-      new Request('https://aerion.example/pricing'),
+      new Request('https://aerion.example/about'),
       {
         ASSETS: { fetch: async () => new Response('page') },
       },
@@ -358,9 +399,10 @@ test.describe('site forms (§17.1)', () => {
       sent.push(r.request().postData() ?? '');
       return r.fulfill({ status: 204 });
     });
-    await page.goto('/pricing');
+    await page.goto('/about');
+    // the free-audit link is on every page; email links only once the business email is set
     await page
-      .locator('[data-event="email_click"]')
+      .locator('[data-event="cta_audit_click"]')
       .first()
       .evaluate((a) => {
         a.addEventListener('click', (e) => e.preventDefault(), { once: true });
@@ -370,7 +412,7 @@ test.describe('site forms (§17.1)', () => {
     // Playwright cannot read a sendBeacon body in WebKit; the request itself is the check there
     if (browserName === 'webkit') return;
     const body = JSON.parse(sent[0] ?? '{}');
-    expect(body).toMatchObject({ name: 'email_click', path: '/pricing' });
+    expect(body).toMatchObject({ name: 'cta_audit_click', path: '/about' });
   });
 });
 

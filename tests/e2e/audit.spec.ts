@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import fa from '../../content/free-audit.json' with { type: 'json' };
-import site from '../../content/site.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 10b (V2): /free-audit from free-audit.json → COPY (§14.4; FA §4).
+// /free-audit from free-audit.json → COPY (§14.4; FA §4).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const fill = async (page: Page) => {
   const f = page.locator('form[data-audit-form]');
@@ -34,7 +34,15 @@ test('5 sections, headings and copy (§14.4)', async ({ page }) => {
   );
   await expect(page.locator('.fa-dl')).toContainText(fa.COPY.data.howLong);
   await expect(page.locator('.fa-dl a[href="/privacy"]')).toBeAttached();
-  await expect(page.locator(`.fa-dl a[href="mailto:${site.email}"]`)).toHaveText(site.email);
+  // Release 2 §5.1: deletion requests go to the business email once it is set, else the form
+  if (contactEmail)
+    await expect(page.locator(`.fa-dl a[href="${mailtoHref(contactEmail)}"]`)).toHaveText(
+      contactEmail,
+    );
+  else {
+    await expect(page.locator('.fa-dl a[href="/contact"]')).toHaveText('contact form');
+    await expect(page.locator('.fa-dl a[href^="mailto:"]')).toHaveCount(0);
+  }
 });
 
 test('the form: fields, helpers, hairline compartment (§14.4)', async ({ page }) => {
@@ -100,7 +108,12 @@ for (const motion of ['reduce', 'no-preference'] as const) {
     const done = page.locator('[data-form-done]');
     await expect(done).toBeVisible({ timeout: 5000 });
     await expect(done).toContainText(fa.COPY.success);
-    await expect(done.locator(`a[href="mailto:${site.email}"]`)).toHaveText(site.email);
+    if (contactEmail)
+      await expect(done.locator(`a[href="${mailtoHref(contactEmail)}"]`)).toHaveText(contactEmail);
+    else {
+      await expect(done).toContainText(fa.COPY.successSubNoEmail);
+      await expect(done.locator('a[href^="mailto:"]')).toHaveCount(0);
+    }
     await expect(done.locator('[tabindex="-1"]')).toBeFocused();
     expect(body).toContain('free-audit');
     expect(body).toContain('owner@example.com');
@@ -115,4 +128,23 @@ test('no overflow at 360px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('/free-audit');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('the sample mark reads whole across the report', async ({ page }) => {
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/free-audit');
+    const cut = await page.locator('.rm-mark text').evaluate((text: SVGTextElement) => {
+      const card = text.closest('.rm')?.getBoundingClientRect();
+      const toScreen = text.getScreenCTM();
+      if (!card || !toScreen) throw new Error('the mark is not on the page');
+      const from = text.getStartPositionOfChar(0).x;
+      const to = text.getEndPositionOfChar('SAMPLE'.length - 1).x;
+      // the line the letters stand on and the line their tops reach
+      return [124, 38]
+        .flatMap((y) => [from, to].map((x) => new DOMPoint(x, y).matrixTransform(toScreen)))
+        .filter((p) => p.x < card.left || p.x > card.right).length;
+    });
+    expect(cut, `corners outside the card at ${width}px`).toBe(0);
+  }
 });

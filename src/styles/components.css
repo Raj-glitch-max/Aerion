@@ -833,6 +833,7 @@ select.fld {
   max-width: 84%;
   padding: 9px 12px;
   border-radius: var(--r-bubble);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
   white-space: pre-line;
@@ -912,6 +913,7 @@ html.motion .typing span:nth-child(3) {
   overflow: hidden;
   border-radius: var(--r-touch) var(--r-touch) 0 0;
   background: var(--paper);
+  color: var(--ink);
   box-shadow: var(--shadow-device);
   transition:
     width 480ms var(--ease-inout),
@@ -1002,7 +1004,7 @@ html.motion .typing span:nth-child(3) {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 640px;
+  width: min(640px, 114%);
   max-width: none;
   transform: translate(-50%, -50%) rotate(-18deg);
   font: 600 120px var(--f-sans);
@@ -1383,6 +1385,12 @@ html.page-hidden .mq {
   align-items: center;
   gap: 32px;
 }
+/* five links: below 1024px a 32px gap would push the last one against the button */
+@media (max-width: 1023px) {
+  .nav-c {
+    gap: 24px;
+  }
+}
 .nav-l {
   position: relative;
   display: inline-flex;
@@ -1702,7 +1710,7 @@ html.page-hidden .mq {
   opacity: 1;
   transition-delay: 500ms;
 }
-.mm-email {
+.mm-btn {
   justify-content: flex-start;
   overflow-wrap: anywhere;
 }
@@ -1726,8 +1734,7 @@ html.page-hidden .mq {
   bottom: 0;
   z-index: var(--z-bar);
   display: grid;
-  /* two cells (FA §4): [Contact] [Get a free audit]; 52px cells in the 64px bar (MP §4.2) */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 52px cells in the 64px bar (MP §4.2) */
   gap: 8px;
   height: calc(var(--bar-h) + env(safe-area-inset-bottom));
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -1736,6 +1743,10 @@ html.page-hidden .mq {
   color: var(--ink);
   transform: translateY(100%);
   transition: transform var(--d-pill) var(--ease-out);
+}
+/* two cells (FA §4): [Contact] [Get a free audit] */
+.mbar-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .mbar .btn {
   height: 52px;
@@ -1900,52 +1911,6 @@ html.motion .btn-spin {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Hairline data tables (Pricing care plans + comparison, from Pricing.dc.html). The wrapper
-   scrolls on narrow screens and is a focusable region where it does. */
-.tw {
-  position: relative; /* keeps visually hidden cell text inside the scroller */
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-.t {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 15px;
-}
-.t th,
-.t td {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.45;
-}
-.t tbody th {
-  font-weight: 500;
-}
-.t thead th {
-  font: 500 12px/1.45 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  border-bottom-color: var(--ink);
-}
-.t thead td {
-  border-bottom-color: var(--ink);
-}
-.t tbody tr:last-child th,
-.t tbody tr:last-child td {
-  border-bottom: 0;
-}
-.t .is-hi {
-  background: var(--paper-2);
-}
-.t td.mono {
-  font-size: 14px;
 }
 
 /* Ticked: ✓ drawn as the check icon inline (D-012) */

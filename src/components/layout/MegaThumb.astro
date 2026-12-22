@@ -6,7 +6,7 @@ interface Props {
 const { kind } = Astro.props;
 ---
 
-<div class:list={['mt', `mt-${kind}`]} aria-hidden="true">
+<div class:list={['mt', `mt-${kind}`]} data-mock aria-hidden="true">
   {kind === 'clinic' && (
     <>
       <span class="mt-bar" />

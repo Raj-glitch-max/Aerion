@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import verticals from '../../content/verticals.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 8: /clinics and /coaching-institutes from one template (§14.1).
+// /clinics and /coaching-institutes from one template (§14.1).
 const PAGES = [
   { path: '/clinics', key: 'clinic', page: 'clinics' },
   { path: '/coaching-institutes', key: 'coaching', page: 'coaching-institutes' },
@@ -31,12 +32,12 @@ for (const { path, key, page: pageKey } of PAGES) {
         norm(v.probH.a + v.probH.acc + v.probH.b),
       );
       await expect(page.locator('.v-prob-t')).toHaveText(v.problems.map((p) => p.t));
-      await expect(page.locator('.v-kit-t')).toHaveText(v.kit.map((k) => k.t));
-      await expect(page.locator('#kit .eb')).toHaveText(`What the ${v.kitName} includes`);
+      await expect(page.locator('.v-setup-t')).toHaveText(v.setup.map((k) => k.t));
+      await expect(page.locator('#setup .eb')).toHaveText(`What we set up for your ${v.noun}`);
       await expect(page.locator('#care h2')).toHaveText(`Built carefully for ${v.careFor}.`);
       await expect(page.locator('.v-care-list p')).toHaveText(v.care.map((c) => c.t));
       await expect(page.locator('.v-care-note')).toHaveCount(v.careNote ? 1 : 0);
-      await expect(page.locator('.v-kitcol-rows li')).toHaveText(v.kitRows);
+      await expect(page.locator('.v-setup-col-rows li')).toHaveText(v.setupRows);
       await expect(page.locator('#questions .faq-q')).toHaveCount(6);
       await expect(page.locator('#cta h2')).toHaveText(`Let's put your ${v.noun} on the map.`);
       await expect(page.locator('#cta .lead')).toHaveText(v.ctaSub);
@@ -59,14 +60,14 @@ for (const { path, key, page: pageKey } of PAGES) {
       page,
     }) => {
       await page.goto(path);
-      await expect(page.locator('#price .tag').first()).toHaveText(/concept project/i);
-      await expect(page.locator('#price')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
+      await expect(page.locator('#project .tag').first()).toHaveText(/concept project/i);
+      await expect(page.locator('#project')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
       await expect(page.locator('#top .eb').first()).toHaveText(v.eyebrow);
       await expect(page.locator('#top .eb').first()).not.toContainText('Pune');
       await expect(page.locator('.v-proj-h')).toHaveText(v.proj.title);
       await expect(page.locator('.am-label')).toHaveText(v.beaconLabel);
       await expect(page.locator('.am')).toHaveAttribute('aria-hidden', 'true');
-      await expect(page.locator('a[href="/pricing"]', { hasText: 'Full pricing' })).toHaveCount(1);
+      await expect(page.locator('a[href="/pricing"]')).toHaveCount(0);
     });
 
     test('language switch re-renders the hero and sets lang, without a reload (§4.4, §14.1)', async ({
@@ -126,20 +127,23 @@ for (const { path, key, page: pageKey } of PAGES) {
       }
     });
 
-    test('links: work case study, See pricing per vertical, email in the CTA (FA §4)', async ({
-      page,
-    }) => {
+    test('links: concept build per vertical, email in the CTA (FA §4)', async ({ page }) => {
       await page.goto(path);
       const slug = v.proj.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
-      await expect(page.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
-      const pricing = page.locator('#top .v-btns a').nth(1);
-      await expect(pricing).toHaveText(v.hero.en.wa);
-      await expect(pricing).toHaveAttribute('href', `/pricing?v=${key}`);
-      await expect(page.locator('#cta a[href="mailto:careers.aerion@gmail.com"]')).toHaveText(
-        /Email us/,
+      expect(await page.locator(`a[href="/work/${slug}"]`).count()).toBeGreaterThanOrEqual(1);
+      const secondary = page.locator('#top .v-btns a').nth(1);
+      await expect(secondary).toHaveText(v.hero.en.secondary);
+      await expect(secondary).toHaveAttribute('href', `/work/${slug}`);
+      // Release 2 §5.1: "Email us" once the business email is set, "Contact us" until then
+      await expect(page.locator('#cta .cta-mail')).toHaveAttribute(
+        'href',
+        contactEmail ? mailtoHref(contactEmail) : '/contact',
+      );
+      await expect(page.locator('#cta .cta-mail')).toHaveText(
+        contactEmail ? /Email us/ : /Contact us/,
       );
       await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
       if (key === 'clinic') {
@@ -149,6 +153,75 @@ for (const { path, key, page: pageKey } of PAGES) {
     });
   });
 }
+
+test('the small phone keeps its name and status on one line, inside the bar (§14.1)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    for (const width of [320, 390, 600, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const lines = await page.locator('.v-ph .ch').evaluate((bar) => {
+        const box = bar.getBoundingClientRect();
+        return ['.ch-name', '.ch-status'].map((sel) => {
+          const el = bar.querySelector(sel);
+          if (!el) return null;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          const size = parseFloat(getComputedStyle(el).fontSize);
+          return {
+            oneLine: text.height < size * 2,
+            inside: text.top >= box.top && text.bottom <= box.bottom && text.right <= box.right - 4,
+          };
+        });
+      });
+      const fine = { oneLine: true, inside: true };
+      expect(lines, `${path} at ${width}`).toEqual([fine, fine]);
+    }
+  }
+});
+
+test('the search in the story stays on one line, inside its field (§8.10)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', ...PAGES.map((p) => p.path)]) {
+    await page.goto(path);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const field = await page
+        .locator('.ss-field')
+        .filter({ visible: true })
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const text = el.querySelector('[data-seq="query"]')?.getBoundingClientRect();
+          const caret = el.querySelector('.ss-caret')?.getBoundingClientRect();
+          return { lineHeight: text?.height ?? 99, room: box.right - (caret?.right ?? 9999) };
+        });
+      expect(field.lineHeight, `${path} at ${width}`).toBeLessThan(28);
+      expect(field.room, `${path} at ${width}`).toBeGreaterThanOrEqual(8);
+    }
+  }
+});
+
+test('the concept site keeps its bar, headline and button apart (§14.1)', async ({ page }) => {
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gaps = await page.locator('.v-proj-site').evaluate((el) => {
+        const [bar, title, button] = ['.v-site-top', '.v-proj-title', '.v-site-cta'].map((q) =>
+          el.querySelector(q)?.getBoundingClientRect(),
+        );
+        if (!bar || !title || !button) return [];
+        return [title.top - bar.bottom, button.top - title.bottom];
+      });
+      expect(gaps, `${path} at ${width}`).toHaveLength(2);
+      for (const gap of gaps) expect(gap, `${path} at ${width}`).toBeGreaterThanOrEqual(15);
+    }
+  }
+});
 
 test('“no-shows” never breaks at its hyphen', async ({ page }) => {
   await page.goto('/clinics');

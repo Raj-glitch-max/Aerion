@@ -1,6 +1,10 @@
 {
   "name": "AERION",
-  "email": "careers.aerion@gmail.com",
+  "url": "https://aerion.aerion-site.workers.dev",
+  "emails": {
+    "careers": "careers.aerion@gmail.com",
+    "contact": "contact.aerionteam@gmail.com"
+  },
   "taglineHero": "Get found. Get booked.",
   "signoff": "Building what's next.",
   "areaServed": "Serving businesses across India. We work remotely with startups, small and medium-sized businesses and organizations throughout the country.",
@@ -8,8 +12,7 @@
   "statusLine": "AERION is a founder-run business operated by Pranav Magar and Raj. Not yet incorporated.",
   "responseTimes": {
     "contactMessage": "one working day",
-    "auditReport": "24 hours",
-    "quote": "24 hours"
+    "auditReport": "24 hours"
   },
   "nav": {
     "links": [
@@ -18,16 +21,16 @@
         "menu": true
       },
       {
-        "label": "Pricing",
-        "href": "/pricing"
-      },
-      {
         "label": "Work",
         "href": "/work"
       },
       {
         "label": "About",
         "href": "/about"
+      },
+      {
+        "label": "Careers",
+        "href": "/careers"
       },
       {
         "label": "Contact",
@@ -84,8 +87,8 @@
             "/work"
           ],
           [
-            "Pricing",
-            "/pricing"
+            "Careers",
+            "/careers"
           ],
           [
             "Contact",
@@ -116,7 +119,7 @@
       },
       {
         "h": "Contact",
-        "email": "careers.aerion@gmail.com",
+        "email": true,
         "links": [
           [
             "Contact form",
@@ -131,13 +134,5 @@
     "line": "Designed for DPDP readiness ahead of May 2027.",
     "sourceLabel": "DPDP Rules, 2025 (PIB)",
     "sourceUrl": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf"
-  },
-  "metaRate": {
-    "utilityInr": 0.115,
-    "gstPercent": 18,
-    "checked": "December 2026",
-    "sourceLabel": "Meta: WhatsApp Business Platform pricing",
-    "sourceUrl": "https://developers.facebook.com/docs/whatsapp/pricing",
-    "note": "Rate per delivered utility message in India, before GST. Meta sets and can change it."
   }
 }

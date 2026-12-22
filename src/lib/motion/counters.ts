@@ -1,19 +1,14 @@
 /** §8.8 Number tweens. The server renders the final value; this only animates towards it. */
 import { gsap, ScrollTrigger } from './clock';
-import { inr } from '../format';
 
-export type NumFormat = 'int' | 'inr';
-const fmt = (v: number, f: NumFormat) => (f === 'inr' ? inr(v) : String(v));
-
-/** Tween an element's number from `from` to `to`, writing prefix + formatted value + suffix. */
+/** Tween an element's number from `from` to `to`, writing prefix + value + suffix. */
 export function tweenNumber(
   el: HTMLElement,
   to: number,
-  opts: { from?: number; duration?: number; delay?: number; format?: NumFormat } = {},
+  opts: { from?: number; duration?: number; delay?: number } = {},
 ): gsap.core.Tween {
   const prefix = el.dataset['prefix'] ?? '';
   const suffix = el.dataset['suffix'] ?? '';
-  const format = opts.format ?? ((el.dataset['format'] as NumFormat | undefined) || 'int');
   const obj = { v: opts.from ?? 0 };
   return gsap.to(obj, {
     v: to,
@@ -22,7 +17,7 @@ export function tweenNumber(
     ease: 'aOut',
     snap: { v: 1 },
     onUpdate: () => {
-      el.textContent = `${prefix}${fmt(obj.v, format)}${suffix}`;
+      el.textContent = `${prefix}${obj.v}${suffix}`;
     },
   });
 }
@@ -38,8 +33,7 @@ export function initCounters(root: ParentNode = document): void {
     const delay = Number(el.dataset['delay'] ?? 0);
     const prefix = el.dataset['prefix'] ?? '';
     const suffix = el.dataset['suffix'] ?? '';
-    const format = (el.dataset['format'] as NumFormat | undefined) || 'int';
-    el.textContent = `${prefix}${fmt(0, format)}${suffix}`;
+    el.textContent = `${prefix}0${suffix}`;
     ScrollTrigger.create({
       trigger: el,
       start: 'top 85%',

@@ -1,5 +1,4 @@
-/** §10.3 mini aerial geometry, from design/Clinics.dc.html (viewBox 0 0 121 126); faces map to
- *  the §10.1 maquette classes. */
+/** §10.3 mini aerial geometry (viewBox 0 0 121 126); faces map to the §10.1 maquette classes. */
 export const AERIAL_MINI: [string, string][] = [
   ['mq-ground', '63.4,58.0 118.8,90.0 77.3,114.0 21.9,82.0'],
   ['mq-lf', '52.9,52.0 63.4,58.1 63.4,72.1 52.9,66.0'],

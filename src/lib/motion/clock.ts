@@ -20,12 +20,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 export { gsap, ScrollTrigger, SplitText };
 export let lenis: Lenis | null = null;
 
-/** Hook for per-frame work (Three.js in Phase 6). Returns an unsubscribe function. */
-export const onFrame = (fn: (t: number, dt: number) => void): (() => void) => {
-  gsap.ticker.add(fn);
-  return () => gsap.ticker.remove(fn);
-};
-
 const NAV_OFFSET = -88;
 
 export function startClock(): void {

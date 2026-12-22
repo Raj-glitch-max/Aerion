@@ -1,12 +1,11 @@
 ---
-import { professionalServiceLd } from '../data/seo';
 /** §14.1 Vertical template: /clinics and /coaching-institutes from content/verticals.json → V. */
 import Base from '../layouts/Base.astro';
 import '../styles/maquette.css';
 import '../styles/vertical.css';
 import VHero from '../components/sections/vertical/VHero.astro';
 import VProblems from '../components/sections/vertical/VProblems.astro';
-import VKit from '../components/sections/vertical/VKit.astro';
+import VSetup from '../components/sections/vertical/VSetup.astro';
 import Story from '../components/sections/Story.astro';
 import VCare from '../components/sections/vertical/VCare.astro';
 import VProject from '../components/sections/vertical/VProject.astro';
@@ -14,7 +13,7 @@ import VFaq from '../components/sections/vertical/VFaq.astro';
 import CtaBand from '../components/sections/CtaBand.astro';
 import Button from '../components/ui/Button.astro';
 import { VERTICAL_PAGES, V } from '../data/verticals';
-import { EMAIL_HREF } from '../lib/site';
+import EmailOrContact from '../components/sections/EmailOrContact.astro';
 
 export function getStaticPaths() {
   return VERTICAL_PAGES.map((p) => ({ params: { vertical: p.slug }, props: { meta: p } }));
@@ -50,16 +49,10 @@ const story = {
 };
 ---
 
-<Base
-  page={meta.page}
-  deva
-  title={meta.title}
-  description={meta.description}
-  ld={[professionalServiceLd(`/${meta.page}`)]}
->
-  <VHero v={v} page={meta.page} pricingHref={meta.pricingHref} />
+<Base page={meta.page} deva title={meta.title} description={meta.description}>
+  <VHero v={v} page={meta.page} secondaryHref={meta.secondaryHref} />
   <VProblems v={v} />
-  <VKit v={v} />
+  <VSetup v={v} />
   <Story n={4} total={8} label={v.storyEb.toUpperCase()} steps={steps} data={story}>
     <!-- prettier-ignore -->
     <Fragment slot="title">From invisible to <span class="sr">booked</span>, in five moments.</Fragment>
@@ -79,8 +72,6 @@ const story = {
     >
       {v.ctaBtn}
     </Button>
-    <a class="ln cta-mail" href={EMAIL_HREF} data-event="email_click" data-section="cta">
-      Email us <span aria-hidden="true">→</span>
-    </a>
+    <EmailOrContact section="cta" />
   </CtaBand>
 </Base>

@@ -6,38 +6,42 @@ import Section from '../../layout/Section.astro';
 import Button from '../../ui/Button.astro';
 import IsoMaquette from '../../maquette/IsoMaquette.astro';
 import poster from '../../../data/poster-labels.json';
+import home from '@content/home.json';
 // 1×1 transparent GIF: phones (<768px) show the SVG and never download the poster
 const NONE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const H = home.HERO;
 const ARIA =
   'Aerial model of a neighbourhood where local businesses light up as they are found and booked.';
 ---
 
-<Section id="top" n={1} total={14} label="AERIAL VIEW" class="h-hero" labelledby="hero-h">
+<Section id="top" n={1} total={13} label="AERIAL VIEW" class="h-hero" labelledby="hero-h">
   <div class="h-hero-text">
     <p class="eb" data-reveal="lead">
-      Websites · Google profile · WhatsApp booking
+      {H.eyebrow}
     </p>
     <h1 class="d1" id="hero-h" data-split>
-      Get found.
+      {H.h1a}
       <br />
-      Get <span class="sr">booked.</span>
+      {H.h1b}
+      <span class="sr">{H.acc}</span>
+      {H.h1c}
     </h1>
     <p class="lead h-hero-lead">
       We build your website, set up your Google Business Profile and automate WhatsApp bookings and
-      reminders, for clinics and coaching institutes. Fixed price. Live in 7 days.
+      reminders, for clinics and coaching institutes.
     </p>
     <div class="h-btns">
       <Button href="#audit" arrow magnetic data-event="cta_audit_click" data-section="hero">
         Get a free audit
       </Button>
-      <Button href="/pricing" variant="secondary">
-        See pricing
+      <Button href="#how" variant="secondary">
+        See how it works
       </Button>
     </div>
     <p class="mono h-micro">
-      <span>Packages from ₹9,999</span>
+      <span>Free audit in 24 hours</span>
       <span class="h-sep" aria-hidden="true"></span>
-      <span>50% to start, rest on launch</span>
+      <span>Scope in writing</span>
       <span class="h-sep" aria-hidden="true"></span>
       <span>You own your domain and code</span>
     </p>

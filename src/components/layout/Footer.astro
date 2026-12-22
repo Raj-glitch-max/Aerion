@@ -4,7 +4,8 @@
  * (`14 / 14`). Base row: the status line, then "© {year} AERION" and the sign-off (FA §1.4, §1.5).
  */
 import { FOOTER_COLS } from '../../data/site';
-import { STATUS_LINE, SIGNOFF, EMAIL_HREF, copyright } from '../../lib/site';
+import { STATUS_LINE, SIGNOFF, copyright } from '../../lib/site';
+import { mailtoHref } from '../../lib/emails';
 import Icon from '../ui/Icon.astro';
 import SectionIndex from './SectionIndex.astro';
 
@@ -24,7 +25,12 @@ const { index } = Astro.props;
           <ul role="list">
             {c.email && (
               <li>
-                <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="footer">
+                <a
+                  class="ln"
+                  href={mailtoHref(c.email)}
+                  data-event="email_click"
+                  data-section="footer"
+                >
                   {c.email}
                 </a>
               </li>

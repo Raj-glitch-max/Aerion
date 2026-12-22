@@ -1,6 +1,6 @@
 ---
-/** §12.13 Final CTA with the audit form. Submit morph (§8.13) and pin drop (§8.16): Phase 5;
- *  the endpoint and no-JS fallback: Phase 11. */
+/** §12.13 Final CTA with the audit form, its submit morph (§8.13) and the pin drop (§8.16). The
+ *  form also works without JavaScript. */
 import Section from '../../layout/Section.astro';
 import Field from '../../ui/Field.astro';
 import FormGuard from '../../ui/FormGuard.astro';
@@ -9,13 +9,13 @@ import Checkbox from '../../ui/Checkbox.astro';
 import Button from '../../ui/Button.astro';
 import NightMaquette from '../../maquette/NightMaquette.astro';
 import DoneBeacon from '../../ui/DoneBeacon.astro';
-import { EMAIL_HREF } from '../../../lib/site';
+import { contactEmail, mailtoHref } from '../../../lib/emails';
 ---
 
 <Section
   id="audit"
-  n={13}
-  total={14}
+  n={12}
+  total={13}
   label="FREE AUDIT · 24 HOURS"
   tone="night"
   class="h-cta"
@@ -91,11 +91,23 @@ import { EMAIL_HREF } from '../../../lib/site';
         </h3>
       </div>
     </div>
+    <!-- Release 2 §5.1: the business email once it is set, until then the contact form -->
     <p class="h-talk">
-      Prefer email?
-      <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="cta">
-        Write to us <span aria-hidden="true">→</span>
-      </a>
+      {contactEmail ? (
+        <>
+          Prefer email?{' '}
+          <a class="ln" href={mailtoHref(contactEmail)} data-event="email_click" data-section="cta">
+            Write to us <span aria-hidden="true">→</span>
+          </a>
+        </>
+      ) : (
+        <>
+          Have a question first?{' '}
+          <a class="ln" href="/contact">
+            Contact us <span aria-hidden="true">→</span>
+          </a>
+        </>
+      )}
     </p>
   </div>
 </Section>

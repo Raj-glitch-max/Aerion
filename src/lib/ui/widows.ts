@@ -3,7 +3,8 @@
  * line (`.hw.on`, white-space: nowrap) only where it fits its heading's box: a long pair in a
  * narrow hero column ("Fewer no-shows.") would otherwise run into the next column. One batched
  * pass: add every class, read every box, take back the ones that overflow. Re-run on resize and
- * when fonts finish loading. Without JS headings wrap as the browser chooses.
+ * when fonts finish loading. Without JS headings wrap as the browser chooses, and so does a
+ * heading that is hidden during the pass (a form's confirmation): nobody knows yet if it fits.
  */
 export function initWidows(): void {
   const spans = [...document.querySelectorAll<HTMLElement>('.hw')];
@@ -14,7 +15,8 @@ export function initWidows(): void {
       const h = s.closest('h1, h2, h3');
       if (!h) return false;
       const hr = h.getBoundingClientRect();
-      return [...s.getClientRects()].some((r) => r.right > hr.right + 1 || r.left < hr.left - 1);
+      const lines = [...s.getClientRects()];
+      return !lines.length || lines.some((r) => r.right > hr.right + 1 || r.left < hr.left - 1);
     });
     out.forEach((s) => s.classList.remove('on'));
   };

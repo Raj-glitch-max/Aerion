@@ -1,0 +1,102 @@
+---
+/**
+ * Release 2 §3.3 /careers: hero, what to expect, open roles (or the empty state while none is
+ * published), how we hire, open application. Every string is from content/careers.json.
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/layout/Section.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import Timeline from '../../components/Timeline.astro';
+import RoleList from '../../components/careers/RoleList.astro';
+import CtaBand from '../../components/sections/CtaBand.astro';
+import { publishedRoles } from '../../data/roles';
+import { pad2 } from '../../lib/format';
+import careers from '@content/careers.json' with { type: 'json' };
+import '../../styles/careers.css';
+
+const { meta, hero, expect, roles, process, open } = careers;
+const OPEN = `/careers/${careers.openApplication.slug}`;
+const published = await publishedRoles();
+const steps = process.steps.map(([n = '', title = '', body = '']) => ({ n, title, body }));
+---
+
+<Base page="careers" title={`${meta.title} — AERION`} description={meta.description}>
+  <Section id="top" n={1} total={5} label="CAREERS" class="car-hero" labelledby="car-h1" data-hero>
+    <div class="car-hero-in">
+      <p class="eb">{hero.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h1 class="d1" id="car-h1" data-split>{hero.h1a}<span class="sr">{hero.h1acc}</span>{hero.h1b}</h1>
+      <p class="lead">{hero.lead}</p>
+      <div class="car-btns">
+        <Button href="#roles" magnetic>
+          {hero.ctaRoles}
+          <Icon name="arrow-down" size={18} />
+        </Button>
+        <Button href={OPEN} variant="secondary">
+          {open.cta}
+        </Button>
+      </div>
+    </div>
+  </Section>
+
+  <Section
+    id="expect"
+    n={2}
+    total={5}
+    label="WHAT TO EXPECT"
+    class="car-expect"
+    labelledby="car-ex-h"
+  >
+    <div class="car-head">
+      <p class="eb">{expect.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="car-ex-h" data-split>{expect.h2a}<span class="sr">{expect.h2acc}</span>{expect.h2b}</h2>
+    </div>
+    <ol class="cols car-ex" role="list" data-reveal="item">
+      {expect.items.map(([title, body], i) => (
+        <li class="cp car-ex-i">
+          <span class="mono car-n">{pad2(i + 1)}</span>
+          <h3 class="t20">{title}</h3>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <Section id="roles" n={3} total={5} label="OPEN ROLES" class="car-roles" labelledby="car-ro-h">
+    <div class="car-head">
+      <p class="eb">{roles.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="car-ro-h" data-split>{roles.h2a}<span class="sr">{roles.h2acc}</span>{roles.h2b}</h2>
+    </div>
+    <RoleList roles={published} openHref={OPEN} />
+  </Section>
+
+  <Section id="hiring" n={4} total={5} label="HOW WE HIRE" class="car-hiring" labelledby="car-hi-h">
+    <div class="car-head">
+      <p class="eb">{process.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="car-hi-h" data-split>{process.h2a}<span class="sr">{process.h2acc}</span>{process.h2b}</h2>
+    </div>
+    <div class="car-full" data-reveal="item">
+      <Timeline steps={steps} />
+    </div>
+  </Section>
+
+  <CtaBand
+    id="open"
+    n={5}
+    total={5}
+    label="OPEN APPLICATION"
+    eyebrow={open.eyebrow}
+    section="careers"
+    lead={open.body}
+  >
+    <!-- prettier-ignore -->
+    <Fragment slot="title">{open.h2a}<span class="sr">{open.h2acc}</span>{open.h2b}</Fragment>
+    <Button href={OPEN} arrow magnetic>
+      {open.cta}
+    </Button>
+  </CtaBand>
+</Base>

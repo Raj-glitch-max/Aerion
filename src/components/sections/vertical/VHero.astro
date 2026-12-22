@@ -16,9 +16,9 @@ import type { Vertical } from '../../../data/verticals';
 interface Props {
   v: Vertical;
   page: string;
-  pricingHref: string;
+  secondaryHref: string;
 }
-const { v, page, pricingHref } = Astro.props;
+const { v, page, secondaryHref } = Astro.props;
 const h = v.hero.en;
 const LANGS = [
   { label: 'English', value: 'en', lang: 'en' },
@@ -56,8 +56,8 @@ const chatLabel = `Illustrative WhatsApp chat: ${v.heroChat.map((m) => m.t).join
       <Button href="#cta" arrow magnetic data-event="cta_audit_click" data-section="hero">
         <span data-h="cta">{h.cta}</span>
       </Button>
-      <Button href={pricingHref} variant="secondary">
-        <span data-h="wa">{h.wa}</span>
+      <Button href={secondaryHref} variant="secondary">
+        <span data-h="secondary">{h.secondary}</span>
       </Button>
     </div>
     <p class="mono v-micro" data-h="micro">

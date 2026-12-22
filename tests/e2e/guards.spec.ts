@@ -2,14 +2,45 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-// Static guards over the source: hard rules from CLAUDE.md, §3.1, §3.7 and §8.2.
+// Static guards over the source: the hard rules of §3.1, §3.7 and §8.2.
 // They run once (desktop project only); they don't need a browser.
 
-const spec = readFileSync('AERION_BUILD_SPEC.md', 'utf8');
-const s31 = spec.slice(spec.indexOf('### 3.1 Colour'), spec.indexOf('**Contrast pairs'));
-const PALETTE = new Map(
-  [...s31.matchAll(/(--[\w-]+):(#[0-9A-F]{6})/g)].map((m) => [m[1] ?? '', m[2] ?? '']),
-);
+// The §3.1 palette, exactly as the design system defines it.
+const PALETTE = new Map([
+  ['--paper', '#F5F3EE'],
+  ['--paper-2', '#ECE9E2'],
+  ['--paper-3', '#E2DED4'],
+  ['--line', '#D9D5CC'],
+  ['--ink', '#0B0B0A'],
+  ['--ink-2', '#55534E'],
+  ['--ink-3', '#8A877F'],
+  ['--body-ink', '#2B2A27'],
+  ['--night', '#0A0B0D'],
+  ['--night-2', '#14161A'],
+  ['--night-line', '#24272D'],
+  ['--on-night', '#F2EFE8'],
+  ['--on-night-2', '#A3A09A'],
+  ['--signal', '#FF5A1F'],
+  ['--signal-ink', '#D9400E'],
+  ['--signal-soft', '#FFE3D6'],
+  ['--glow', '#FFB27A'],
+  ['--wa-green', '#25D366'],
+  ['--wa-bubble', '#D9FDD3'],
+  ['--chat-bg', '#EFEAE2'],
+]);
+// §9–§10 maquette face colours (day blocks, night blocks, the lit pin building).
+const MAQUETTE = [
+  '#FFB27A',
+  '#C9773F',
+  '#9E5A2E',
+  '#FF5A1F',
+  '#FBFAF6',
+  '#E9E5DC',
+  '#DDD8CD',
+  '#1A1C21',
+  '#121417',
+  '#0E0F12',
+];
 
 function files(dir: string, exts: string[]): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -34,8 +65,6 @@ test('tokens.css carries every §3.1 colour exactly', () => {
 test('no colour outside the palette in source', () => {
   // #FFFFFF is the incoming chat bubble (§3.1 contrast table); rgba(11,11,10,…) is the --ink shadow.
   // §9–§10 name the maquette face colours (day blocks, night blocks, the lit pin building).
-  const s910 = spec.slice(spec.indexOf('## 9. '), spec.indexOf('## 11. '));
-  const MAQUETTE = [...s910.matchAll(/#[0-9A-F]{6}\b/g)].map((m) => m[0]);
   const allowed = new Set([...PALETTE.values(), ...MAQUETTE, '#FFFFFF', '#FFF']);
   const offenders: string[] = [];
   for (const f of SOURCES) {

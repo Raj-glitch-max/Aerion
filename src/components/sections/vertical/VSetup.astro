@@ -1,0 +1,43 @@
+---
+/** §14.1.3 What we set up: eight items in a 4×2 .cols grid (4 / 2 / 1 columns). */
+import Section from '../../layout/Section.astro';
+import type { Vertical } from '../../../data/verticals';
+interface Props {
+  v: Vertical;
+}
+const { v } = Astro.props;
+---
+
+<Section id="setup" n={3} total={8} label="WHAT WE SET UP" class="v-setup" labelledby="setup-h">
+  <div class="v-setup-head">
+    <div class="v-head">
+      <p class="eb" data-reveal="lead">
+        What we set up for your {v.noun}
+      </p>
+      <h2 class="h2" id="setup-h" data-split>
+        Eight things, set up <span class="sr">together</span>.
+      </h2>
+    </div>
+  </div>
+  <ul class="cols v-setup-cols v-full" role="list">
+    {v.setup.map((k) => (
+      <li class="cp v-setup-c" data-reveal="item">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d={k.icon} />
+        </svg>
+        <h3 class="v-setup-t">{k.t}</h3>
+        <p>{k.d}</p>
+      </li>
+    ))}
+  </ul>
+</Section>

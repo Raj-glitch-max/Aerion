@@ -2,20 +2,22 @@
 /**
  * §14.8 one legal document: document chips, the sticky TOC with scroll-spy (desktop) or an
  * "On this page" <details> (mobile), and the article at a 680px measure. The text is
- * content/legal.json verbatim (FA §3 item 8); the email inside it becomes a mailto link.
+ * content/legal.json verbatim (FA §3 item 8); its `{legalEmail}` token becomes a mailto link to
+ * `legalEmail`: the business email once it is set, until then the careers email (Release 2 §2.6,
+ * §5.1), so there is always a working data-rights address.
  */
 import { DOCS, UPDATED, VERSION, type LegalDoc } from '../../data/legal';
-import { EMAIL, EMAIL_HREF } from '../../lib/site';
+import { legalEmail, mailtoHref } from '../../lib/emails';
 import '../../styles/legal.css';
 interface Props {
   doc: LegalDoc;
 }
 const { doc } = Astro.props;
-/** a paragraph as HTML: text escaped, the email address turned into a mailto link */
+/** a paragraph as HTML: text escaped, the `{legalEmail}` token turned into a mailto link */
 const esc = (t: string): string =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const LINK = `<a class="ln" href="${EMAIL_HREF}" data-event="email_click" data-section="legal">${esc(EMAIL)}</a>`;
-const html = (t: string): string => esc(t).split(esc(EMAIL)).join(LINK);
+const LINK = `<a class="ln" href="${esc(mailtoHref(legalEmail))}" data-event="email_click" data-section="legal">${esc(legalEmail)}</a>`;
+const html = (t: string): string => esc(t).split('{legalEmail}').join(LINK);
 ---
 
 <div class="w lg">
@@ -86,7 +88,7 @@ const html = (t: string): string => esc(t).split(esc(EMAIL)).join(LINK);
         </section>
       ))}
       <!-- prettier-ignore -->
-      <div class="lg-foot">Questions about this page? <a class="ln" href="/contact">Contact us</a> or write to us at <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="legal">{EMAIL}</a>.</div>
+      <div class="lg-foot">Questions about this page? <a class="ln" href="/contact">Contact us</a> or write to us at <a class="ln" href={mailtoHref(legalEmail)} data-event="email_click" data-section="legal">{legalEmail}</a>.</div>
     </article>
   </div>
 </div>

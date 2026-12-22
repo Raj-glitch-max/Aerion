@@ -1,6 +1,6 @@
 /**
  * §7.2 nav states (scrolled, hidden, over night), the Solutions mega panel, and the §7.3 mobile
- * menu. Overlays announce themselves with `aerion:lock` (detail: true/false) so the Phase 3
+ * menu. Overlays announce themselves with `aerion:lock` (detail: true/false) so the
  * motion layer can stop and restart Lenis (§8.4).
  */
 import { reduced } from './motion-lite';
@@ -56,7 +56,7 @@ function initScroll(nav: HTMLElement): void {
   nav.addEventListener('focusin', () => nav.classList.remove('hide'));
   update();
 
-  // Over night sections the nav turns dark. Phase 3 drives this from the night scrub (§8.9).
+  // Over night sections the nav turns dark.
   const nights = [...document.querySelectorAll<HTMLElement>('main .nt, footer.nt')];
   if (nights.length) {
     const under = new Set<Element>();

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
-// Phase 6: the 3D hero (§9, §8.12, §20.2). Runs in the `webgl` project (SwiftShader, after
+// The 3D hero (§9, §8.12, §20.2). Runs in the `webgl` project (SwiftShader, after
 // the other projects) because software WebGL is CPU-heavy.
 type HeroInfo = {
   mode: string;

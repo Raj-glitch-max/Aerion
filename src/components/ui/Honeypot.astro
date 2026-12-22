@@ -1,0 +1,16 @@
+---
+/**
+ * §17.1 A field people never see: off screen, out of the tab order and hidden from assistive tech.
+ * The Worker takes anything typed into it for a bot.
+ */
+interface Props {
+  id: string;
+  name: string;
+}
+const { id, name } = Astro.props;
+---
+
+<div class="hp" aria-hidden="true">
+  <label for={id}>Leave this empty</label>
+  <input id={id} type="text" name={name} tabindex="-1" autocomplete="off" />
+</div>

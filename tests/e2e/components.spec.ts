@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 2: keyboard and behaviour for every §7 component (§16.1, §20.3).
+// Keyboard and behaviour for every §7 component (§16.1, §20.3).
 const KS = '/dev/kitchen-sink';
 const desktopOnly = () =>
   test.skip(!test.info().project.name.endsWith('desktop'), 'desktop layout');
@@ -21,6 +22,28 @@ test.describe('nav (§7.2)', () => {
     await expect(nav).toHaveClass(/hide/);
     await scrollTo(page, 1300);
     await expect(nav).not.toHaveClass(/hide/);
+  });
+
+  test('five links keep clear of the logo and the button at every desktop width', async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto('/careers');
+    for (const width of [901, 960, 1023, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const gap = await page.evaluate(() => {
+        // a missing element gives NaN, which no comparison passes
+        const box = (e?: Element | null) => e?.getBoundingClientRect() ?? new DOMRect(NaN);
+        const links = [...document.querySelectorAll('.nav-c .nav-l')];
+        return {
+          links: box(links[1]).left - box(links[0]).right,
+          logo: box(links[0]).left - box(document.querySelector('.lockup-word')).right,
+          button: box(document.querySelector('.nav-r .btn')).left - box(links.at(-1)).right,
+        };
+      });
+      expect(gap.button, `button at ${width}`).toBeGreaterThanOrEqual(gap.links);
+      expect(gap.logo, `logo at ${width}`).toBeGreaterThanOrEqual(gap.links);
+    }
   });
 
   test('mega panel by keyboard: ArrowDown opens, arrows move, Esc returns focus', async ({
@@ -58,6 +81,18 @@ test.describe('nav (§7.2)', () => {
     await page.keyboard.press('Tab');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
+});
+
+test('sections without a heading of their own are named for screen readers', async ({ page }) => {
+  for (const [path, name] of [
+    ['/about', 'Principles'],
+    ['/contact', contactEmail ? 'Two ways to reach us' : 'Send us a message'],
+    ['/contact', 'Contact details'],
+    ['/free-audit', 'How the audit works'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+  }
 });
 
 test.describe('mobile menu (§7.3)', () => {
@@ -99,19 +134,26 @@ test.describe('mobile menu (§7.3)', () => {
       'Clinics',
       'Coaching institutes',
       'WhatsApp automation',
-      'Pricing',
       'Work',
       'Free audit',
       'About',
+      'Careers',
       'Contact',
     ]);
-    // FA §4: the email address as a mailto button and a "Contact form" link; no WhatsApp, Call, hours
+    // Release 2 §5.1: "Email us" and the contact form once the business email is set, until
+    // then the contact form alone; never WhatsApp, Call or hours (FA §4)
     const routes = page.locator('.mm-routes a');
-    await expect(routes).toHaveCount(2);
-    await expect(routes.first()).toHaveAttribute('href', 'mailto:careers.aerion@gmail.com');
-    await expect(routes.first()).toContainText('careers.aerion@gmail.com');
-    await expect(routes.nth(1)).toHaveAttribute('href', '/contact');
-    await expect(routes.nth(1)).toContainText('Contact form');
+    if (contactEmail) {
+      await expect(routes).toHaveCount(2);
+      await expect(routes.first()).toHaveAttribute('href', mailtoHref(contactEmail));
+      await expect(routes.first()).toHaveText('Email us');
+      await expect(routes.nth(1)).toHaveAttribute('href', '/contact');
+      await expect(routes.nth(1)).toContainText('Contact form');
+    } else {
+      await expect(routes).toHaveCount(1);
+      await expect(routes.first()).toHaveAttribute('href', '/contact');
+      await expect(routes.first()).toHaveText('Contact form');
+    }
   });
 });
 
@@ -150,7 +192,12 @@ test.describe('footer (§7.22)', () => {
     );
     await expect(footer).toContainText(`© ${new Date().getFullYear()} AERION`);
     await expect(footer.locator('[data-signoff]')).toHaveText("Building what's next.");
-    await expect(footer.locator('a[href="mailto:careers.aerion@gmail.com"]')).toHaveCount(1);
+    // Release 2 §5.1: the business email only once it is set, the contact form always
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(contactEmail ? 1 : 0);
+    if (contactEmail)
+      await expect(footer.locator(`a[href="${mailtoHref(contactEmail)}"]`)).toHaveText(
+        contactEmail,
+      );
     await expect(footer.locator('a[href="/contact"]').first()).toBeAttached();
     await expect(footer).not.toContainText(/Mon–Sat|WhatsApp us|\+91/);
     await expect(footer).not.toContainText(/Pvt|LLP/);
@@ -318,7 +365,7 @@ test.describe('toast and consent (§7.20, §7.21)', () => {
     await page.goto(KS);
     await expect(page.locator('#toasts')).toHaveAttribute('role', 'status');
     await page.locator('#toast-demo').click();
-    await expect(page.locator('.toast')).toHaveText('Quote copied');
+    await expect(page.locator('.toast')).toHaveText('Email copied');
     await expect(page.locator('.toast')).toHaveCount(0, { timeout: 6000 });
   });
 

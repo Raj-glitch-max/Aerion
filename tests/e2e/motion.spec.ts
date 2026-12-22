@@ -1,10 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Phase 3: motion core (§8.1–§8.9, §8.15, §8.18–§8.20).
+// Motion core (§8.1–§8.9, §8.15, §8.18–§8.20).
 const KS = '/dev/kitchen-sink';
 const PAGES = [
   '/',
-  '/pricing',
   '/clinics',
   '/coaching-institutes',
   '/whatsapp-automation',
@@ -12,6 +11,8 @@ const PAGES = [
   '/work/smile-dental',
   '/free-audit',
   '/about',
+  '/careers',
+  '/careers/open-application',
   '/contact',
   '/404',
   '/privacy',
@@ -125,7 +126,7 @@ test('Lenis stops while the mega panel is open (§8.4)', async ({ page }) => {
 test('anchor links scroll, focus the target and update the hash (§8.4)', async ({ page }) => {
   await page.goto(KS);
   await ready(page);
-  await page.getByRole('link', { name: 'See pricing' }).click();
+  await page.getByRole('link', { name: 'See how it works' }).click();
   await expect(page.locator('#buttons')).toBeFocused();
   expect(new URL(page.url()).hash).toBe('#buttons');
   await expect

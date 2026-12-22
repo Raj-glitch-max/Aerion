@@ -1,5 +1,5 @@
 ---
-/** §14.1.6 Concept project (left, ≈7) + kit price column (right, ≈5). No performance metrics until
+/** §14.1.6 Concept project (left, ≈7) + what's in it (right, ≈5). No performance metrics until
  *  a concept is built and measured (FA §3 item 12). */
 import Section from '../../layout/Section.astro';
 import Browser from '../../mock/Browser.astro';
@@ -7,8 +7,6 @@ import Tag from '../../ui/Tag.astro';
 import Icon from '../../ui/Icon.astro';
 import type { Vertical } from '../../../data/verticals';
 import { slug } from '../../../lib/format';
-import pricing from '@content/pricing.json' with { type: 'json' };
-import { inr } from '../../../lib/format';
 interface Props {
   v: Vertical;
 }
@@ -16,14 +14,7 @@ const { v } = Astro.props;
 const dark = v.proj.bg === '#0B0B0A';
 ---
 
-<Section
-  id="price"
-  n={6}
-  total={8}
-  label="CONCEPT PROJECT · PRICE"
-  class="v-proj"
-  labelledby="proj-h"
->
+<Section id="project" n={6} total={8} label="CONCEPT PROJECT" class="v-proj" labelledby="proj-h">
   <article class="v-proj-l" aria-labelledby="proj-h">
     <p class="eb" data-reveal="lead">
       Concept project
@@ -55,33 +46,21 @@ const dark = v.proj.bg === '#0B0B0A';
       See the build <Icon name="arrow" size={16} />
     </a>
   </article>
-  <div class="nt v-kitcol" data-reveal="visual">
-    <div class="v-kitcol-top">
-      <h3 class="mono v-kitcol-name">{v.kitName}</h3>
-      <Tag recommended>Recommended</Tag>
-    </div>
-    <div>
-      <span class="v-kitcol-price">{inr(pricing.BASE[1] ?? 0)}</span>
-      <span class="mono v-kitcol-once">ONE-TIME · 7 DAYS</span>
-    </div>
-    <ul class="v-kitcol-rows" role="list">
-      {v.kitRows.map((r) => (
+  <div class="nt v-setup-col" data-reveal="visual">
+    <h3 class="t20 v-setup-col-name">What's in it</h3>
+    <ul class="v-setup-col-rows" role="list">
+      {v.setupRows.map((r) => (
         <li>
           <Icon name="check" size={18} />
           {r}
         </li>
       ))}
     </ul>
-    <ul class="v-kitcol-care mono" role="list">
-      <li>Care ₹999/mo</li>
-      <li>Growth ₹1,999/mo</li>
-      <li>Automation Pro ₹3,999/mo</li>
-    </ul>
-    <a class="btn v-kitcol-btn" href="#cta" data-event="cta_audit_click" data-section="price">
-      Start with a free audit
+    <a class="btn v-setup-col-btn" href="#cta" data-event="cta_audit_click" data-section="project">
+      {v.hero.en.cta}
     </a>
-    <a class="ln v-kitcol-link" href="/pricing">
-      Full pricing and what's included →
+    <a class="ln v-setup-col-link" href={`/work/${slug(v.proj.title)}`}>
+      See the concept build →
     </a>
   </div>
 </Section>

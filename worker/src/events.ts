@@ -9,11 +9,12 @@ export const EVENTS: Record<string, string[]> = {
   audit_form_submit: ['source_page', 'type'],
   bot_demo_start: ['lang', 'vertical'],
   bot_demo_complete: ['lang', 'vertical'],
-  configurator_quote_sent: ['pkg', 'total'],
-  pricing_toggle: ['vertical'],
   lang_switch: ['page', 'lang'],
   faq_open: ['page', 'index'],
   work_filter: ['filter'],
+  // Release 2 §3.4: that someone began an application, and which role was applied for
+  careers_apply_start: [],
+  careers_apply_success: ['role'],
 };
 
 export interface EventRow {

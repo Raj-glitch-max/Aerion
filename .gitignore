@@ -1,9 +1,12 @@
 node_modules/
 dist/
+dist-preview/
+worker/src/roles.generated.ts
 .astro/
 .wrangler/
 .env
 .env.*
+!.env.example
 .dev.vars
 test-results/
 playwright-report/

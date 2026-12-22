@@ -21,7 +21,6 @@
       "eyebrow": "For clinics",
       "beaconLabel": "YOUR CLINIC · FOUND ON MAPS",
       "noun": "clinic",
-      "kitName": "Clinic Growth Kit",
       "storyEb": "How a clinic gets booked",
       "careFor": "healthcare",
       "careNote": "Designed for DPDP readiness ahead of May 2027.",
@@ -31,30 +30,30 @@
           "h1b": "",
           "acc": "Fewer",
           "h1c": " no-shows.",
-          "lead": "A fast clinic website, a Google profile that shows up in ‘near me’ searches, and WhatsApp booking with automatic reminders. Live in 7 days.",
+          "lead": "A fast clinic website, a Google profile that shows up in 'near me' searches, and WhatsApp booking with automatic reminders.",
           "cta": "Get my free clinic audit",
-          "wa": "See pricing",
-          "micro": "Clinic Growth Kit from ₹21,999"
+          "secondary": "See a concept build",
+          "micro": "Free audit in 24 hours"
         },
         "mr": {
           "h1a": "जास्त पेशंट.",
           "h1b": "",
           "acc": "कमी",
           "h1c": " चुकलेल्या अपॉइंटमेंट.",
-          "lead": "वेगवान क्लिनिक वेबसाइट, ‘जवळपास’ शोधांमध्ये दिसणारं Google प्रोफाइल, आणि आपोआप जाणाऱ्या रिमाइंडरसह WhatsApp बुकिंग. ७ दिवसांत लाइव्ह.",
+          "lead": "वेगवान क्लिनिक वेबसाइट, ‘जवळपास’ शोधांमध्ये दिसणारं Google प्रोफाइल, आणि आपोआप जाणाऱ्या रिमाइंडरसह WhatsApp बुकिंग.",
           "cta": "माझं मोफत क्लिनिक ऑडिट मिळवा",
-          "wa": "किंमत पाहा",
-          "micro": "क्लिनिक ग्रोथ किट ₹21,999 पासून"
+          "secondary": "कन्सेप्ट पाहा",
+          "micro": "२४ तासांत मोफत ऑडिट"
         },
         "hi": {
           "h1a": "ज़्यादा मरीज़।",
           "h1b": "",
           "acc": "कम",
           "h1c": " छूटी अपॉइंटमेंट।",
-          "lead": "तेज़ क्लिनिक वेबसाइट, ‘near me’ सर्च में दिखने वाला Google प्रोफ़ाइल, और अपने-आप जाने वाले रिमाइंडर के साथ WhatsApp बुकिंग। 7 दिनों में लाइव।",
+          "lead": "तेज़ क्लिनिक वेबसाइट, ‘near me’ सर्च में दिखने वाली Google प्रोफ़ाइल, और अपने-आप जाने वाले रिमाइंडर के साथ WhatsApp बुकिंग।",
           "cta": "मेरा मुफ़्त क्लिनिक ऑडिट पाएँ",
-          "wa": "कीमतें देखें",
-          "micro": "क्लिनिक ग्रोथ किट ₹21,999 से"
+          "secondary": "कॉन्सेप्ट देखें",
+          "micro": "24 घंटे में मुफ़्त ऑडिट"
         }
       },
       "site": {
@@ -119,7 +118,7 @@
           "d": "Old hours on Google and no website, so patients guess, or don't come."
         }
       ],
-      "kit": [
+      "setup": [
         {
           "icon": "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10",
           "t": "Doctor profiles",
@@ -292,13 +291,12 @@
         "bg": "#F5F3EE",
         "fg": "#0B0B0A"
       },
-      "kitRows": [
+      "setupRows": [
         "5–7 pages with doctor profiles",
         "Google profile optimised",
         "WhatsApp booking + reminders",
         "Review QR at reception",
-        "Analytics",
-        "7-day delivery"
+        "Analytics"
       ],
       "faqH": {
         "a": "Questions clinic owners ",
@@ -324,7 +322,7 @@
         ],
         [
           "What do reminders cost to send?",
-          "Meta charges per message: around 12 paise plus GST per reminder at the current India rate."
+          "Meta charges businesses for some WhatsApp messages, depending on the type and how many you send. We estimate it for your clinic when we scope the project."
         ],
         [
           "Do you store patient data?",
@@ -342,7 +340,6 @@
       "eyebrow": "For coaching institutes",
       "beaconLabel": "YOUR INSTITUTE · DEMO CLASS BOOKED",
       "noun": "institute",
-      "kitName": "Coaching Growth Kit",
       "storyEb": "How an institute fills a batch",
       "careFor": "students",
       "careNote": "",
@@ -352,30 +349,30 @@
           "h1b": "into ",
           "acc": "admissions",
           "h1c": ".",
-          "lead": "Course and batch pages, demo-class booking on WhatsApp, and fee reminders that go out on their own. Live in 7 days.",
+          "lead": "Course and batch pages, demo-class booking on WhatsApp, and fee reminders that go out on their own.",
           "cta": "Get my free institute audit",
-          "wa": "See pricing",
-          "micro": "Coaching Growth Kit from ₹21,999"
+          "secondary": "See a concept build",
+          "micro": "Free audit in 24 hours"
         },
         "mr": {
           "h1a": "चौकशीचं रूपांतर",
           "h1b": "",
           "acc": "प्रवेशात",
           "h1c": " करा.",
-          "lead": "कोर्स आणि बॅचची पेजेस, WhatsApp वर डेमो-क्लास बुकिंग, आणि आपोआप जाणारे फी रिमाइंडर. ७ दिवसांत लाइव्ह.",
+          "lead": "कोर्स आणि बॅचची पेजेस, WhatsApp वर डेमो-क्लास बुकिंग, आणि आपोआप जाणारे फी रिमाइंडर.",
           "cta": "माझं मोफत इन्स्टिट्यूट ऑडिट मिळवा",
-          "wa": "किंमत पाहा",
-          "micro": "कोचिंग ग्रोथ किट ₹21,999 पासून"
+          "secondary": "कन्सेप्ट पाहा",
+          "micro": "२४ तासांत मोफत ऑडिट"
         },
         "hi": {
           "h1a": "पूछताछ को बदलें",
           "h1b": "",
           "acc": "एडमिशन",
           "h1c": " में।",
-          "lead": "कोर्स और बैच पेज, WhatsApp पर डेमो-क्लास बुकिंग, और अपने-आप जाने वाले फ़ीस रिमाइंडर। 7 दिनों में लाइव।",
+          "lead": "कोर्स और बैच पेज, WhatsApp पर डेमो-क्लास बुकिंग, और अपने-आप जाने वाले फ़ीस रिमाइंडर।",
           "cta": "मेरा मुफ़्त इंस्टिट्यूट ऑडिट पाएँ",
-          "wa": "कीमतें देखें",
-          "micro": "कोचिंग ग्रोथ किट ₹21,999 से"
+          "secondary": "कॉन्सेप्ट देखें",
+          "micro": "24 घंटे में मुफ़्त ऑडिट"
         }
       },
       "site": {
@@ -446,7 +443,7 @@
           "d": "Nobody wants to chase parents, so instalments slip by weeks."
         }
       ],
-      "kit": [
+      "setup": [
         {
           "icon": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
           "t": "Courses and batches",
@@ -610,13 +607,12 @@
         "bg": "#0B0B0A",
         "fg": "#F2EFE8"
       },
-      "kitRows": [
+      "setupRows": [
         "5–7 pages with course and batch pages",
         "Google profile optimised",
         "Demo-class booking + fee reminders",
         "Review QR",
-        "Analytics",
-        "7-day delivery"
+        "Analytics"
       ],
       "faqH": {
         "a": "Questions parents and owners ",
@@ -638,7 +634,7 @@
         ],
         [
           "Can the assistant reply in Marathi or Hindi?",
-          "Yes. Growth Plus answers in English, Marathi and Hindi, and the site can have pages in all three."
+          "Yes. The assistant answers in English, Marathi and Hindi, and the site can have pages in all three."
         ],
         [
           "Can we show our results?",
@@ -646,7 +642,7 @@
         ],
         [
           "What does it cost to run?",
-          "The Coaching Growth Kit is ₹21,999 one-time, plus a care plan from ₹999 a month. Meta's per-message charges are separate."
+          "It depends on your setup and on how many WhatsApp messages you send. Meta charges for some message types. We put an estimate in your written proposal."
         ]
       ],
       "ctaSub": "Get a free audit of your institute's Google profile, website and WhatsApp setup. Report by email within 24 hours.",

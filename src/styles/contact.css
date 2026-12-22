@@ -1,4 +1,4 @@
-/* §14.6 /contact. Values from design/Contact.dc.html; two routes (FA §4). */
+/* §14.6 /contact: two routes, the form and the email */
 .ct-hero-in {
   grid-column: 1 / 10;
   display: flex;
@@ -13,6 +13,13 @@
 .ct-cols {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+/* Release 2 §5.1: without a business email the form is the only route, centred up to 720px */
+.ct-cols-one {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 720px;
+  justify-self: center;
 }
 .ct-col {
   display: flex;

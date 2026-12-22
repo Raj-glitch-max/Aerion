@@ -2,17 +2,16 @@
  * §8.13 Form submit morph. Runs after validation (validate.ts stops invalid submits first).
  * The button narrows to a 52px circle, a hairline spinner shows if the request passes 400ms,
  * success draws a ✓ and crossfades the compartment to the confirmation (focus moves to its
- * heading), failure morphs back and shows a toast with an email link. Reduced motion: the
- * button text changes to "Sending…" and then the confirmation shows. Without JS the form posts
- * normally and the Worker redirects back to the confirmation (D-095).
+ * heading), failure morphs back and shows a toast, with the business email once it is set.
+ * Reduced motion: the button text changes to "Sending…" and then the confirmation shows. Without
+ * JS the form posts normally and the Worker redirects back to the confirmation (D-095).
  */
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
-// a named JSON import: only the address is bundled, not the whole site.json
-import { email } from '../../../content/site.json';
+import { showConfirmation } from './confirm';
 import { show } from './validate';
-import { initTurnstile } from './turnstile';
+import { initTurnstile, resetTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
 
 const SPIN =
@@ -131,6 +130,7 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
     btn.querySelector('.btn-spin')?.remove();
     form.removeAttribute('aria-busy');
     if (!ok) {
+      resetTurnstile(form);
       await morphBack();
       btn.removeAttribute('aria-disabled');
       pending = false;
@@ -139,10 +139,14 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         fieldErr.el.focus();
         return;
       }
-      toast("Couldn't send. Please try again, or", 8000, {
-        href: `mailto:${email}`,
-        label: 'email us instead.',
-      });
+      // the business email once it is set (FormGuard's data-mailto), else just try again later
+      const mailto = form.querySelector('[data-mailto]')?.getAttribute('data-mailto');
+      if (mailto)
+        toast("Couldn't send. Please try again, or", 8000, {
+          href: mailto,
+          label: 'email us instead.',
+        });
+      else toast("Couldn't send. Please try again in a few minutes.", 8000);
       return;
     }
     if (opts.event) {
@@ -167,33 +171,6 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
       pulse(btn, { scale: 1.6 });
       await wait(300);
     } else pulse(btn); // reduced motion: the 1.5s static outline
-    if (done) {
-      if (!still)
-        await animate(form, [{ opacity: 1 }, { opacity: 0 }], {
-          duration: 200,
-          easing: EASE_OUT,
-          fill: 'forwards',
-        });
-      // the confirmation takes the compartment's place at the same height: nothing below jumps
-      done.style.minHeight = `${form.offsetHeight}px`;
-      form.hidden = true;
-      done.hidden = false;
-      void animate(
-        done,
-        [
-          { opacity: 0, transform: 'translateY(12px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 400, easing: EASE_OUT },
-      );
-      const stem = done.querySelector<HTMLElement>('[data-done-bcn] i');
-      const head = done.querySelector<HTMLElement>('[data-done-bcn] b');
-      if (stem && head && !still) {
-        const o = { duration: 400, delay: 200, easing: EASE_OUT, fill: 'backwards' } as const;
-        void animate(stem, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], o);
-        void animate(head, [{ transform: 'translateY(28px)' }, { transform: 'none' }], o);
-      }
-      (done.querySelector<HTMLElement>('[tabindex="-1"]') ?? done).focus();
-    }
+    if (done) await showConfirmation(form, done);
   });
 }

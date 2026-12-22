@@ -1,0 +1,27 @@
+---
+/**
+ * Release 2 §5.1: the secondary action of a dark CTA band. "Email us" (mailto) once the business
+ * email is set; until then "Contact us", to the contact form.
+ */
+import { contactEmail, mailtoHref } from '../../lib/emails';
+interface Props {
+  /** analytics `section` value */
+  section: string;
+}
+const { section } = Astro.props;
+---
+
+{contactEmail ? (
+  <a
+    class="ln cta-mail"
+    href={mailtoHref(contactEmail)}
+    data-event="email_click"
+    data-section={section}
+  >
+    Email us <span aria-hidden="true">→</span>
+  </a>
+) : (
+  <a class="ln cta-mail" href="/contact">
+    Contact us <span aria-hidden="true">→</span>
+  </a>
+)}

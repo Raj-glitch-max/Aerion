@@ -14,6 +14,8 @@ interface Props {
   /** false: the index sits in its own .w and the slot is not wrapped (full-bleed content) */
   wrap?: boolean;
   labelledby?: string;
+  /** the name of a section without a heading of its own */
+  'aria-label'?: string;
   class?: string;
   /** data-* hooks pass through to the <section> */
   [key: `data-${string}`]: string | boolean | undefined;
@@ -27,6 +29,7 @@ const {
   grid = true,
   wrap = true,
   labelledby,
+  'aria-label': name,
   class: cls,
   ...rest
 } = Astro.props;
@@ -34,7 +37,13 @@ const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWit
 const toneClass = tone === 'night' ? 'nt' : tone === 'paper2' ? 'paper2' : undefined;
 ---
 
-<section id={id} class:list={['sec', toneClass, cls]} aria-labelledby={labelledby} {...data}>
+<section
+  id={id}
+  class:list={['sec', toneClass, cls]}
+  aria-label={name}
+  aria-labelledby={labelledby}
+  {...data}
+>
   <slot name="bg" />
   {wrap ? (
     <div class:list={['w', grid && 'g12']}>

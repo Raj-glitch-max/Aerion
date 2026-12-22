@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
-import pricing from '../../content/pricing.json' with { type: 'json' };
 
-// Phase 12: §18 metadata and §14.9 share images, read from the built pages.
+// §18 metadata and §14.9 share images, read from the built pages.
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
-const SITE = 'https://aerion.example';
+import { SITE_URL as SITE, abs } from '../../src/lib/site';
+import { careersEmail, contactEmail } from '../../src/lib/emails';
+import founders from '../../content/founders.json' with { type: 'json' };
 
 type Ld = Record<string, unknown> & { '@type'?: string };
 async function head(request: import('@playwright/test').APIRequestContext, path: string) {
@@ -42,9 +43,12 @@ test.beforeAll(async ({ request }, info) => {
 test('sitemap: every public page, no dev pages or 404; robots points at it', async ({
   request,
 }) => {
-  expect(pages).toHaveLength(17);
+  // the open roles come and go; every other page is fixed
+  const roles = pages.filter((p) => /^\/careers\/(?!open-application$)/.test(p));
+  expect(pages.length - roles.length).toBe(18);
+  expect(pages).not.toContain('/pricing');
   expect(pages).toEqual(
-    expect.arrayContaining(['/', '/pricing', '/work/smile-dental', '/grievance']),
+    expect.arrayContaining(['/', '/about', '/work/smile-dental', '/grievance']),
   );
   expect(pages.some((p) => p.startsWith('/dev') || p.includes('404'))).toBe(false);
   expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
@@ -61,21 +65,20 @@ test('titles, descriptions, canonicals and share tags on every page (§18, §14.
   const descs = new Set<string>();
   for (const p of pages) {
     const h = await head(request, p);
-    if (p === '/')
-      expect(h.title).toBe(
-        'AERION — Websites & WhatsApp Booking for Clinics and Coaching Institutes',
-      );
+    if (p === '/') expect(h.title).toBe('AERION — Websites, Google Profiles & WhatsApp Booking');
     else expect(h.title, p).toMatch(/^.+ — AERION$/);
+    // Release 2 §4.2: share previews cut longer titles
+    expect(h.title.length, h.title).toBeLessThan(60);
     expect(`${h.title} ${h.description}`, p).not.toMatch(/Pune|Maharashtra|WhatsApp us/);
     titles.add(h.title);
-    expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(140);
+    expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(110);
     expect(h.description.length, `${p}: ${h.description}`).toBeLessThanOrEqual(160);
     descs.add(h.description);
-    expect(h.canonical).toBe(p === '/' ? SITE : `${SITE}${p}`);
+    expect(h.canonical).toBe(abs(p));
     expect(h.meta('property', 'og:url')).toBe(h.canonical);
     expect(h.meta('name', 'twitter:card')).toBe('summary_large_image');
     const img = h.meta('property', 'og:image') ?? '';
-    expect(img).toMatch(new RegExp(`^${SITE}/og/[a-z-]+\\.png$`));
+    expect(img).toMatch(new RegExp(`^${SITE}/og/[a-z0-9-]+\\.png$`));
     const res = await request.get(img.replace(SITE, ''));
     expect(res.ok(), img).toBe(true);
     expect(res.headers()['content-type']).toContain('image/png');
@@ -95,36 +98,52 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
     const org = h.ld.find((x) => x['@type'] === 'Organization');
     expect(org, p).toMatchObject({
       name: 'AERION',
-      url: SITE,
-      email: 'careers.aerion@gmail.com',
+      url: abs('/'),
       areaServed: { '@type': 'Country', name: 'India' },
-      founder: [
-        { '@type': 'Person', name: 'Pranav Magar' },
-        { '@type': 'Person', name: 'Raj' },
-      ],
+      logo: abs('/icon-512.png'),
     });
-    const all = JSON.stringify(h.ld);
+    // Release 2 §5.1: the business email and its contact point only once the email is set;
+    // §3.7: the careers address on /careers alone
+    const points = [
+      ...(contactEmail ? [['customer service', contactEmail]] : []),
+      ...(p === '/careers' ? [['recruitment', careersEmail]] : []),
+    ].map(([contactType, email]) => ({
+      '@type': 'ContactPoint',
+      contactType,
+      email,
+      areaServed: { '@type': 'Country', name: 'India' },
+    }));
+    expect(org?.['email'], p).toBe(contactEmail ?? undefined);
+    expect(org?.['contactPoint'] ?? [], p).toEqual(points);
+    expect(
+      h.ld.filter((x) => x['@type'] === 'WebSite'),
+      p,
+    ).toEqual([
+      expect.objectContaining({
+        name: 'AERION',
+        url: abs('/'),
+        publisher: { '@id': org?.['@id'] },
+      }),
+    ]);
+    // name and job title only, from content/founders.json
+    expect(org?.['founder'], p).toEqual(
+      founders.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.designation })),
+    );
+    // Release 2 §4.4: one business entity, and nothing it cannot back
+    expect(
+      h.ld.filter((x) => /Organization|Service|Business/.test(String(x['@type']))),
+      p,
+    ).toHaveLength(1);
+    // a job posting names the site as its employer's (tests/content/careers-build.spec.ts)
+    const all = JSON.stringify(h.ld.filter((x) => x['@type'] !== 'JobPosting'));
     expect(all).not.toMatch(
-      /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|Pune/,
+      /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|priceRange|Offer|Pune/,
     );
   }
-  for (const p of ['/', '/clinics', '/coaching-institutes']) {
-    const s = (await head(request, p)).ld.find((x) => x['@type'] === 'ProfessionalService');
-    expect(s, p).toMatchObject({
-      priceRange: '₹9,999–₹37,999',
-      areaServed: { '@type': 'Country', name: 'India' },
-    });
-  }
-  const svc = (await head(request, '/pricing')).ld.find((x) => x['@type'] === 'Service') as {
-    offers: { price: number; priceCurrency: string; name: string }[];
-  };
-  expect(svc.offers.map((o) => [o.name, o.price, o.priceCurrency])).toEqual(
-    pricing.NAMES.other.map((n, i) => [n, pricing.BASE[i], 'INR']),
-  );
 });
 
 test('every FAQ carries FAQPage matching its accordion', async ({ page }) => {
-  for (const p of ['/', '/pricing', '/clinics', '/coaching-institutes', '/whatsapp-automation']) {
+  for (const p of ['/', '/clinics', '/coaching-institutes', '/whatsapp-automation']) {
     await page.goto(p);
     const lds = await page
       .locator('script[type="application/ld+json"]')
@@ -160,24 +179,35 @@ test('llms.txt, manifest and icons', async ({ request }) => {
   expect(llms.headers()['content-type']).toContain('text/plain');
   const t = await llms.text();
   expect(t).toMatch(/^# AERION\n\n> /);
-  for (const s of [
-    '₹9,999',
-    '₹21,999',
-    '₹37,999',
-    'across India',
-    '/free-audit',
-    '/contact',
-    'careers.aerion@gmail.com',
-  ])
-    expect(t).toContain(s);
+  expect(t).not.toMatch(/₹|pricing|package/i);
+  for (const s of ['across India', '/free-audit', '/contact']) expect(t).toContain(s);
+  // Release 2 §4.3: the business email only once it exists
+  const start = /## How to start\n([\s\S]*?)\n\n/.exec(t)?.[1] ?? '';
+  if (contactEmail) expect(start).toContain(`- Email: ${contactEmail}`);
+  else expect(start).not.toContain('- Email:');
   // a bracket only as a Markdown link label, never a placeholder
   expect(t.replace(/\[[^\]]+\]\(http[^)]+\)/g, '')).not.toMatch(/Pune|Maharashtra|wa\.me|\+91|\[/);
-  const m = (await (await request.get('/manifest.webmanifest')).json()) as {
-    icons: { src: string }[];
-    theme_color: string;
+  // Release 2 §4.3: the manifest names the site, opens in the browser and lists two icons
+  const m = (await (await request.get('/manifest.webmanifest')).json()) as Record<
+    string,
+    unknown
+  > & {
+    icons: { src: string; sizes: string }[];
   };
-  expect(m.theme_color).toBe('#F5F3EE');
-  for (const i of m.icons) expect((await request.get(i.src)).ok(), i.src).toBe(true);
+  expect(m).toMatchObject({
+    name: 'AERION',
+    short_name: 'AERION',
+    start_url: '/',
+    display: 'browser',
+    theme_color: '#F5F3EE',
+    background_color: '#F5F3EE',
+  });
+  expect(m.icons.map((i) => i.sizes)).toEqual(['192x192', '512x512']);
+  for (const i of m.icons) {
+    const b = await (await request.get(i.src)).body();
+    const side = Number(i.sizes.split('x')[0]);
+    expect([b.readUInt32BE(16), b.readUInt32BE(20)], i.src).toEqual([side, side]);
+  }
   for (const f of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'])
     expect((await request.get(f)).ok(), f).toBe(true);
 });

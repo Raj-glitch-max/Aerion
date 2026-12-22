@@ -1,7 +1,7 @@
 /**
  * MP §11 hick.spec: few choices at each decision point. At ≥901px the nav has five items and the
  * mega panel five compartments; the audit form asks for at most five fields plus consent; Home 06
- * offers four options; and while scrolling Home, Pricing and the verticals, at most one primary
+ * offers four options; and while scrolling Home, the verticals and Careers, at most one primary
  * CTA link is on screen in the page body (the nav and the mobile action bar are chrome).
  */
 import { test, expect } from '@playwright/test';
@@ -36,7 +36,7 @@ for (const path of ['/', '/free-audit']) {
   });
 }
 
-for (const path of ['/', '/pricing', '/clinics', '/coaching-institutes']) {
+for (const path of ['/', '/clinics', '/coaching-institutes', '/careers']) {
   test(`one primary CTA in view at a time on ${path}`, async ({ page }) => {
     await page.goto(path);
     const worst = await page.evaluate(async () => {

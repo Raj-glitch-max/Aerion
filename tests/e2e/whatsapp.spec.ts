@@ -1,38 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import wa from '../../content/whatsapp-automation.json' with { type: 'json' };
-import { cost, costText, GST, RATE } from '../../src/lib/wa/cost';
+import { ASSISTANT, META } from '../../src/components/sections/wa/data';
 
-// Phase 9: /whatsapp-automation (§14.2, §8.14, §8.18).
+// /whatsapp-automation (§14.2, §8.14, §8.18).
 const URL = '/whatsapp-automation';
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
-
-test.describe('running-cost maths (§14.2.5), table-driven', () => {
-  test.beforeEach(() => test.skip(test.info().project.name !== 'desktop', 'pure maths: once'));
-  // [reminders, base, gst, total, total text]
-  const cases: [number, string, string, string][] = [
-    [0, '₹0.00', '₹0.00', '₹0'],
-    [50, '₹5.75', '₹1.04', '₹7'],
-    [500, '₹57.50', '₹10.35', '₹68'],
-    [1500, '₹172.50', '₹31.05', '₹204'],
-    [2000, '₹230.00', '₹41.40', '₹271'],
-    [3000, '₹345.00', '₹62.10', '₹407'],
-  ];
-  for (const [rem, base, gst, total] of cases) {
-    test(`${rem} reminders → ${total}`, () => {
-      const t = costText(rem);
-      expect([t.base, t.gst, t.total]).toEqual([base, gst, total]);
-      expect(cost(rem).total).toBe(Math.round(rem * RATE * (1 + GST)));
-    });
-  }
-  test('rate from content, GST 18%, Indian grouping in the line', () => {
-    expect(RATE).toBe(0.115);
-    expect(GST).toBe(0.18);
-    expect(costText(2000).line).toBe('2,000 × ₹0.115');
-    expect(costText(500).valuetext).toBe('500 reminders');
-  });
-});
 
 test('9 sections in order with headings and copy (§14.2)', async ({ page }) => {
   await page.goto(URL);
@@ -51,7 +25,7 @@ test('9 sections in order with headings and copy (§14.2)', async ({ page }) => 
     'One message in. A booked, reminded customer out.',
     "Six jobs your staff shouldn't do.",
     'Be the customer. Book something.',
-    'What reminders actually cost.',
+    'What Meta charges.',
     "Why your number won't get banned.",
     'Already have a website? Just the assistant.',
     'WhatsApp questions, answered.',
@@ -99,41 +73,26 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-for (const motion of ['no-preference', 'reduce'] as const) {
-  test(`cost calculator (${motion}) (§14.2.5)`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: motion });
-    await page.goto(URL);
-    const input = page.locator('#rem');
-    await input.scrollIntoViewIfNeeded();
-    await expect(input).toHaveAttribute('min', '0');
-    await expect(input).toHaveAttribute('max', '3000');
-    await expect(input).toHaveAttribute('step', '50');
-    await expect(input).toHaveValue('500');
-    await expect(page.locator('[data-total]')).toHaveText('₹68');
-    await input.fill('2000');
-    await expect(page.locator('[data-total]')).toHaveText('₹271');
-    await expect(page.locator('[data-base]')).toHaveText('₹230.00');
-    await expect(page.locator('[data-gst]')).toHaveText('₹41.40');
-    await expect(page.locator('[data-line]')).toHaveText('2,000 × ₹0.115');
-    await expect(page.locator('[data-rem]')).toHaveText('2,000');
-    await expect(input).toHaveAttribute('aria-valuetext', '2,000 reminders');
-    await expect(page.locator('[data-total-live]')).toHaveText('2,000 reminders: ₹271 a month');
-    // keyboard: one step is 50
-    await input.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(input).toHaveAttribute('aria-valuetext', '2,050 reminders');
-    await page.keyboard.press('End');
-    await expect(page.locator('[data-total]')).toHaveText('₹407');
-  });
-}
+test('what Meta charges: words and a link, no rate or calculator (Release 2 §2.5)', async ({
+  page,
+}) => {
+  await page.goto(URL);
+  const sec = page.locator('#meta');
+  await expect(sec.locator('p.lead')).toHaveText(META.lead);
+  await expect(sec.locator('.wa-meta-r p')).toHaveText([...META.paras]);
+  const a = sec.locator('a.wa-meta-link');
+  await expect(a).toHaveAttribute('href', META.href);
+  await expect(a).toHaveAttribute('target', '_blank');
+  await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(a).toHaveAttribute('data-linkcheck', '');
+  await expect(sec.locator('.wa-meta-r')).not.toContainText(/₹|\d/);
+  await expect(page.locator('input[type="range"]')).toHaveCount(0);
+});
 
-test('without JS the calculator shows the default result (§8.1)', async ({ browser }) => {
+test('without JS the hero chat and the flow show complete (§8.1)', async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto(URL);
-  await expect(page.locator('[data-total]')).toHaveText('₹68');
-  await expect(page.locator('[data-base]')).toHaveText('₹57.50');
-  await expect(page.locator('#rem')).toHaveAttribute('aria-valuetext', '500 reminders');
   await expect(page.locator('.wa-hero-phone .bub')).toHaveCount(4);
   await expect(page.locator('.wa-hero-phone .bub').last()).toBeVisible();
   await expect(page.locator('[data-flow] .wire-on').first()).toHaveCSS('stroke-dashoffset', '0px');
@@ -182,22 +141,14 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-test('packages, the Meta rate note with its source, and links (§14.2.7; FA §4, §7)', async ({
-  page,
-}) => {
+test('assistant block and links (§14.2.7; FA §4, §7)', async ({ page }) => {
   await page.goto(URL);
-  await expect(page.locator('.wa-pk-price')).toHaveText(['₹14,999–29,999', '₹1,999–3,999']);
-  await expect(page.locator('.wa-pk-rows').first().locator('li')).toHaveCount(4);
-  await expect(page.locator('.wa-pk-rows').last().locator('li')).toHaveCount(4);
-  await expect(
-    page.locator('a[href="/pricing"]', { hasText: 'Bundled with a website' }),
-  ).toHaveCount(1);
-  await expect(page.locator('.wa-note')).toContainText(
-    `₹${wa.META.utilityInr} per delivered utility message in India, before GST. Meta sets this rate and can change it. Checked ${wa.META.checked}.`,
+  await expect(page.locator('#assistant .wa-as-rows li')).toHaveText([...ASSISTANT.rows]);
+  await expect(page.locator('#assistant a[href="/contact?topic=whatsapp"]')).toHaveText(
+    ASSISTANT.cta,
   );
-  await expect(page.locator('.wa-note a')).toHaveAttribute('href', wa.META.sourceUrl);
   await expect(page.locator('main')).not.toContainText(/at cost|Chat on WhatsApp/);
-  await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'See pricing']);
+  await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'Talk to us']);
   await expect(page.locator('#safe .wa-dont-rows li')).toHaveCount(3);
   await expect(page.locator('.wa-hero-visual')).toHaveAttribute('role', 'img');
 });

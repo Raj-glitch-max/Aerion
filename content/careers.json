@@ -1,0 +1,180 @@
+{
+ "meta": {
+  "title": "Careers",
+  "description": "Join AERION, a two-founder studio building websites, Google Business Profiles and WhatsApp booking across India. See open roles or send an open application."
+ },
+ "hero": {
+  "index": "01 / 05",
+  "eyebrow": "Careers",
+  "h1a": "Join us ",
+  "h1acc": "early",
+  "h1b": ".",
+  "lead": "AERION is a two-founder studio. We build websites, Google Business Profiles and WhatsApp booking for clinics and coaching institutes across India. We are at the start, so the people who join shape how we work.",
+  "ctaRoles": "View open roles"
+ },
+ "expect": {
+  "index": "02 / 05",
+  "eyebrow": "What to expect",
+  "h2a": "Small team. ",
+  "h2acc": "Real",
+  "h2b": " responsibility.",
+  "items": [
+   [
+    "Direct access",
+    "You work with the founders directly. There are no layers between you and the decisions."
+   ],
+   [
+    "Remote, across India",
+    "We have no office. The team works remotely, and so do we with clients, anywhere in the country."
+   ],
+   [
+    "Early, so it matters",
+    "We are just starting out. What you build and suggest shapes how AERION runs."
+   ]
+  ]
+ },
+ "roles": {
+  "index": "03 / 05",
+  "eyebrow": "Open roles",
+  "h2a": "Open ",
+  "h2acc": "roles",
+  "h2b": ".",
+  "viewLabel": "View role",
+  "empty": {
+   "title": "No open roles right now.",
+   "body": "We hire when there is real work for someone. You can still send an open application. We keep it on file for 12 months and write to you if there is a fit.",
+   "cta": "Send an open application"
+  }
+ },
+ "process": {
+  "index": "04 / 05",
+  "eyebrow": "How we hire",
+  "h2a": "How we ",
+  "h2acc": "hire",
+  "h2b": ".",
+  "steps": [
+   [
+    "01",
+    "Apply",
+    "Fill in the form. We read every application."
+   ],
+   [
+    "02",
+    "Conversation",
+    "A short call with a founder about you and the role."
+   ],
+   [
+    "03",
+    "Practical exercise",
+    "A small task close to the real work, so we can both see how it goes."
+   ],
+   [
+    "04",
+    "Decision",
+    "We tell you either way."
+   ]
+  ]
+ },
+ "open": {
+  "index": "05 / 05",
+  "eyebrow": "Open application",
+  "h2a": "Don't see a ",
+  "h2acc": "fit",
+  "h2b": "?",
+  "body": "Tell us what you would work on. We read open applications too.",
+  "cta": "Send an open application"
+ },
+ "openApplication": {
+  "slug": "open-application",
+  "title": "Open application",
+  "summary": "Tell us what you would like to work on at AERION.",
+  "description": "Tell us what you would like to work on at AERION. We read every application, keep it on file for 12 months and write to you if there is a fit.",
+  "areas": [
+   "Engineering",
+   "Growth and business",
+   "Operations",
+   "Content",
+   "Something else"
+  ]
+ },
+ "role": {
+  "back": "All roles",
+  "applyCta": "Apply for this role",
+  "factLabels": {
+   "team": "Team",
+   "type": "Type",
+   "location": "Location",
+   "posted": "Posted",
+   "reportsTo": "Reports to",
+   "compensation": "Compensation"
+  },
+  "headings": {
+   "about": "About the role"
+  }
+ },
+ "form": {
+  "title": "Apply",
+  "applyingFor": "Applying for",
+  "fields": {
+   "name": {
+    "label": "Full name",
+    "autocomplete": "name"
+   },
+   "email": {
+    "label": "Email",
+    "autocomplete": "email"
+   },
+   "area": {
+    "label": "Area"
+   },
+   "link": {
+    "label": "Link (LinkedIn, GitHub or portfolio)",
+    "hint": "Optional if you attach a resume."
+   },
+   "resume": {
+    "label": "Resume (PDF, up to 2 MB)",
+    "hint": "Optional if you add a link.",
+    "choose": "Choose file",
+    "remove": "Remove file"
+   },
+   "message": {
+    "label": "Why this role?",
+    "counter": "{n} / 1,500"
+   },
+   "messageOpen": {
+    "label": "What would you like to work on?",
+    "counter": "{n} / 1,500"
+   }
+  },
+  "consent": "I agree that AERION may use these details to consider my application and contact me about it.",
+  "privacyLinkLabel": "Privacy policy",
+  "emailLine": "Prefer email? Write to {email}.",
+  "submit": "Submit application",
+  "pending": "Submitting",
+  "success": {
+   "title": "Application received.",
+   "body": "Thanks, {firstName}. A confirmation is on its way to {email}. A founder will read your application and write to you there."
+  },
+  "errors": {
+   "name": "Enter your name.",
+   "email": "Enter a valid email address.",
+   "link": "Enter a full link starting with https://.",
+   "needResumeOrLink": "Add a resume or a link so we can see your work.",
+   "resumeType": "Please upload a PDF.",
+   "resumeSize": "The PDF is over 2 MB. Please upload a smaller file.",
+   "messageShort": "Tell us a little more (at least 40 characters).",
+   "messageLong": "That is over 1,500 characters. Please shorten it.",
+   "consent": "Please tick the box so we can use your details.",
+   "rate": "Too many attempts. Please try again in a while.",
+   "generic": "Could not submit. Please try again, or email {email}."
+  },
+  "successPlain": {
+   "title": "Application received.",
+   "body": "Thanks. A confirmation is on its way to your email. A founder will read your application and write to you there."
+  }
+ },
+ "data": {
+  "retentionMonths": 12,
+  "privacyNote": "We use your details only to consider your application. We keep it for up to 12 months, or delete it sooner if you ask."
+ }
+}

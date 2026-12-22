@@ -11,6 +11,7 @@ const SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explic
 
 interface Turnstile {
   render(el: HTMLElement, opts: Record<string, unknown>): string;
+  reset(id: string): void;
 }
 declare global {
   interface Window {
@@ -35,6 +36,8 @@ const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 export const turnstileReady = (key: string) =>
   key !== '' && !key.startsWith('[') && !LOCAL.test(location.hostname);
 
+const widgets = new WeakMap<HTMLFormElement, string>();
+
 export function initTurnstile(form: HTMLFormElement): void {
   const mount = form.querySelector<HTMLElement>('[data-turnstile]');
   const key = mount?.dataset['turnstile'] ?? '';
@@ -44,9 +47,18 @@ export function initTurnstile(form: HTMLFormElement): void {
     () => {
       void load().then((ts) => {
         if (ts && !mount.childElementCount)
-          ts.render(mount, { sitekey: key, appearance: 'interaction-only', size: 'flexible' });
+          widgets.set(
+            form,
+            ts.render(mount, { sitekey: key, appearance: 'interaction-only', size: 'flexible' }),
+          );
       });
     },
     { once: true },
   );
+}
+
+/** Cloudflare accepts a token once, so a form that failed to send needs a new one to try again. */
+export function resetTurnstile(form: HTMLFormElement): void {
+  const id = widgets.get(form);
+  if (id !== undefined) window.turnstile?.reset(id);
 }

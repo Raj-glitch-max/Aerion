@@ -1,14 +1,23 @@
 /**
  * §14.3 Work data: PROJECTS from content/work.json plus a slug per project (from its title:
  * smile-dental, example-classes, align-physio, smile-dental-assistant), its CTA noun, and the
- * case-study copy. Only Smile Dental has written case-study copy (design/CaseStudy.dc.html). The
- * other concepts have none, so their pages leave the reading sections out instead of showing
- * placeholders (AERION_FINAL_ANSWERS.md rule 1, D-097).
+ * case-study copy. Only Smile Dental has written case-study copy. The other concepts have none, so
+ * their pages leave the reading sections out instead of showing placeholders.
  */
 import work from '../../content/work.json' with { type: 'json' };
 import { slug } from '../lib/format';
 
 export type Project = (typeof work.PROJECTS)[number];
+/** the /work H1: text, the serif accent, text */
+export const WORK_HERO = work.HERO;
+
+/** A case study H1: "Name." or "Name, *the rest.*", the part after the first comma as the accent. */
+export const caseHeadline = (title: string) => {
+  const [head, ...tail] = title.split(', ');
+  return tail.length
+    ? { h1a: `${head}, `, h1acc: `${tail.join(', ')}.`, h1b: '' }
+    : { h1a: `${head}.`, h1acc: '', h1b: '' };
+};
 export const FILTERS = work.FILTERS;
 
 export interface Flow {
@@ -19,6 +28,8 @@ export interface Flow {
 }
 export interface CaseStudy {
   tags: string[];
+  /** the meta description: only what this page shows */
+  desc: string;
   lead: string;
   noun: string;
   /** reading sections: only where written copy exists */
@@ -46,7 +57,8 @@ const SMILE_FLOW: Flow = {
 
 const SMILE: CaseStudy = {
   tags: ['CONCEPT PROJECT', 'CLINIC', 'WHATSAPP BOOKING'],
-  lead: 'A two-doctor dental clinic we invented to show what a 7-day Clinic Growth Kit looks like, end to end.',
+  desc: 'Smile Dental, a clinic concept build by AERION: the website next to a typical starting point, and the WhatsApp booking flow. It is not a real client.',
+  lead: "A two-doctor dental clinic we invented to show what a clinic's website, Google profile and WhatsApp booking look like together, end to end.",
   noun: 'clinic',
   business:
     'Smile Dental is a concept: two dentists, one chair each, a receptionist, and a street-facing clinic. Most patients live within three kilometres and find a dentist by searching on their phone.',
@@ -63,21 +75,37 @@ const SMILE: CaseStudy = {
   flow: SMILE_FLOW,
 };
 
+/** "a clinic", "an institute" */
+const article = (noun: string) => `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
+
 /** a concept without written case-study copy: its lead says only what the concept is */
-const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
+const concept = (tags: string[], noun: string, what: string, desc: string): CaseStudy => ({
   tags,
-  lead: `A ${what} we invented to show what the AERION kit looks like for a ${noun}.`,
+  desc,
+  lead: `A ${what} we invented to show what ${article(noun)}'s website, Google profile and WhatsApp booking look like together.`,
   noun,
 });
 
 /** case-study copy by project title */
 const CASES: Record<string, CaseStudy> = {
   'Smile Dental': SMILE,
-  'Example Classes': concept(['CONCEPT PROJECT', 'COACHING'], 'institute', 'coaching institute'),
-  'Align Physio': concept(['CONCEPT PROJECT', 'PHYSIOTHERAPY'], 'clinic', 'physiotherapy clinic'),
+  'Example Classes': concept(
+    ['CONCEPT PROJECT', 'COACHING'],
+    'institute',
+    'coaching institute',
+    'Example Classes, a coaching concept build by AERION: the website next to a typical starting point, and the stack behind it. It is not a real client.',
+  ),
+  'Align Physio': concept(
+    ['CONCEPT PROJECT', 'PHYSIOTHERAPY'],
+    'clinic',
+    'physiotherapy clinic',
+    'Align Physio, a physiotherapy concept build by AERION: the website next to a typical starting point, and the stack behind it. Not a real client.',
+  ),
   'Smile Dental assistant': {
-    ...concept(['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'], 'business', 'WhatsApp assistant'),
+    tags: ['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'],
+    desc: 'Smile Dental assistant, a WhatsApp concept build by AERION: a booking from the first message to the confirmed slot. It is not a real client.',
     lead: 'The WhatsApp assistant from the Smile Dental concept: it books, reminds and asks for reviews.',
+    noun: 'business',
     flow: SMILE_FLOW,
   },
 };

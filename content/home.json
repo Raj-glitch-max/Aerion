@@ -1,4 +1,11 @@
 {
+  "HERO": {
+    "eyebrow": "Websites · Google profile · WhatsApp booking",
+    "h1a": "Get found.",
+    "h1b": "Get ",
+    "acc": "booked.",
+    "h1c": ""
+  },
   "BOT": {
     "en": {
       "hi": "Namaste! Welcome to Smile Dental (concept). How can I help?",
@@ -155,7 +162,7 @@
         "WhatsApp booking and reminders",
         "Review requests after each visit"
       ],
-      "link": "See the clinic kit →",
+      "link": "See clinics →",
       "mockTag": "Clinic concept",
       "mockH": "Book a visit with Dr. Mehta",
       "rows": [
@@ -182,7 +189,7 @@
         "Demo-class booking on WhatsApp",
         "Fee reminders"
       ],
-      "link": "See the coaching kit →",
+      "link": "See coaching institutes →",
       "mockTag": "Coaching concept",
       "mockH": "JEE 2028 batches, now open",
       "rows": [
@@ -256,54 +263,14 @@
       "mockCta": "Get a quote"
     }
   ],
-  "PLANS": {
-    "clinic": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Clinic Growth Kit",
-        "5–7 pages, doctor profiles, Google profile optimised, WhatsApp booking + reminders, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Clinic Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ],
-    "coaching": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Coaching Growth Kit",
-        "5–7 pages, course and batch pages, Google profile optimised, demo-class booking + fee reminders, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Coaching Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ],
-    "other": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Growth Kit",
-        "5–7 pages, Google profile optimised, WhatsApp enquiries + follow-ups, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ]
-  },
   "FAQ": [
     [
       "How much does it cost?",
-      "Packages start at ₹9,999. Most clinics choose the Growth Kit at ₹21,999. The price is fixed and written before we start."
+      "It depends on what your business needs, so we scope every project individually. After a free audit we send a written proposal with the scope, the timeline and the fees. You see it before anything starts."
+    ],
+    [
+      "How long does it take?",
+      "It depends on the scope and on how quickly we get your content and photos. The proposal gives you a timeline."
     ],
     [
       "Do I own the website?",
@@ -315,11 +282,11 @@
     ],
     [
       "Can the website and WhatsApp assistant work in Marathi or Hindi?",
-      "Yes. Growth Plus includes Marathi and Hindi pages, and the assistant can answer in all three."
+      "Yes. The website can have Marathi and Hindi pages, and the assistant can answer in English, Marathi and Hindi. We confirm the languages you need when we scope the project."
     ],
     [
       "What does WhatsApp automation cost to run?",
-      "Meta charges per message; a reminder costs around 12 paise plus GST at its current India rate."
+      "Meta, which runs WhatsApp, charges businesses for some message types, depending on the type and how many you send. We estimate it for your business in the proposal."
     ],
     [
       "Do you store patient or student data?",
@@ -327,7 +294,7 @@
     ],
     [
       "What if I'm not happy?",
-      "You review the site once before launch and we fix what's in scope. The balance is due only when you approve the launch."
+      "You review the site once before launch and we fix what is in scope. You approve the launch only when you are happy with it."
     ],
     [
       "Where do you work?",

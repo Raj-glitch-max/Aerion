@@ -1,0 +1,9 @@
+---
+/** Release 2 §3.3: an application without a role, for people who want to work with us anyway. */
+import ApplyPage from '../../components/careers/ApplyPage.astro';
+import careers from '@content/careers.json' with { type: 'json' };
+
+const { slug, title, summary, description } = careers.openApplication;
+---
+
+<ApplyPage slug={slug} title={title} summary={summary} description={description} />

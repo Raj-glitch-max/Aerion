@@ -1,6 +1,5 @@
 ---
-import { professionalServiceLd } from '../data/seo';
-/** §12 Homepage: 14 sections. Copy from content/home.json; inline headings follow the design. */
+/** §12 Homepage: 13 sections. Copy from content/home.json; inline headings follow the design. */
 import Base from '../layouts/Base.astro';
 import '../styles/maquette.css';
 import '../styles/home.css';
@@ -8,12 +7,11 @@ import Hero from '../components/sections/home/Hero.astro';
 import Promises from '../components/sections/home/Promises.astro';
 import Problem from '../components/sections/home/Problem.astro';
 import Story from '../components/sections/Story.astro';
-import Kit from '../components/sections/home/Kit.astro';
+import Setup from '../components/sections/home/Setup.astro';
 import Who from '../components/sections/home/Who.astro';
 import BotDemo from '../components/sections/home/BotDemo.astro';
 import How from '../components/sections/home/How.astro';
 import Work from '../components/sections/home/Work.astro';
-import PricingTeaser from '../components/sections/home/PricingTeaser.astro';
 import Founders from '../components/sections/home/Founders.astro';
 import Faq from '../components/sections/home/Faq.astro';
 import FinalCta from '../components/sections/home/FinalCta.astro';
@@ -46,27 +44,25 @@ const story = {
 ---
 
 <Base
-  ld={[professionalServiceLd('/')]}
   page="home"
   deva
-  title="AERION — Websites & WhatsApp Booking for Clinics and Coaching Institutes"
+  title="AERION — Websites, Google Profiles & WhatsApp Booking"
   description="We build your website, set up your Google Business Profile and automate WhatsApp bookings and reminders for clinics and coaching institutes across India."
-  footerIndex={{ n: 14, total: 14 }}
+  footerIndex={{ n: 13, total: 13 }}
 >
   <Hero />
   <Promises />
   <Problem />
-  <Story n={4} total={14} label="HOW A CLINIC GETS BOOKED" steps={steps} data={story}>
+  <Story n={4} total={13} label="HOW A CLINIC GETS BOOKED" steps={steps} data={story}>
     <Fragment slot="title">
       From invisible to <span class="sr">booked</span>, in five moments.
     </Fragment>
   </Story>
-  <Kit />
+  <Setup />
   <Who />
   <BotDemo />
   <How />
   <Work />
-  <PricingTeaser />
   <Founders />
   <Faq />
   <FinalCta />

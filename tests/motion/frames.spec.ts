@@ -2,7 +2,7 @@
  * MP §11 frames.spec (smoothness): record rAF deltas while the wheel scrolls 40px every 16ms,
  * per segment (whole page, pinned story, Work track, configurator, exploded view). Drop the
  * first 30 frames; p95 ≤ 25ms and max ≤ 100ms, median of three runs. Results are written to
- * docs/PERF_BASELINE.md, one table per viewport. Throttle: see THROTTLE below and D-108.
+ * test-results/perf-baseline.md, one table per viewport. Throttle: see THROTTLE below and D-108.
  */
 import { test, expect, type Page } from '@playwright/test';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
@@ -14,9 +14,8 @@ type Seg = { page: string; name: string; from: string; px: number };
 const SEGMENTS: Seg[] = [
   { page: '/', name: 'Home, whole page', from: 'body', px: 0 },
   { page: '/', name: 'Home 04 pinned story', from: '[data-story]', px: 3200 },
-  { page: '/', name: 'Home 05 exploded view', from: '#kit', px: 900 },
+  { page: '/', name: 'Home 05 exploded view', from: '#setup', px: 900 },
   { page: '/', name: 'Home 09 Work track', from: '#work', px: 2400 },
-  { page: '/pricing', name: 'Pricing configurator', from: '#quote', px: 1600 },
 ];
 
 async function run(page: Page, seg: Seg): Promise<{ p95: number; max: number; n: number }> {
@@ -96,7 +95,7 @@ test.describe('frames', () => {
   }
   // One table per viewport, each from that viewport's last run (MP §11: both are gates)
   test.afterAll(() => {
-    const file = 'docs/PERF_BASELINE.md';
+    const file = 'test-results/perf-baseline.md';
     const head = existsSync(file) ? (readFileSync(file, 'utf8').split('\n## Frames')[0] ?? '') : '';
     const day = new Date().toISOString().slice(0, 10);
     const tables = VIEWS.filter((v) => existsSync(outFor(v))).map((v) => {

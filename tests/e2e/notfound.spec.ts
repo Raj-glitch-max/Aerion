@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Phase 10e: /404 (§14.7, §10.4, §8.18).
+// /404 (§14.7, §10.4, §8.18).
 
 test('unknown URLs get status 404, noindex and the 404 page (§14.7)', async ({ page }) => {
   const res = await page.goto('/this/does-not-exist');
@@ -13,9 +13,9 @@ test('unknown URLs get status 404, noindex and the 404 page (§14.7)', async ({ 
   const btns = page.locator('.nf-btns a');
   await expect(btns).toHaveCount(3);
   await expect(btns.nth(0)).toHaveAttribute('href', '/');
-  await expect(btns.nth(1)).toHaveAttribute('href', '/pricing');
+  await expect(btns.nth(1)).toHaveAttribute('href', '/work');
   await expect(btns.nth(2)).toHaveAttribute('href', '/contact'); // FA §4
-  await expect(btns).toHaveText(['Home', 'Pricing', 'Contact']);
+  await expect(btns).toHaveText(['Home', 'Work', 'Contact']);
 });
 
 test('lockup-only nav: no links, no CTAs, no menu, no action bar', async ({ page }) => {

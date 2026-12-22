@@ -11,7 +11,6 @@ export const DIST = 'dist/client';
 /** Every page a visitor can reach (the sitemap set plus the 404). */
 export const PAGES = [
   '/',
-  '/pricing',
   '/clinics',
   '/coaching-institutes',
   '/whatsapp-automation',
@@ -22,6 +21,8 @@ export const PAGES = [
   '/work/smile-dental-assistant',
   '/free-audit',
   '/about',
+  '/careers',
+  '/careers/open-application',
   '/contact',
   '/privacy',
   '/terms',

@@ -1,53 +1,64 @@
 /**
- * §18 SEO data. `SITE_URL` stays a reserved `.example` host until the founders confirm the
- * production domain (LAUNCH_CHECKLIST); astro.config.mjs reads it for `site`.
+ * §18 SEO data. Every absolute URL comes from `SITE_URL` (src/lib/site.ts, Release 2 §4.1).
  */
-import pricing from '@content/pricing.json' with { type: 'json' };
 import founders from '@content/founders.json' with { type: 'json' };
-import { EMAIL } from '../lib/site';
+import { isoDay, type RoleData, type RoleType } from '../lib/careers';
+import { careersEmail, contactEmail } from '../lib/emails';
+import { SITE_URL, abs } from '../lib/site';
 
-export const SITE_URL = 'https://aerion.example';
-
-export const abs = (path: string) => new URL(path, SITE_URL).href.replace(/\/$/, '');
-/** og image slug for a path: / → home, /work/smile-dental → work-smile-dental */
-export const ogSlug = (path: string) =>
-  path === '/' || path === '' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-');
+export { SITE_URL, abs };
 
 type Ld = Record<string, unknown>;
 const ctx = 'https://schema.org';
 /** FA §1.3: all of India, remotely */
 const areaServed = { '@type': 'Country', name: 'India' };
-const founder = founders.founders.map((f) => ({ '@type': 'Person', name: f.name }));
+/** Release 2 §4.4: each founder by name and job title only */
+const founder = founders.founders.map((f) => ({
+  '@type': 'Person',
+  name: f.name,
+  jobTitle: f.designation,
+}));
 
-/** On every page (§18). Never a legalName with a company-type suffix (§0.3). */
-export const organizationLd = (): Ld => ({
+const contactPoint = (contactType: string, email: string): Ld => ({
+  '@type': 'ContactPoint',
+  contactType,
+  email,
+  areaServed,
+});
+
+/**
+ * On every page (§18). Never a legalName with a company-type suffix (§0.3). The business email
+ * and its customer-service contact point only once the email is set (Release 2 §5.1); the careers
+ * address on /careers (§3.7).
+ */
+export const organizationLd = (recruiting = false): Ld => ({
   '@context': ctx,
   '@type': 'Organization',
   '@id': `${SITE_URL}/#org`,
   name: 'AERION',
-  url: SITE_URL,
-  logo: `${SITE_URL}/icon-512.png`,
+  url: abs('/'),
+  logo: abs('/icon-512.png'),
   founder,
-  email: EMAIL,
+  ...(contactEmail ? { email: contactEmail } : {}),
+  ...(contactEmail || recruiting
+    ? {
+        contactPoint: [
+          ...(contactEmail ? [contactPoint('customer service', contactEmail)] : []),
+          ...(recruiting ? [contactPoint('recruitment', careersEmail)] : []),
+        ],
+      }
+    : {}),
   areaServed,
 });
 
-const prices = pricing.BASE;
-const priceRange = `₹${Math.min(...prices).toLocaleString('en-IN')}–₹${Math.max(...prices).toLocaleString('en-IN')}`;
-
-/** Home and verticals (§18): no address, telephone or opening hours (FA §5). */
-export const professionalServiceLd = (path: string): Ld => ({
+/** Release 2 §4.4: the site itself, published by the Organization; on every page beside it */
+export const websiteLd = (): Ld => ({
   '@context': ctx,
-  '@type': 'ProfessionalService',
-  '@id': `${SITE_URL}/#service`,
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
   name: 'AERION',
-  url: abs(path),
-  image: `${SITE_URL}/og/home.png`,
-  parentOrganization: { '@id': `${SITE_URL}/#org` },
-  founder,
-  email: EMAIL,
-  priceRange,
-  areaServed,
+  url: abs('/'),
+  publisher: { '@id': `${SITE_URL}/#org` },
 });
 
 /** About (§18): one Person per founder, name and job title from content/founders.json */
@@ -60,21 +71,36 @@ export const foundersLd = (): Ld[] =>
     worksFor: { '@id': `${SITE_URL}/#org` },
   }));
 
-/** Pricing (§18): one Service with an Offer per package; prices from pricing.json. */
-export const pricingLd = (): Ld => ({
+const EMPLOYMENT: Record<RoleType, string> = {
+  'Full-time': 'FULL_TIME',
+  'Part-time': 'PART_TIME',
+  Internship: 'INTERN',
+  Contract: 'CONTRACTOR',
+};
+/**
+ * Release 2 §3.7: a published role, on its own page, for job search engines. No salary and no
+ * address: the work is remote, from anywhere in India. The Worker's list of open roles is read
+ * from here too (src/integrations/roles.mjs).
+ */
+export const jobPostingLd = (slug: string, role: RoleData, html: string): Ld => ({
   '@context': ctx,
-  '@type': 'Service',
-  name: 'Websites, Google Business Profile and WhatsApp booking',
-  provider: { '@id': `${SITE_URL}/#org` },
-  areaServed,
-  url: abs('/pricing'),
-  offers: pricing.NAMES.other.map((name, i) => ({
-    '@type': 'Offer',
-    name,
-    price: prices[i],
-    priceCurrency: 'INR',
-    url: abs('/pricing'),
-  })),
+  '@type': 'JobPosting',
+  title: role.title,
+  description: html,
+  identifier: { '@type': 'PropertyValue', name: 'AERION', value: slug },
+  datePosted: isoDay(role.posted),
+  // open through its closing day in India
+  ...(role.closes ? { validThrough: `${isoDay(role.closes)}T23:59:59+05:30` } : {}),
+  employmentType: EMPLOYMENT[role.type],
+  hiringOrganization: {
+    '@type': 'Organization',
+    name: 'AERION',
+    sameAs: SITE_URL,
+    logo: abs('/icon-512.png'),
+  },
+  jobLocationType: 'TELECOMMUTE',
+  applicantLocationRequirements: areaServed,
+  directApply: true,
 });
 
 const plain = (html: string) =>

@@ -1,8 +1,8 @@
 {
-  "_note": "Copy and switches for the motion-polish features in AERION_MOTION_POLISH.md. Every string here is final. Nothing is a placeholder.",
+  "_note": "Copy and switches for the motion features. Every string here is final.",
   "WHO_STYLE": "accordion",
   "EXPLODED": {
-    "aria": "Exploded view of the AERION kit: the website on top, the Google profile in the middle and WhatsApp booking at the bottom.",
+    "aria": "Exploded view of what AERION sets up: the website on top, the Google profile in the middle and WhatsApp booking at the bottom.",
     "tag": "ILLUSTRATIVE",
     "layers": [
       {
@@ -62,7 +62,6 @@
     "calls": [
       "form_success",
       "copy_email",
-      "email_quote_click",
       "bot_booking_confirmed",
       "pin_landing"
     ]
@@ -71,8 +70,6 @@
     "marqueePause": "Pause",
     "marqueePlay": "Play",
     "copyEmail": "Copy email address",
-    "copied": "Copied",
-    "sheetOpen": "Show quote details",
-    "sheetClose": "Hide quote details"
+    "copied": "Copied"
   }
 }

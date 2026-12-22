@@ -15,7 +15,7 @@ import ConceptSite from '../../components/work/ConceptSite.astro';
 import BeforeAfter from '../../components/work/BeforeAfter.astro';
 import polish from '@content/polish.json';
 import CtaBand from '../../components/sections/CtaBand.astro';
-import { PROJECTS, type WorkProject } from '../../data/work';
+import { PROJECTS, caseHeadline, type WorkProject } from '../../data/work';
 import '../../styles/work.css';
 
 export function getStaticPaths() {
@@ -37,7 +37,7 @@ const { p, prev, next } = Astro.props;
 const cs = p.cs;
 /** MP §6.2: between "The problem" and "What we built" where written, else after the hero shot */
 const ba = polish.BEFORE_AFTER.appliesTo.includes(p.slug);
-const [head, ...tail] = p.title.split(', ');
+const h1 = caseHeadline(p.title);
 const total = cs.flow ? 2 : 1;
 const STACK = [
   ['Site', 'Astro · Cloudflare Pages'],
@@ -45,15 +45,9 @@ const STACK = [
   ['Data', 'Supabase · Google Sheets'],
   ['Messaging', 'WhatsApp Business Platform'],
 ] as const;
-// §18: 140–160 characters for every title length
-const descBase = `${p.title}: a ${p.vert.toLowerCase()} concept build by AERION, shown up close: the website, the stack and the WhatsApp booking flow.`;
-const desc =
-  descBase.length + 30 <= 160
-    ? `${descBase} It is not a real client.`
-    : `${descBase} Not a real client.`;
 ---
 
-<Base page="work" title={`${p.title} — AERION`} description={desc} ogType="article">
+<Base page="work" title={`${p.title} — AERION`} description={cs.desc}>
   <div class="cs">
     <header class="cs-head w">
       <a class="ln cs-back" href="/work" data-vt-key={`work:${p.slug}`}>
@@ -64,15 +58,8 @@ const desc =
           <Tag>{t}</Tag>
         ))}
       </div>
-      <h1 class="d1" id="cs-h1" data-split>
-        {tail.length ? (
-          <>
-            {head}, <span class="sr">{tail.join(', ')}.</span>
-          </>
-        ) : (
-          <>{head}.</>
-        )}
-      </h1>
+      <!-- prettier-ignore -->
+      <h1 class="d1" id="cs-h1" data-split>{h1.h1a}{h1.h1acc && <span class="sr">{h1.h1acc}</span>}{h1.h1b}</h1>
       <p class="lead cs-lead">
         {cs.lead} <strong>Not a real client.</strong>
       </p>

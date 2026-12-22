@@ -1,13 +1,21 @@
 /**
  * §17 AERION Worker: serves the static site (Workers static assets, dist/client) and handles
- * POST /api/audit, POST /api/contact and POST /api/e; the cron trigger runs the retention purge.
+ * POST /api/audit, POST /api/contact, POST /api/careers/apply and POST /api/e. Two crons (Release
+ * 2 §3.5): every 15 minutes unsent notifications are retried, and once a day expired rows are
+ * purged.
  *
  * Forms answer JSON when the client asks for it (`Accept: application/json`, the §8.13 morph):
  * `200 {ok:true}`, `400 {field, message}`, `429`, `500`. A native no-JS POST gets a 303 back to
  * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
  */
+import { handleApply, purgeApplications } from './careers';
 import type { Ctx, Env, Fetch } from './env';
-import { insert, notify, purge, verifyTurnstile } from './services';
+import { json, redirect, wantsJson } from './http';
+import { relayMailer } from './mail/relay';
+import { deliver, type NoticeTable } from './notify';
+import { retryNotices } from './retry';
+import { ROLES } from './roles.generated';
+import { insert, purge, verifyTurnstile } from './services';
 import { SOURCES, validateAudit, validateContact, type Fields, type Invalid } from './validate';
 import { cleanEvent } from './events';
 
@@ -15,14 +23,9 @@ const DAY = 86_400_000;
 /** event rows hold no personal data; kept 13 months for year-on-year comparison (D-095) */
 const EVENT_DAYS = 395;
 const HONEYPOT = 'company_site';
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  });
-const redirect = (to: string) =>
-  new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
+/** the `triggers.crons` in wrangler.jsonc, one per job */
+export const CRON_RETRY = '*/15 * * * *';
+export const CRON_PURGE = '0 3 * * *';
 
 async function readFields(req: Request): Promise<Fields | null> {
   const ct = req.headers.get('Content-Type') ?? '';
@@ -51,24 +54,20 @@ const deleteAfter = (env: Env, now: Date) => {
 };
 
 interface FormSpec {
-  table: string;
+  table: NoticeTable;
   anchor: string;
   validate: (f: Fields) => { ok: true; row: object } | Invalid;
-  subject: (row: Record<string, unknown>) => string;
 }
 const FORMS: Record<string, FormSpec> = {
   '/api/audit': {
     table: 'audit_requests',
     anchor: 'audit',
     validate: validateAudit,
-    subject: (r) =>
-      `Audit request: ${String(r['biz'])} (${String(r['type'])}, ${String(r['city'])})`,
   },
   '/api/contact': {
     table: 'contact_messages',
     anchor: 'contact',
     validate: validateContact,
-    subject: (r) => `Message from ${String(r['name'])}`,
   },
 };
 
@@ -81,13 +80,13 @@ export async function handleForm(
 ): Promise<Response> {
   const spec = FORMS[new URL(req.url).pathname];
   if (!spec) return json(404, { ok: false });
-  const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
+  const script = wantsJson(req);
   const fields = await readFields(req);
   const page = SOURCES[typeof fields?.['source'] === 'string' ? fields['source'] : ''] ?? '/';
   const back = (q: string) =>
     redirect(`${page}?${q}#${spec.anchor}-${q.startsWith('sent') ? 'sent' : 'error'}`);
   const fail = (status: number, field: string, message: string) =>
-    wantsJson
+    script
       ? json(status, { ok: false, field, message })
       : back(`error=${encodeURIComponent(field)}`);
 
@@ -101,7 +100,7 @@ export async function handleForm(
   }
   // honeypot: bots that fill it get a normal-looking success and nothing is stored
   if (typeof fields[HONEYPOT] === 'string' && fields[HONEYPOT] !== '') {
-    return wantsJson ? json(200, { ok: true }) : back('sent=1');
+    return script ? json(200, { ok: true }) : back('sent=1');
   }
 
   const v = spec.validate(fields);
@@ -114,16 +113,22 @@ export async function handleForm(
     if (!env.TURNSTILE_SECRET) return fail(500, 'form', 'Not configured.');
     if (!(await verifyTurnstile(fetch, env.TURNSTILE_SECRET, token, ip)))
       return fail(400, 'form', 'Please try again.');
-  } else if (wantsJson && env.TURNSTILE_SECRET) {
+  } else if (script && env.TURNSTILE_SECRET) {
     return fail(400, 'form', 'Please try again.');
   } else {
     status = 'unverified';
   }
 
-  const row = { ...v.row, status, delete_after: deleteAfter(env, now) };
+  // saved first, then mailed after the reply: a mail failure is recorded on the row, never shown
+  const row = {
+    ...v.row,
+    id: crypto.randomUUID(),
+    status,
+    delete_after: deleteAfter(env, now),
+  };
   if (!(await insert(fetch, env, spec.table, row))) return fail(500, 'form', 'Could not save.');
-  ctx.waitUntil(notify(fetch, env, spec.subject(row), JSON.stringify(v.row, null, 2)));
-  return wantsJson ? json(200, { ok: true }) : back('sent=1');
+  ctx.waitUntil(deliver(fetch, env, relayMailer(fetch, env), spec.table, row, now));
+  return script ? json(200, { ok: true }) : back('sent=1');
 }
 
 export async function handleEvent(
@@ -154,12 +159,21 @@ export default {
     if (pathname.startsWith('/api/')) {
       if (req.method !== 'POST') return json(405, { ok: false });
       const f: Fetch = (i, init) => fetch(i, init);
-      if (pathname === '/api/e') return handleEvent(req, env, f, new Date());
-      return handleForm(req, env, ctx, f, new Date());
+      const now = new Date();
+      if (pathname === '/api/e') return handleEvent(req, env, f, now);
+      if (pathname === '/api/careers/apply')
+        return handleApply(req, env, ctx, f, relayMailer(f, env), now, ROLES);
+      return handleForm(req, env, ctx, f, now);
     }
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
   },
-  async scheduled(_c: unknown, env: Env, ctx: Ctx): Promise<void> {
-    ctx.waitUntil(purge((i, init) => fetch(i, init), env, new Date()));
+  async scheduled(job: { cron: string }, env: Env, ctx: Ctx): Promise<void> {
+    const f: Fetch = (i, init) => fetch(i, init);
+    const now = new Date();
+    if (job.cron === CRON_RETRY) ctx.waitUntil(retryNotices(f, env, relayMailer(f, env), now));
+    if (job.cron === CRON_PURGE) {
+      ctx.waitUntil(purge(f, env, now));
+      ctx.waitUntil(purgeApplications(f, env, now));
+    }
   },
 };

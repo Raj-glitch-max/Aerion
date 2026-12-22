@@ -1,32 +1,31 @@
 import { test, expect } from '@playwright/test';
 import founders from '../../content/founders.json' with { type: 'json' };
 import home from '../../content/home.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// §12 homepage, static (Phase 4). Interactions that Phase 5 animates are only checked for their
-// static, no-motion state here.
+// §12 homepage, static. The animated parts are checked here in their no-motion state only.
 test.describe('homepage structure', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('14 section indexes in order, one h1, ids for every anchor', async ({ page }) => {
+  test('13 section indexes in order, one h1, ids for every anchor', async ({ page }) => {
     await page.goto('/');
     const idx = await page
       .locator('.idx > span:first-of-type, .idx > span:first-child')
       .allTextContents();
-    const nums = idx.map((t) => t.trim()).filter((t) => /^\d\d \/ 14$/.test(t));
+    const nums = idx.map((t) => t.trim()).filter((t) => /^\d\d \/ 13$/.test(t));
     expect(nums).toEqual(
-      Array.from({ length: 14 }, (_, i) => `${String(i + 1).padStart(2, '0')} / 14`),
+      Array.from({ length: 13 }, (_, i) => `${String(i + 1).padStart(2, '0')} / 13`),
     );
     await expect(page.locator('h1')).toHaveCount(1);
     for (const id of [
       'top',
       'problem',
       'story',
-      'kit',
+      'setup',
       'for',
       'demo',
       'how',
       'work',
-      'pricing',
       'founders',
       'faq',
       'audit',
@@ -55,7 +54,7 @@ test.describe('homepage structure', () => {
     await page.goto('/');
     await expect(page.locator('#work .tag')).toHaveCount(home.WORK.length);
     await expect(page.locator('#work')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
-    await expect(page.locator('#kit')).toContainText('All numbers are sample');
+    await expect(page.locator('#setup')).toContainText('All numbers are sample');
     await expect(page.locator('#demo')).toContainText('CONCEPT');
     // founders from founders.json, line verbatim
     for (const f of founders.founders) {
@@ -74,7 +73,7 @@ test.describe('homepage structure', () => {
     // hero and demo buttons (FA §4)
     await expect(page.locator('.h-btns').first().locator('a')).toHaveText([
       /Get a free audit/,
-      'See pricing',
+      'See how it works',
     ]);
     const body = await page.locator('body').innerText();
     expect(body).not.toMatch(/Pvt\.? Ltd|LLP|Chat on WhatsApp|Book a call/);
@@ -86,20 +85,11 @@ test.describe('homepage structure', () => {
     await expect(f.locator('input[name="email"]')).toHaveAttribute('type', 'email');
     await expect(f.locator('input[name="city"]')).toHaveValue('');
     await expect(f.locator('input[type="tel"]')).toHaveCount(0);
+    // Release 2 §5.1: the business email once it is set, until then the contact form
     await expect(page.locator('#audit .h-talk a')).toHaveAttribute(
       'href',
-      'mailto:careers.aerion@gmail.com',
+      contactEmail ? mailtoHref(contactEmail) : '/contact',
     );
-  });
-
-  test('pricing shows final rupee prices server-side and one recommended plan', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    const prices = await page.locator('#pricing .h-plan .ctr').allTextContents();
-    expect(prices).toEqual(['₹9,999', '₹21,999', '₹37,999']);
-    await expect(page.locator('#pricing .tag-rec')).toHaveCount(1);
-    await expect(page.locator('#pricing .is-rec')).toContainText('Clinic Growth Kit');
   });
 
   test('who-it-is-for tabs swap the browser mock', async ({ page }) => {
@@ -123,11 +113,11 @@ test.describe('homepage structure', () => {
     await expect(page.locator('#who-panel-1')).toContainText(tab1.h);
   });
 
-  test('kit preview toggle switches the browser to mobile width', async ({ page }) => {
+  test('setup preview toggle switches the browser to mobile width', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#kit').scrollIntoViewIfNeeded();
-    await page.locator('#kit').getByRole('button', { name: 'Mobile' }).click();
-    await expect(page.locator('#kit-browser')).toHaveClass(/is-mobile/);
+    await page.locator('#setup').scrollIntoViewIfNeeded();
+    await page.locator('#setup').getByRole('button', { name: 'Mobile' }).click();
+    await expect(page.locator('#setup-browser')).toHaveClass(/is-mobile/);
   });
 
   test('FAQPage JSON-LD lists every question', async ({ page }) => {
@@ -188,6 +178,42 @@ test.describe('homepage mobile', () => {
     await expect(page.locator('#audit form')).toBeVisible();
     await ctx.close();
   });
+});
+
+// §10.1, §15: the three labels of the phone maquette
+test('hero labels on phones stay apart, on screen and next to their beacons', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile', 'the phone maquette');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const width of [320, 375, 430, 600, 767]) {
+    await page.setViewportSize({ width, height: 844 });
+    const boxes = await page.locator('.mq-label').evaluateAll((els) =>
+      els.map((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        return { text: e.textContent?.trim(), left, right, top, bottom };
+      }),
+    );
+    expect(boxes).toHaveLength(3);
+    for (const [i, a] of boxes.entries()) {
+      expect(a.left, `${a.text} at ${width}`).toBeGreaterThanOrEqual(0);
+      expect(a.right, `${a.text} at ${width}`).toBeLessThanOrEqual(width);
+      for (const b of boxes.slice(i + 1)) {
+        const apart =
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        expect(apart, `${a.text} and ${b.text} at ${width}`).toBe(true);
+      }
+    }
+  }
+});
+
+test('the promises keep their distance from the row of businesses (§12.2)', async ({ page }) => {
+  await page.goto('/');
+  const gap = await page.evaluate(() => {
+    const row = document.querySelector('[data-marquee]')?.getBoundingClientRect();
+    const box = document.querySelector('.h-promises')?.getBoundingClientRect();
+    return row && box ? Math.round(box.top - row.bottom) : null;
+  });
+  expect(gap).toBe(32);
 });
 
 // §9.11 / §10.1 hero poster markup and the phone SVG (the WebGL checks live in hero3d.spec.ts)

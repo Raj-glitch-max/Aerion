@@ -1,5 +1,4 @@
-/* §14.2 /whatsapp-automation. Values follow design/WhatsAppAutomation.dc.html; the spec wins
-   where they differ (D-083). */
+/* §14.2 /whatsapp-automation */
 
 /* 01 Hero, night, 7/5 */
 .wa-hero {
@@ -102,6 +101,7 @@ html.motion .wa-pop {
   padding: 20px;
   border: 1px solid var(--line);
   background: var(--paper);
+  color: var(--ink);
 }
 .flow-node.is-core {
   border-color: var(--ink);
@@ -197,136 +197,36 @@ html.motion .wire-on {
   margin: 0;
 }
 
-/* 05 Running cost, 4/8 */
-.wa-cost .w,
+/* 05 What Meta charges, 4/8, plain text */
+.wa-meta .w {
+  align-items: start;
+}
 .wa-dont .w {
   align-items: center;
 }
-.wa-cost-l {
+.wa-meta-l {
   grid-column: 1 / 5;
   display: flex;
   flex-direction: column;
   gap: 24px;
   min-width: 0;
 }
-.wa-calc {
-  grid-column: 5 / 13;
+.wa-meta-r {
+  grid-column: 6 / 13;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
   min-width: 0;
-  padding: clamp(24px, 3vw, 40px);
-  background: var(--ink);
-  color: var(--on-night);
 }
-.wa-calc .eb {
-  color: var(--on-night-2);
+.wa-meta-r p {
+  margin: 0;
 }
-.wa-range-lab {
-  display: block;
+.wa-meta-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 500;
-}
-.wa-range-track {
-  position: relative;
-  padding-top: 40px;
-}
-.wa-bubble {
-  position: absolute;
-  top: 0;
-  left: calc(10px + var(--p, 0) * (100% - 20px));
-  padding: 4px 8px;
-  border: 1px solid var(--night-line);
-  font-size: 14px;
-  white-space: nowrap;
-  transform: translateX(-50%);
-}
-.wa-range input {
-  --fill: calc(10px + var(--p, 0) * (100% - 20px));
-  display: block;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
-}
-.wa-range input::-webkit-slider-runnable-track {
-  height: 1px;
-  background:
-    linear-gradient(var(--on-night), var(--on-night)) 0 0 / var(--fill) 100% no-repeat,
-    var(--night-line);
-}
-.wa-range input::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -9.5px;
-  border: 0;
-  border-radius: var(--r-circle);
-  background: var(--on-night);
-  appearance: none;
-}
-.wa-range input::-moz-range-track {
-  height: 1px;
-  background: var(--night-line);
-}
-.wa-range input::-moz-range-progress {
-  height: 1px;
-  background: var(--on-night);
-}
-.wa-range input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 0;
-  border-radius: var(--r-circle);
-  background: var(--on-night);
-}
-.wa-range input:focus-visible {
-  outline: 2px solid var(--signal);
-  outline-offset: 2px;
-}
-.wa-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--on-night-2);
-}
-.wa-break {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--night-line);
-  font-size: 13px;
-  color: var(--on-night-2);
-}
-.wa-break > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.wa-break dd {
-  margin: 0;
-}
-.wa-total {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.wa-total-v {
-  display: inline-block;
-  min-width: min(9ch, 100%);
-  font-size: clamp(56px, 6vw, 88px);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.wa-note {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--on-night-2);
 }
 
 /* 06 What we don't do, 7/5 */
@@ -374,79 +274,37 @@ html.motion .wire-on {
   line-height: 1.45;
 }
 
-/* 07 Packages */
-.wa-pk-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-}
-.wa-pk-link {
-  font-weight: 500;
-}
-.wa-pk-cols {
+/* 07 Just the assistant: one block, text left, ✓ list right */
+.wa-as-box {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--line);
 }
-.wa-pk-col {
+.wa-as-l {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: clamp(24px, 3vw, 32px);
+  align-items: flex-start;
+  gap: 24px;
 }
-.wa-pk-col + .wa-pk-col {
-  border-left: 1px solid var(--line);
-}
-.wa-pk-col.nt {
-  background: var(--ink);
-}
-.wa-pk-name {
+.wa-as-l p {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
-.wa-pk-price {
-  font-size: clamp(40px, 4.4vw, 60px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.wa-pk-meta {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.nt .wa-pk-meta {
-  color: var(--on-night-2);
-}
-.wa-pk-rows {
+.wa-as-rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wa-pk-rows li {
+.wa-as-rows li {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 0;
   border-top: 1px solid var(--line);
 }
-.nt .wa-pk-rows li {
-  border-color: var(--night-line);
-}
-.wa-pk-tick {
+.wa-as-tick {
   flex: none;
-}
-.nt .wa-pk-tick {
-  color: var(--signal);
-}
-.wa-pk-col .btn {
-  align-self: flex-start;
-  margin-top: auto;
 }
 
 @media (max-width: 1100px) {
@@ -475,12 +333,8 @@ html.motion .wire-on {
   .wire-v {
     display: block;
   }
-  .wa-pk-cols {
+  .wa-as-box {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .wa-pk-col + .wa-pk-col {
-    border-top: 1px solid var(--line);
-    border-left: 0;
   }
   .wa-hero-phone .ps {
     height: 520px;

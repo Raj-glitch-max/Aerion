@@ -5,13 +5,13 @@ import Marquee from '../../Marquee.astro';
 import Icon from '../../ui/Icon.astro';
 import home from '@content/home.json';
 const promises = [
-  { icon: 'clock', t: 'Live in 7 days' },
-  { icon: 'doc', t: 'Fixed price, written scope' },
+  { icon: 'clock', t: 'Free audit in 24 hours' },
+  { icon: 'doc', t: 'Scope in writing' },
   { icon: 'key', t: 'You own domain and code' },
 ] as const;
 ---
 
-<Section id="who-we-build-for" n={2} total={14} label="WHO WE BUILD FOR" wrap={false} class="h-mq">
+<Section id="who-we-build-for" n={2} total={13} label="WHO WE BUILD FOR" wrap={false} class="h-mq">
   <h2 class="visually-hidden">Who we build for</h2>
   <Marquee items={home.MQ} label="Who we build for" />
   <div class="w">

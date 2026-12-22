@@ -1,6 +1,6 @@
 {
-  "UPDATED": "21 December 2026",
-  "VERSION": "1.0",
+  "UPDATED": "22 December 2026",
+  "VERSION": "1.1",
   "DOCS": [
     {
       "key": "privacy",
@@ -10,13 +10,13 @@
         {
           "t": "Who we are",
           "body": [
-            "AERION is a founder-run business operated by Pranav Magar and Raj. It is not yet incorporated. You can reach us at careers.aerion@gmail.com or through the contact form."
+            "AERION is a founder-run business operated by Pranav Magar and Raj. It is not yet incorporated. You can reach us at {legalEmail} or through the contact form."
           ]
         },
         {
           "t": "What we collect",
           "body": [
-            "We collect only what you type into our forms, and basic visit counts.",
+            "We collect only what you send us through our forms, and basic visit counts.",
             "Our site analytics don't use cookies and record page visits and button clicks without personal data."
           ],
           "subs": [
@@ -31,6 +31,12 @@
               "body": [
                 "When we set up a WhatsApp assistant for a client, we handle booking details (a name, a phone number and an appointment time) on that client's behalf. The client decides what is collected and why. We don't store medical records."
               ]
+            },
+            {
+              "t": "From job applicants",
+              "body": [
+                "If you apply for a role, we collect your name, email address, a link to your work, the note you write and, if you choose to upload one, your resume. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask. To limit repeat applications we also store a code made from your IP address, not the address itself."
+              ]
             }
           ]
         },
@@ -43,13 +49,13 @@
         {
           "t": "Consent and withdrawing it",
           "body": [
-            "We contact you only because you asked us to, by submitting a form with the consent box ticked. You can withdraw consent at any time by emailing careers.aerion@gmail.com. Withdrawing is as easy as giving it, and we'll confirm when it's done."
+            "We contact you only because you asked us to, by submitting a form with the consent box ticked. You can withdraw consent at any time by emailing {legalEmail}. Withdrawing is as easy as giving it, and we'll confirm when it's done."
           ]
         },
         {
           "t": "Who we share it with",
           "body": [
-            "We use Cloudflare to host this site and to run our form endpoints and spam protection, Supabase to store form submissions in India (Mumbai), and an email service to tell us about new submissions. They process data for us. We don't sell your data or share it for advertising."
+            "We use Cloudflare to host this site and to run our form endpoints and spam protection, Supabase to store form submissions and uploaded resumes in India (Mumbai), and Google's Gmail to send us notifications about new submissions and to send you a confirmation when you apply for a role. They process data for us. We don't sell your data or share it for advertising."
           ]
         },
         {
@@ -61,13 +67,13 @@
         {
           "t": "Your rights",
           "body": [
-            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. Email careers.aerion@gmail.com and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
+            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. This includes applications and uploaded resumes. Email {legalEmail} and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
           ]
         },
         {
           "t": "Children's data",
           "body": [
-            "Our forms are for business owners, not children, and we don't knowingly collect data from anyone under 18. When a client's assistant handles data of anyone under 18, such as a coaching institute's students, we build it so that verifiable parental consent is collected first."
+            "Our forms are for business owners and job applicants, not children, and we don't knowingly collect data from anyone under 18. When a client's assistant handles data of anyone under 18, such as a coaching institute's students, we build it so that verifiable parental consent is collected first."
           ]
         },
         {
@@ -85,7 +91,7 @@
         {
           "t": "Grievance contact",
           "body": [
-            "Write to careers.aerion@gmail.com with the subject “Privacy grievance”. More detail is on the Grievance page."
+            "Write to {legalEmail} with the subject “Privacy grievance”. More detail is on the Grievance page."
           ]
         }
       ]
@@ -98,31 +104,31 @@
         {
           "t": "About these terms",
           "body": [
-            "These terms are between you and AERION, a founder-run business operated by Pranav Magar and Raj. They apply when you accept one of our written quotes."
+            "These terms are between you and AERION, a founder-run business operated by Pranav Magar and Raj. They apply when you accept a written proposal from us."
           ]
         },
         {
           "t": "Our services",
           "body": [
-            "We build websites, set up Google Business Profiles, automate WhatsApp booking, reminders and review requests, and offer monthly care plans. What you receive is the scope written in your quote."
+            "We build websites, set up Google Business Profiles, automate WhatsApp booking, reminders and review requests, and offer ongoing support. What you receive is the scope written in your proposal."
           ]
         },
         {
-          "t": "Quotes and scope",
+          "t": "Proposals and scope",
           "body": [
-            "Every project starts with a written quote that lists the scope and the price. If you ask for something outside that scope, we send a new written quote before we do it. We never invoice for work you haven't agreed."
+            "Every project starts with a written proposal that sets out the scope, the timeline and the fees. If you ask for something outside that scope, we send a new written proposal before we do it. We never invoice for work you haven't agreed."
           ]
         },
         {
           "t": "Payment",
           "body": [
-            "50% of the quoted price is due to start. The balance is due when you approve the launch."
+            "How and when you pay is set out in your proposal. We agree it with you before any work starts."
           ]
         },
         {
           "t": "Delivery and review",
           "body": [
-            "The timeline in your quote starts when we have the content and access we need from you. If we are waiting for you, the clock pauses until it arrives. You review the site once before launch and we fix what is in scope."
+            "The timeline in your proposal starts when we have the content and access we need from you. If we are waiting for you, the clock pauses until it arrives. You review the site once before launch and we fix what is in scope."
           ]
         },
         {
@@ -132,15 +138,15 @@
           ]
         },
         {
-          "t": "Care plans",
+          "t": "Ongoing support",
           "body": [
-            "Care plans are monthly, and what each one covers is listed on the Pricing page. Starter Presence requires a care plan for the first 6 months. Cancellation terms for a care plan are stated in your quote."
+            "If you ask us to keep your site and WhatsApp setup running after launch, what that covers, what it costs and how to end it is written in your proposal."
           ]
         },
         {
           "t": "Third-party costs",
           "body": [
-            "Domain renewals, Meta's per-message WhatsApp charges and any paid plugins are charged by those providers and are not part of our fixed price."
+            "Domain renewals, Meta's per-message WhatsApp charges and any paid plugins are charged by those providers and are separate from our fees."
           ]
         },
         {
@@ -169,33 +175,33 @@
       "title": "Refund and cancellation policy",
       "sections": [
         {
-          "t": "Advance payment",
+          "t": "Before you pay",
           "body": [
-            "The advance starts your project. It is stated in your quote together with the scope."
+            "Payment and refund terms are written into your proposal before you pay anything, so you know them in advance."
           ]
         },
         {
           "t": "Cancelling before or during the build",
           "body": [
-            "Refund terms for cancelling before the build starts, or while it is under way, are written into your quote before you pay anything, so you know them in advance."
+            "If you cancel before the build starts, or while it is under way, the refund terms in your proposal apply."
           ]
         },
         {
           "t": "After launch",
           "body": [
-            "You review the site once before launch, and we fix what is in scope. The balance is due only when you approve the launch. After launch, small text and photo changes are covered by your care plan's monthly updates, and new pages or features get a fixed quote first."
+            "You review the site once before launch, and we fix what is in scope. You approve the launch when you are happy with it. After launch, changes outside the original scope get a new written proposal first."
           ]
         },
         {
-          "t": "Care plans",
+          "t": "Ongoing support",
           "body": [
-            "Care plans are monthly. To stop one, email us. The notice period and any refund are stated in your quote."
+            "To stop ongoing support, email us. The notice period and any refund are stated in your proposal."
           ]
         },
         {
           "t": "How to request a refund",
           "body": [
-            "Email careers.aerion@gmail.com with your project name and the reason. We reply within one working day."
+            "Email {legalEmail} with your project name and the reason. We reply within one working day."
           ]
         }
       ]
@@ -208,7 +214,7 @@
         {
           "t": "Who to write to",
           "body": [
-            "Grievances about your data or our services can be sent to careers.aerion@gmail.com."
+            "Grievances about your data or our services can be sent to {legalEmail}."
           ]
         },
         {
