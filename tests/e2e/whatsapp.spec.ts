@@ -84,6 +84,7 @@ test('what Meta charges: words and a link, no rate or calculator (Release 2 §2.
   await expect(a).toHaveAttribute('href', META.href);
   await expect(a).toHaveAttribute('target', '_blank');
   await expect(a).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(a).toHaveAttribute('data-linkcheck', '');
   await expect(sec.locator('.wa-meta-r')).not.toContainText(/₹|\d/);
   await expect(page.locator('input[type="range"]')).toHaveCount(0);
 });
