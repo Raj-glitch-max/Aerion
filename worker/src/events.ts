@@ -9,8 +9,6 @@ export const EVENTS: Record<string, string[]> = {
   audit_form_submit: ['source_page', 'type'],
   bot_demo_start: ['lang', 'vertical'],
   bot_demo_complete: ['lang', 'vertical'],
-  configurator_quote_sent: ['pkg', 'total'],
-  pricing_toggle: ['vertical'],
   lang_switch: ['page', 'lang'],
   faq_open: ['page', 'index'],
   work_filter: ['filter'],
