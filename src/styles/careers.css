@@ -397,6 +397,11 @@
   gap: 16px;
   text-align: center;
 }
+/* the full width, so src/lib/ui/widows.ts can tell whether two words fit on one line */
+.car-done .h2,
+.car-applied-card .h2 {
+  width: 100%;
+}
 .car-done .h2:focus {
   outline: none;
 }
@@ -410,6 +415,7 @@
 }
 .car-applied {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 72svh;
   padding-block: clamp(48px, 6vw, 88px);
