@@ -45,15 +45,9 @@ const STACK = [
   ['Data', 'Supabase · Google Sheets'],
   ['Messaging', 'WhatsApp Business Platform'],
 ] as const;
-// §18: 140–160 characters for every title length
-const descBase = `${p.title}: a ${p.vert.toLowerCase()} concept build by AERION, shown up close: the website, the stack and the WhatsApp booking flow.`;
-const desc =
-  descBase.length + 30 <= 160
-    ? `${descBase} It is not a real client.`
-    : `${descBase} Not a real client.`;
 ---
 
-<Base page="work" title={`${p.title} — AERION`} description={desc}>
+<Base page="work" title={`${p.title} — AERION`} description={cs.desc}>
   <div class="cs">
     <header class="cs-head w">
       <a class="ln cs-back" href="/work" data-vt-key={`work:${p.slug}`}>

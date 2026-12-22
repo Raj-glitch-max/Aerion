@@ -29,6 +29,8 @@ export interface Flow {
 }
 export interface CaseStudy {
   tags: string[];
+  /** the meta description: only what this page shows */
+  desc: string;
   lead: string;
   noun: string;
   /** reading sections: only where written copy exists */
@@ -56,6 +58,7 @@ const SMILE_FLOW: Flow = {
 
 const SMILE: CaseStudy = {
   tags: ['CONCEPT PROJECT', 'CLINIC', 'WHATSAPP BOOKING'],
+  desc: 'Smile Dental, a clinic concept build by AERION: the website next to a typical starting point, and the WhatsApp booking flow. It is not a real client.',
   lead: "A two-doctor dental clinic we invented to show what a clinic's website, Google profile and WhatsApp booking look like together, end to end.",
   noun: 'clinic',
   business:
@@ -77,8 +80,9 @@ const SMILE: CaseStudy = {
 const article = (noun: string) => `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
 
 /** a concept without written case-study copy: its lead says only what the concept is */
-const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
+const concept = (tags: string[], noun: string, what: string, desc: string): CaseStudy => ({
   tags,
+  desc,
   lead: `A ${what} we invented to show what ${article(noun)}'s website, Google profile and WhatsApp booking look like together.`,
   noun,
 });
@@ -86,11 +90,23 @@ const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
 /** case-study copy by project title */
 const CASES: Record<string, CaseStudy> = {
   'Smile Dental': SMILE,
-  'Example Classes': concept(['CONCEPT PROJECT', 'COACHING'], 'institute', 'coaching institute'),
-  'Align Physio': concept(['CONCEPT PROJECT', 'PHYSIOTHERAPY'], 'clinic', 'physiotherapy clinic'),
+  'Example Classes': concept(
+    ['CONCEPT PROJECT', 'COACHING'],
+    'institute',
+    'coaching institute',
+    'Example Classes, a coaching concept build by AERION: the website next to a typical starting point, and the stack behind it. It is not a real client.',
+  ),
+  'Align Physio': concept(
+    ['CONCEPT PROJECT', 'PHYSIOTHERAPY'],
+    'clinic',
+    'physiotherapy clinic',
+    'Align Physio, a physiotherapy concept build by AERION: the website next to a typical starting point, and the stack behind it. Not a real client.',
+  ),
   'Smile Dental assistant': {
-    ...concept(['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'], 'business', 'WhatsApp assistant'),
+    tags: ['CONCEPT PROJECT', 'WHATSAPP AUTOMATION'],
+    desc: 'Smile Dental assistant, a WhatsApp concept build by AERION: a booking from the first message to the confirmed slot. It is not a real client.',
     lead: 'The WhatsApp assistant from the Smile Dental concept: it books, reminds and asks for reviews.',
+    noun: 'business',
     flow: SMILE_FLOW,
   },
 };
