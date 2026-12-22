@@ -6,8 +6,10 @@ import Section from '../../layout/Section.astro';
 import Button from '../../ui/Button.astro';
 import IsoMaquette from '../../maquette/IsoMaquette.astro';
 import poster from '../../../data/poster-labels.json';
+import home from '@content/home.json' with { type: 'json' };
 // 1×1 transparent GIF: phones (<768px) show the SVG and never download the poster
 const NONE = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const H = home.HERO;
 const ARIA =
   'Aerial model of a neighbourhood where local businesses light up as they are found and booked.';
 ---
@@ -18,9 +20,11 @@ const ARIA =
       Websites · Google profile · WhatsApp booking
     </p>
     <h1 class="d1" id="hero-h" data-split>
-      Get found.
+      {H.h1a}
       <br />
-      Get <span class="sr">booked.</span>
+      {H.h1b}
+      <span class="sr">{H.acc}</span>
+      {H.h1c}
     </h1>
     <p class="lead h-hero-lead">
       We build your website, set up your Google Business Profile and automate WhatsApp bookings and

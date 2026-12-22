@@ -1,4 +1,10 @@
 {
+  "HERO": {
+    "h1a": "Get found.",
+    "h1b": "Get ",
+    "acc": "booked.",
+    "h1c": ""
+  },
   "BOT": {
     "en": {
       "hi": "Namaste! Welcome to Smile Dental (concept). How can I help?",
