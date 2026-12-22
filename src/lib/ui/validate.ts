@@ -2,8 +2,7 @@
  * §7.11 Validation: on blur and on submit, never while typing. Errors go in the field's
  * `.err` element (linked by aria-describedby) and set aria-invalid. Messages: D-026.
  */
-/** a plain email check; the Worker validates again (§17.1: max 254, lower-cased) */
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_RE } from '../email-rule';
 
 export const MESSAGES = {
   required: 'Please fill this in.',
@@ -24,7 +23,7 @@ export function check(el: Control): string {
   if (
     el instanceof HTMLInputElement &&
     el.type === 'email' &&
-    (v.length > 254 || !EMAIL_RE.test(v))
+    (v.length > 254 || !EMAIL_RE.test(v)) // the Worker checks again (§17.1)
   ) {
     return MESSAGES.email;
   }

@@ -2,8 +2,8 @@
  * §17.1 / §17.2 server validation, mirroring the client (src/lib/ui/validate.ts). Pure: no I/O.
  * Returns the cleaned row or the first failing field with a message the client shows under it.
  */
-/** FA §5: a valid address, max 254, stored lower-cased */
-export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_RE } from '../../src/lib/email-rule';
+
 export const AUDIT_TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'] as const;
 export const MAPS_HOSTS = ['maps.app.goo.gl', 'goo.gl', 'google.com', 'maps.google.com'];
 export const TOPICS = ['', 'restaurants', 'services', 'whatsapp', 'website'];
@@ -32,7 +32,7 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const bad = (field: string, message: string): Invalid => ({ ok: false, field, message });
 const yes = (v: unknown) => v === true || v === 'on' || v === 'true' || v === '1';
 
-/** a trimmed, lower-cased address, or '' when it isn't one */
+/** FA §5: a trimmed, lower-cased address of at most 254 characters, or '' when it isn't one */
 export function email(v: string): string {
   const e = v.trim().toLowerCase();
   return e.length <= 254 && EMAIL_RE.test(e) ? e : '';

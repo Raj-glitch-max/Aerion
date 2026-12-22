@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 import type { Env, Fetch } from '../../worker/src/env';
 import { relayMailer } from '../../worker/src/mail/relay';
 import type { MailMessage } from '../../worker/src/mail/types';
+import { EMAIL_RE } from '../../src/lib/email-rule';
 
 // Release 2 §5.3: the Worker's mail client, checked with an injected fetch and against the real
 // relay script (ops/mail-relay/Code.gs) running on stand-ins for the Apps Script services.
@@ -131,8 +132,12 @@ function relayScript(props: Record<string, string>, quota = 100) {
   const doPost = context['doPost'] as (e: { postData: { contents: string } }) => string;
   const fetch: Fetch = async (_url, init) =>
     new Response(doPost({ postData: { contents: String(init?.body) } }));
-  return { sent, fetch };
+  return { sent, fetch, rule: String(context['EMAIL_RE']) };
 }
+
+test("the forms accept an address only if the relay does: one rule, the relay's", () => {
+  expect(String(EMAIL_RE)).toBe(relayScript({}).rule);
+});
 
 test('the relay script accepts what the Worker posts, and sends each id once', async () => {
   const relay = relayScript({ RELAY_SECRET: 'shh', ALLOWED_TO: 'founder@example.com' });

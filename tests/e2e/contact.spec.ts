@@ -63,6 +63,7 @@ test('email validation on the message form', async ({ page }) => {
     ['9876543210', false],
     ['not an email', false],
     ['a@b', false],
+    ['name@example.c', false],
   ] as const) {
     await field.fill(v);
     await field.blur();

@@ -61,6 +61,7 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     expect(email('a.b+c@clinic.co.in')).toBe('a.b+c@clinic.co.in');
     expect(email('9876543210')).toBe('');
     expect(email('a@b')).toBe('');
+    expect(email('name@example.c')).toBe('');
     expect(email(`${'x'.repeat(250)}@a.io`)).toBe('');
   });
 
