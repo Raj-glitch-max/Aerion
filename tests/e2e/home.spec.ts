@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import founders from '../../content/founders.json' with { type: 'json' };
 import home from '../../content/home.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
 // §12 homepage, static (Phase 4). Interactions that Phase 5 animates are only checked for their
 // static, no-motion state here.
@@ -85,9 +86,10 @@ test.describe('homepage structure', () => {
     await expect(f.locator('input[name="email"]')).toHaveAttribute('type', 'email');
     await expect(f.locator('input[name="city"]')).toHaveValue('');
     await expect(f.locator('input[type="tel"]')).toHaveCount(0);
+    // Release 2 §5.1: the business email once it is set, until then the contact form
     await expect(page.locator('#audit .h-talk a')).toHaveAttribute(
       'href',
-      'mailto:careers.aerion@gmail.com',
+      contactEmail ? mailtoHref(contactEmail) : '/contact',
     );
   });
 
