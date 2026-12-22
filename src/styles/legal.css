@@ -1,4 +1,4 @@
-/* §14.8 legal pages. Values from design/Legal.dc.html. */
+/* §14.8 legal pages */
 .lg {
   padding-top: clamp(40px, 5vw, 72px);
   padding-bottom: clamp(64px, 8vw, 104px);

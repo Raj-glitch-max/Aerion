@@ -40,7 +40,7 @@ export function motionGate(): void {
 /** The inline script body for <head>. */
 export const motionGateScript = `(${motionGate.toString()})();`;
 
-/** Call once the motion bundle has initialised (Phase 3, clock.ts). Clears the safety net. */
+/** Call once the motion bundle has initialised (clock.ts). Clears the safety net. */
 export function markMotionReady(): void {
   (window as Window & { __motionReady?: () => void }).__motionReady?.();
 }

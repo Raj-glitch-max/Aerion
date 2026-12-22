@@ -1,9 +1,8 @@
 /**
  * §14.3 Work data: PROJECTS from content/work.json plus a slug per project (from its title:
  * smile-dental, example-classes, align-physio, smile-dental-assistant), its CTA noun, and the
- * case-study copy. Only Smile Dental has written case-study copy (design/CaseStudy.dc.html). The
- * other concepts have none, so their pages leave the reading sections out instead of showing
- * placeholders (AERION_FINAL_ANSWERS.md rule 1, D-097).
+ * case-study copy. Only Smile Dental has written case-study copy. The other concepts have none, so
+ * their pages leave the reading sections out instead of showing placeholders.
  */
 import work from '../../content/work.json' with { type: 'json' };
 import { slug } from '../lib/format';

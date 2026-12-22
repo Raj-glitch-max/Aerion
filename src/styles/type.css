@@ -186,7 +186,7 @@ h2 {
   line-height: 1.65;
   color: var(--body-ink);
 }
-/* From design/Legal.dc.html: eyebrows and mono notes inside .doc keep their own size. */
+/* Eyebrows and mono notes inside .doc keep their own size. */
 .doc p.eb {
   margin: 0;
   font-size: 12px;

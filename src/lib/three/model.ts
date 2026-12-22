@@ -1,6 +1,6 @@
 /**
  * §9.1 One layout, two renderers. A pure port of the design's buildModel(): the same seeded
- * neighbourhood feeds the SVG maquettes (§10, build time) and the Three.js hero (§9, Phase 6).
+ * neighbourhood feeds the SVG maquettes (§10, build time) and the three.js hero (§9).
  * Calls to rnd() happen in exactly the design's order; changing it changes the layout.
  */
 export const COLS = 12;

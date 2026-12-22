@@ -1,7 +1,7 @@
 ---
 /**
- * /dev/kitchen-sink: every token, type style and (from Phase 2) component state, for review.
- * noindex, and excluded from the sitemap (Phase 12 filters /dev/). Not linked from the site.
+ * /dev/kitchen-sink: every token, type style and component state, for review.
+ * noindex, and left out of the sitemap. Not linked from the site.
  */
 import Base from '../../layouts/Base.astro';
 import home from '../../../content/home.json';
@@ -132,7 +132,7 @@ const tabs = home.TABS;
       <h1 data-split class="d1">
         Get found. Get <span class="sr">booked.</span>
       </h1>
-      <p class="lead">Every token and type style from spec §3 to §6. Components join in Phase 2.</p>
+      <p class="lead">Every token, type style and component state.</p>
       <p class="small ks-gate">
         Motion gate:{' '}
         <code class="mono" id="gate-state">

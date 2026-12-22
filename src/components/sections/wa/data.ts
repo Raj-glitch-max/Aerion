@@ -1,7 +1,4 @@
-/**
- * Copy for /whatsapp-automation that is not in content/whatsapp-automation.json, taken verbatim
- * from design/WhatsAppAutomation.dc.html (CLAUDE.md: copy missing from content comes from the design).
- */
+/** Copy for /whatsapp-automation that is not in content/whatsapp-automation.json. */
 export const HERO = {
   eyebrow: 'WhatsApp automation · for local business',
   /** the H1: text, the serif accent, more text, then `keep`, which never breaks across lines */

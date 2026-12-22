@@ -1,7 +1,7 @@
 /**
- * §17 Worker bindings and secrets. Secrets are set with `wrangler secret put` at deploy (Phase 14,
- * needs the founders' accounts); nothing here is committed. Binding types are written out
- * locally so the Worker typechecks inside the site's DOM-lib tsconfig.
+ * §17 Worker bindings and secrets. Secrets are set with `wrangler secret put`; no value is ever
+ * committed. Binding types are written out locally so the Worker typechecks inside the site's
+ * DOM-lib tsconfig.
  */
 export interface RateLimit {
   limit(opts: { key: string }): Promise<{ success: boolean }>;

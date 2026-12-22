@@ -1,7 +1,7 @@
 /**
- * Site facts from content/site.json (spec §2.2, AERION_FINAL_ANSWERS.md §1): the one public email
- * address, the areas-served wording, the status line, the sign-off and the sourced constants. No
- * other file holds an address. There is no phone or WhatsApp number (FA §1.2).
+ * Site facts from content/site.json (§2.2): the public email addresses, the areas-served wording,
+ * the status line, the sign-off and the sourced constants. No other file holds an address. There is
+ * no phone or WhatsApp number.
  */
 import site from '../../content/site.json' with { type: 'json' };
 

@@ -1,4 +1,4 @@
-/* §14.4 /free-audit. Values from design/FreeAudit.dc.html. */
+/* §14.4 /free-audit */
 .fa-hero {
   padding-top: clamp(48px, 6vw, 88px);
 }
