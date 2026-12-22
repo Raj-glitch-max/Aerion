@@ -40,9 +40,8 @@ const STEPS = C.steps;
   <Section id="top" n={1} total={5} label="FREE AUDIT" class="fa-hero" labelledby="fa-h1" data-hero>
     <div class="fa-hero-l">
       <p class="eb">{C.eyebrow}</p>
-      <h1 class="fa-h1" id="fa-h1" data-split>
-        Free website and Google profile <span class="sr">audit.</span>
-      </h1>
+      <!-- prettier-ignore -->
+      <h1 class="fa-h1" id="fa-h1" data-split>{C.h1a}<span class="sr">{C.h1acc}</span>{C.h1b}</h1>
       <p class="lead">{C.lead}</p>
       <ul class="fa-bul" role="list" data-reveal="item">
         {BULLETS.map((b) => (

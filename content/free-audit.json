@@ -72,7 +72,9 @@
   ],
   "COPY": {
     "eyebrow": "FREE AUDIT · NO OBLIGATION",
-    "h1": "Free website and Google profile audit.",
+    "h1a": "Free website and Google profile ",
+    "h1acc": "audit.",
+    "h1b": "",
     "lead": "We check how easily customers can find you, trust you and book you, and send a one-page report by email within 24 hours.",
     "fields": [
       {
