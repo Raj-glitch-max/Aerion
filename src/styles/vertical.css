@@ -67,8 +67,12 @@
   gap: 12px;
   font-size: 13px;
 }
+.v-site-top b {
+  white-space: nowrap;
+}
 .v-site-top span {
   color: var(--ink-2);
+  text-align: right;
 }
 .v-site-h {
   max-width: 16ch;
@@ -317,6 +321,7 @@ html.motion .v-pop {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 16px;
   aspect-ratio: 16 / 8;
   padding: clamp(20px, 3vw, 40px);
   background: var(--paper);

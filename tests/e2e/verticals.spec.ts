@@ -205,6 +205,24 @@ test('the search in the story stays on one line, inside its field (§8.10)', asy
   }
 });
 
+test('the concept site keeps its bar, headline and button apart (§14.1)', async ({ page }) => {
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const gaps = await page.locator('.v-proj-site').evaluate((el) => {
+        const [bar, title, button] = ['.v-site-top', '.v-proj-title', '.v-site-cta'].map((q) =>
+          el.querySelector(q)?.getBoundingClientRect(),
+        );
+        if (!bar || !title || !button) return [];
+        return [title.top - bar.bottom, button.top - title.bottom];
+      });
+      expect(gaps, `${path} at ${width}`).toHaveLength(2);
+      for (const gap of gaps) expect(gap, `${path} at ${width}`).toBeGreaterThanOrEqual(15);
+    }
+  }
+});
+
 test('“no-shows” never breaks at its hyphen', async ({ page }) => {
   await page.goto('/clinics');
   await expect(page.locator('#v-h1 .nw', { hasText: /\S/ })).toHaveText('no-shows.');
