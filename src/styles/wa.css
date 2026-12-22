@@ -101,6 +101,7 @@ html.motion .wa-pop {
   padding: 20px;
   border: 1px solid var(--line);
   background: var(--paper);
+  color: var(--ink);
 }
 .flow-node.is-core {
   border-color: var(--ink);

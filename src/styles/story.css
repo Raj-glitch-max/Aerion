@@ -144,6 +144,7 @@
   border: 1px solid var(--night-line);
   border-radius: var(--r-touch);
   background: var(--night-2);
+  color: var(--on-night);
 }
 .story-mini {
   width: 260px;

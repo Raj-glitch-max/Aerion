@@ -833,6 +833,7 @@ select.fld {
   max-width: 84%;
   padding: 9px 12px;
   border-radius: var(--r-bubble);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
   white-space: pre-line;
@@ -912,6 +913,7 @@ html.motion .typing span:nth-child(3) {
   overflow: hidden;
   border-radius: var(--r-touch) var(--r-touch) 0 0;
   background: var(--paper);
+  color: var(--ink);
   box-shadow: var(--shadow-device);
   transition:
     width 480ms var(--ease-inout),
