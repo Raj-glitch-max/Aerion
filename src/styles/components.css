@@ -1902,52 +1902,6 @@ html.motion .btn-spin {
   }
 }
 
-/* Hairline data tables (Pricing care plans + comparison, from Pricing.dc.html). The wrapper
-   scrolls on narrow screens and is a focusable region where it does. */
-.tw {
-  position: relative; /* keeps visually hidden cell text inside the scroller */
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  background: var(--paper);
-}
-.t {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 15px;
-}
-.t th,
-.t td {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-  line-height: 1.45;
-}
-.t tbody th {
-  font-weight: 500;
-}
-.t thead th {
-  font: 500 12px/1.45 var(--f-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  border-bottom-color: var(--ink);
-}
-.t thead td {
-  border-bottom-color: var(--ink);
-}
-.t tbody tr:last-child th,
-.t tbody tr:last-child td {
-  border-bottom: 0;
-}
-.t .is-hi {
-  background: var(--paper-2);
-}
-.t td.mono {
-  font-size: 14px;
-}
-
 /* Ticked: ✓ drawn as the check icon inline (D-012) */
 .tick {
   display: inline-flex;
