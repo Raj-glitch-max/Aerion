@@ -62,7 +62,6 @@
     "calls": [
       "form_success",
       "copy_email",
-      "email_quote_click",
       "bot_booking_confirmed",
       "pin_landing"
     ]
@@ -71,8 +70,6 @@
     "marqueePause": "Pause",
     "marqueePlay": "Play",
     "copyEmail": "Copy email address",
-    "copied": "Copied",
-    "sheetOpen": "Show quote details",
-    "sheetClose": "Hide quote details"
+    "copied": "Copied"
   }
 }
