@@ -767,6 +767,11 @@ html.motion .maq:not(.is-live) .maq-label {
 .h-how-h {
   grid-column: 1 / 9;
 }
+.h-how-note {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  font-size: 12px;
+}
 
 /* 09 Work */
 .h-work-head {
