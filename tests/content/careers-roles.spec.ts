@@ -21,8 +21,8 @@ async function build(files: Record<string, string>, preview = false) {
   for (const f of ['src/content.config.ts', 'src/lib/careers.ts', 'content/careers.json'])
     cpSync(f, join(root, f));
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'));
-  // its own cache: the default one is inside node_modules, which is shared with the real build
-  const config = `export default { cacheDir: './.cache', telemetry: false };`;
+  // its own caches: the default ones are inside node_modules, which every build here shares
+  const config = `export default { cacheDir: './.cache', vite: { cacheDir: './.vite' } };`;
   const page = `---
 import { getCollection } from 'astro:content';
 const ids = (await getCollection('roles')).map((r) => r.id).sort();
