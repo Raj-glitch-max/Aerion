@@ -69,11 +69,18 @@ test('the before/after rests at 50 with no sweep', async ({ page }) => {
   await expect(h).toHaveAttribute('aria-valuenow', '50');
 });
 
-test('pulse() is a static outline without a ring node', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'clipboard permission');
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/contact');
-  const b = page.locator('[data-copy]').first();
+test('pulse() is a static outline without a ring node', async ({ page }) => {
+  // a form success: the pulse every build has, with or without a business email to copy
+  await page.route('**/api/audit', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
+  );
+  await page.goto('/free-audit');
+  const f = page.locator('form[data-audit-form]');
+  await f.getByLabel('Business name').fill('Smile Dental');
+  await f.getByLabel('City').fill('Indore');
+  await f.locator('input[name="email"]').fill('owner@example.com');
+  await f.getByRole('checkbox').check();
+  const b = f.locator('button[type=submit]');
   await b.click();
   await expect(b).toHaveClass(/pulse-static/);
   expect(await page.locator('.pulse-ring').count()).toBe(0);
