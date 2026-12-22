@@ -16,6 +16,7 @@ const { bleed = false, label, class: cls, id, vt, depth } = Astro.props;
 
 <div
   class:list={['br', bleed && 'bleed', cls]}
+  data-mock
   id={id}
   data-vt-frame={vt}
   data-depth={depth}
