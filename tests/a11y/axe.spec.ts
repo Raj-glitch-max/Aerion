@@ -9,9 +9,12 @@ const PAGES = [
   '/whatsapp-automation',
   '/work',
   '/work/smile-dental',
-  '/work/name-classes',
+  '/work/example-classes',
   '/free-audit',
   '/about',
+  '/careers',
+  '/careers/open-application',
+  '/careers/applied',
   '/contact',
   '/404',
   '/privacy',
@@ -24,7 +27,9 @@ for (const path of PAGES) {
   // 1. The whole page in its static state (class colours, everything in its final state).
   test(`axe: ${path} (static, full page)`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(path);
+    const res = await page.goto(path);
+    // an address that is gone would scan the 404 page instead
+    expect(res?.ok()).toBe(true);
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
   });
