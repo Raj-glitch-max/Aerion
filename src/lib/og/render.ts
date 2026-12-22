@@ -18,6 +18,8 @@ const PAD_X = 72;
 const PAD_Y = 64;
 /** the design's display size; a headline gets at most three lines at it */
 const SIZE = 112;
+/** the sizes a headline marked `fit` steps down to until it needs three lines */
+const SMALLER = [96, 80, 64];
 const LEADING = 0.92;
 const MAX_LINES = 3;
 
@@ -66,7 +68,7 @@ const el = (type: string, props: Record<string, unknown>, ...children: (El | str
 const text = (t: string): (El | string)[] =>
   t.split('\n').flatMap((part, i) => (i ? [el('br', {}), part] : [part]));
 
-const headline = (h: Headline): El =>
+const headline = (h: Headline, size: number): El =>
   el(
     'div',
     {
@@ -75,10 +77,10 @@ const headline = (h: Headline): El =>
         display: 'block',
         width: W - 2 * PAD_X,
         fontFamily: 'Geist',
-        fontSize: SIZE,
+        fontSize: size,
         fontWeight: 600,
         lineHeight: LEADING,
-        letterSpacing: -0.045 * SIZE,
+        letterSpacing: -0.045 * size,
         color: INK,
       },
     },
@@ -91,7 +93,7 @@ const headline = (h: Headline): El =>
               fontFamily: 'Instrument Serif',
               fontStyle: 'italic',
               fontWeight: 400,
-              letterSpacing: -0.01 * SIZE,
+              letterSpacing: -0.01 * size,
               color: ACCENT,
             },
           },
@@ -101,7 +103,7 @@ const headline = (h: Headline): El =>
     ...text(h.b),
   );
 
-const card = (s: Share): El =>
+const card = (s: Share, size: number): El =>
   el(
     'div',
     {
@@ -126,7 +128,7 @@ const card = (s: Share): El =>
     el(
       'div',
       { style: { display: 'flex', flexGrow: 1, alignItems: 'center' } },
-      headline(s.headline),
+      headline(s.headline, size),
     ),
     el(
       'div',
@@ -144,10 +146,10 @@ const card = (s: Share): El =>
     ),
   );
 
-/** The PNG for one share entry. Fails the build if the headline needs more than three lines. */
-export async function renderShare(s: Share): Promise<Uint8Array<ArrayBuffer>> {
+/** The card as SVG at one headline size, and how many lines the headline takes. */
+async function draw(s: Share, size: number): Promise<{ svg: string; lines: number }> {
   let height = 0;
-  const svg = await satori(card(s) as unknown as Parameters<typeof satori>[0], {
+  const svg = await satori(card(s, size) as unknown as Parameters<typeof satori>[0], {
     width: W,
     height: H,
     fonts: FONTS,
@@ -155,7 +157,17 @@ export async function renderShare(s: Share): Promise<Uint8Array<ArrayBuffer>> {
       if (n.props['data-og'] === 'headline') height = n.height;
     },
   });
-  const lines = Math.round(height / (SIZE * LEADING));
+  return { svg, lines: Math.round(height / (size * LEADING)) };
+}
+
+/**
+ * The PNG for one share entry. Fails the build if the headline needs more than three lines, unless
+ * the entry is marked `fit`.
+ */
+export async function renderShare(s: Share): Promise<Uint8Array<ArrayBuffer>> {
+  let { svg, lines } = await draw(s, SIZE);
+  if (s.fit)
+    for (const size of SMALLER) if (lines > MAX_LINES) ({ svg, lines } = await draw(s, size));
   if (lines > MAX_LINES)
     throw new Error(
       `og: the ${s.slug} headline needs ${lines} lines at ${SIZE}px (at most ${MAX_LINES}). Use the page's meta title for it instead (Release 2 §4.2).`,

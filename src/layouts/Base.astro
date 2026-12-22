@@ -18,7 +18,7 @@ import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Toast from '../components/ui/Toast.astro';
 import type { PageKey } from '../data/site';
 import { abs, organizationLd, websiteLd, ldJson } from '../data/seo';
-import { plainHeadline, shareFor } from '../data/share';
+import { plainHeadline, shareFor, type Share } from '../data/share';
 import { token } from '../lib/tokens';
 
 interface Props {
@@ -33,6 +33,8 @@ interface Props {
   footerIndex?: { n: number; total: number };
   /** page JSON-LD beyond the Organization every page carries (§18) */
   ld?: Record<string, unknown>[];
+  /** the share image of a page that is not in src/data/share.ts (roles) */
+  share?: Share | undefined;
 }
 
 const {
@@ -49,7 +51,7 @@ const {
 // own, or the default one (legal pages, 404)
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = abs(path);
-const share = shareFor(path);
+const share = Astro.props.share ?? shareFor(path);
 const ogImage = abs(`/og/${share.slug}.png`);
 ---
 

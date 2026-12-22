@@ -28,6 +28,8 @@ export interface Share {
   path: string | null;
   label: string;
   headline: Headline;
+  /** a headline nobody can shorten here (a role's title) gets a smaller size instead of an error */
+  fit?: boolean;
 }
 
 /** the H1 as one line of plain text (og:image:alt); `\s` covers the line break and nbsp */
