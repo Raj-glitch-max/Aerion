@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import pricing from '../../content/pricing.json' with { type: 'json' };
 
 // Phase 12: §18 metadata and §14.9 share images, read from the built pages.
 test.beforeEach(() => {
@@ -44,7 +43,7 @@ test('sitemap: every public page, no dev pages or 404; robots points at it', asy
 }) => {
   expect(pages).toHaveLength(17);
   expect(pages).toEqual(
-    expect.arrayContaining(['/', '/pricing', '/work/smile-dental', '/grievance']),
+    expect.arrayContaining(['/', '/about', '/work/smile-dental', '/grievance']),
   );
   expect(pages.some((p) => p.startsWith('/dev') || p.includes('404'))).toBe(false);
   expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
@@ -115,16 +114,10 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
       areaServed: { '@type': 'Country', name: 'India' },
     });
   }
-  const svc = (await head(request, '/pricing')).ld.find((x) => x['@type'] === 'Service') as {
-    offers: { price: number; priceCurrency: string; name: string }[];
-  };
-  expect(svc.offers.map((o) => [o.name, o.price, o.priceCurrency])).toEqual(
-    pricing.NAMES.other.map((n, i) => [n, pricing.BASE[i], 'INR']),
-  );
 });
 
 test('every FAQ carries FAQPage matching its accordion', async ({ page }) => {
-  for (const p of ['/', '/pricing', '/clinics', '/coaching-institutes', '/whatsapp-automation']) {
+  for (const p of ['/', '/clinics', '/coaching-institutes', '/whatsapp-automation']) {
     await page.goto(p);
     const lds = await page
       .locator('script[type="application/ld+json"]')

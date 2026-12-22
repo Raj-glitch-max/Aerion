@@ -67,15 +67,3 @@ test('mega panel hovered in and out 5 times ends closed', async ({ page, isMobil
   await expect(page.locator('[data-mega]')).toBeHidden();
   await expect(page.locator('.mega-scrim')).not.toHaveClass(/\bon\b/);
 });
-
-test('quote sheet toggled 4 times ends closed', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the sheet is ≤900px');
-  await page.goto('/pricing');
-  const bar = page.locator('[data-sum-toggle]');
-  await bar.scrollIntoViewIfNeeded();
-  for (let i = 0; i < 4; i++) await bar.dispatchEvent('click');
-  await page.waitForTimeout(500);
-  await expect(bar).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('[data-sum]')).not.toHaveClass(/is-open/);
-  await expect(page.locator('#sum-body')).toBeHidden();
-});

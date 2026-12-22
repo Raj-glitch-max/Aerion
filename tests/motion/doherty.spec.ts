@@ -72,7 +72,7 @@ for (const rate of [1, 4]) {
   const limit = rate === 1 ? 104 : 200;
   test.describe(`interactions at ${rate}× CPU`, () => {
     test.skip(({ isMobile }) => isMobile, 'desktop interactions');
-    test(`home, pricing and contact controls respond within ${limit}ms`, async ({ page }) => {
+    test(`home and contact controls respond within ${limit}ms`, async ({ page }) => {
       await observe(page);
       await page.goto('/');
       await page.waitForTimeout(1500);
@@ -90,16 +90,6 @@ for (const rate of [1, 4]) {
       if (await qr.isVisible()) rec(await act(page, qr));
       const s1 = worst.sort((a, b) => b.d - a.d)[0] ?? null;
       expect(s1?.d ?? 0, JSON.stringify(s1)).toBeLessThanOrEqual(limit);
-
-      await page.goto('/pricing');
-      await page.waitForTimeout(1000);
-      if (rate > 1) await throttle(page, rate);
-      const p: { d: number }[] = [];
-      const a1 = await act(page, page.locator('#add-mr'));
-      const a2 = await act(page, page.getByRole('button', { name: 'More extra pages' }));
-      for (const e of [a1, a2]) if (e) p.push(e);
-      const s2 = p.sort((a, b) => b.d - a.d)[0] ?? null;
-      expect(s2?.d ?? 0, JSON.stringify(s2)).toBeLessThanOrEqual(limit);
 
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       await page.goto('/contact');
@@ -175,11 +165,11 @@ test('a prefetched page reaches DOMContentLoaded within 400ms of the click', asy
   test.skip(isMobile, 'hover prefetch is a desktop behaviour (MP §9: tap on mobile)');
   await page.goto('/about');
   await page.waitForTimeout(800);
-  const link = page.locator('.nav a.nav-l[href="/pricing"]');
+  const link = page.locator('.nav a.nav-l[href="/work"]');
   await link.hover();
   await page.waitForTimeout(300);
   await link.click();
-  await page.waitForURL('**/pricing', { waitUntil: 'domcontentloaded' });
+  await page.waitForURL('**/work', { waitUntil: 'domcontentloaded' });
   // measured from the moment the navigation started (the click), on the new page's own clock
   const dcl = await page.evaluate(
     () =>

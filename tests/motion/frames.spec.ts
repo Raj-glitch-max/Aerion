@@ -16,7 +16,6 @@ const SEGMENTS: Seg[] = [
   { page: '/', name: 'Home 04 pinned story', from: '[data-story]', px: 3200 },
   { page: '/', name: 'Home 05 exploded view', from: '#kit', px: 900 },
   { page: '/', name: 'Home 09 Work track', from: '#work', px: 2400 },
-  { page: '/pricing', name: 'Pricing configurator', from: '#quote', px: 1600 },
 ];
 
 async function run(page: Page, seg: Seg): Promise<{ p95: number; max: number; n: number }> {

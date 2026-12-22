@@ -60,23 +60,6 @@ export const foundersLd = (): Ld[] =>
     worksFor: { '@id': `${SITE_URL}/#org` },
   }));
 
-/** Pricing (§18): one Service with an Offer per package; prices from pricing.json. */
-export const pricingLd = (): Ld => ({
-  '@context': ctx,
-  '@type': 'Service',
-  name: 'Websites, Google Business Profile and WhatsApp booking',
-  provider: { '@id': `${SITE_URL}/#org` },
-  areaServed,
-  url: abs('/pricing'),
-  offers: pricing.NAMES.other.map((name, i) => ({
-    '@type': 'Offer',
-    name,
-    price: prices[i],
-    priceCurrency: 'INR',
-    url: abs('/pricing'),
-  })),
-});
-
 const plain = (html: string) =>
   html
     .replace(/<[^>]+>/g, '')

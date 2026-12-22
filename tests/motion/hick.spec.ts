@@ -36,7 +36,7 @@ for (const path of ['/', '/free-audit']) {
   });
 }
 
-for (const path of ['/', '/pricing', '/clinics', '/coaching-institutes']) {
+for (const path of ['/', '/clinics', '/coaching-institutes']) {
   test(`one primary CTA in view at a time on ${path}`, async ({ page }) => {
     await page.goto(path);
     const worst = await page.evaluate(async () => {

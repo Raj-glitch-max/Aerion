@@ -1,13 +1,12 @@
 /**
  * MP §11 overshoot.spec: nothing passes its target. Button presses never scale above 1; the pin
- * never drops below its roof and its squash returns to 1 without exceeding it; the quote sheet's
- * settle never crosses open; the accordion body's opacity never exceeds 1.
+ * never drops below its roof and its squash returns to 1 without exceeding it; the accordion body's opacity never exceeds 1.
  */
 import { test, expect } from '@playwright/test';
 import { sample } from './helpers';
 
 test('a button press and release never scales above 1', async ({ page }) => {
-  await page.goto('/pricing');
+  await page.goto('/about');
   const btn = page.locator('main .btn').first();
   await btn.scrollIntoViewIfNeeded();
   // keep the page: only the press is under test
@@ -45,31 +44,6 @@ test('the pin lands without passing the roof; the squash returns to exactly 1', 
   const last = f[f.length - 1];
   expect(last?.a).toBeCloseTo(1, 3);
   expect(last?.d).toBeCloseTo(1, 3);
-});
-
-test('the quote sheet settles on open without crossing it', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the sheet is ≤900px');
-  await page.goto('/pricing');
-  const bar = page.locator('[data-sum-toggle]');
-  await bar.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(400);
-  const b = await bar.boundingBox();
-  if (!b) throw new Error('no bar');
-  const cdp = await page.context().newCDPSession(page);
-  const x = b.x + b.width / 2;
-  let y = b.y + 30;
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let i = 0; i < 12; i++) {
-    y -= 30;
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
-    await page.waitForTimeout(8);
-  }
-  const s = sample(page, '[data-sum]', 700);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  const f = await s;
-  await expect(bar).toHaveAttribute('aria-expanded', 'true');
-  // open is translateY(0): the settle approaches it from below and never goes past (negative)
-  expect(Math.min(...f.map((x) => x.f))).toBeGreaterThanOrEqual(-0.5);
 });
 
 test('the accordion body opacity never exceeds 1', async ({ page, isMobile }) => {

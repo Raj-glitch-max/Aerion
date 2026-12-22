@@ -4,7 +4,6 @@ import { expect, test, type Page } from '@playwright/test';
 const KS = '/dev/kitchen-sink';
 const PAGES = [
   '/',
-  '/pricing',
   '/clinics',
   '/coaching-institutes',
   '/whatsapp-automation',
