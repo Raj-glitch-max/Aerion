@@ -5,7 +5,8 @@
  */
 import Base from '../../layouts/Base.astro';
 import home from '../../../content/home.json';
-import { inr, num } from '../../lib/format';
+import { num } from '../../lib/format';
+import { HOW_STEPS } from '../../data/site';
 import Button from '../../components/ui/Button.astro';
 import IconButton from '../../components/ui/IconButton.astro';
 import Link from '../../components/ui/Link.astro';
@@ -114,32 +115,7 @@ const zs = [
 ];
 const TOTAL = 15;
 const bot = home.BOT;
-const how = [
-  {
-    n: '01',
-    when: 'DAY 0',
-    title: 'Free audit',
-    body: 'We check your Google profile, website and WhatsApp setup and send a one-page report.',
-  },
-  {
-    n: '02',
-    when: 'WITHIN 24 HOURS',
-    title: 'Fixed quote',
-    body: 'One price, written scope, no hidden extras. 50% to start.',
-  },
-  {
-    n: '03',
-    when: 'DAY 1–7',
-    title: 'Live in 7 days',
-    body: 'We build, you review once, we launch. The balance is due on launch.',
-  },
-  {
-    n: '04',
-    when: 'EVERY MONTH',
-    title: 'Care',
-    body: 'Updates, backups, reminders running, and a one-page report.',
-  },
-];
+const how = HOW_STEPS;
 const tabs = home.TABS;
 ---
 
@@ -225,9 +201,9 @@ const tabs = home.TABS;
           </p>
         </div>
         <div class="ks-type-row hl">
-          <p class="eb">Price</p>
+          <p class="eb">Figure</p>
           <p class="mono small ks-spec">clamp(40px,4vw,56px) · 580 · 1 · −.035em · tabular</p>
-          <p class="price">{inr(21999)}</p>
+          <p class="price">{num(21999)}</p>
         </div>
         <div class="ks-type-row hl">
           <p class="eb">Long-form body · .long</p>
@@ -313,19 +289,19 @@ const tabs = home.TABS;
     <div class="w">
       <SectionIndex n={5} total={TOTAL} label="NUMBERS · §4.5" />
       <h2 data-split class="h2" id="num-h">
-        Numbers and currency
+        Numbers
       </h2>
       <dl class="cols ks-3">
         <div class="ks-cell">
-          <dt class="eb">inr(21999)</dt>
-          <dd class="price" id="inr-a">
-            {inr(21999)}
+          <dt class="eb">num(21999)</dt>
+          <dd class="price" id="num-a">
+            {num(21999)}
           </dd>
         </div>
         <div class="ks-cell">
-          <dt class="eb">inr(100000)</dt>
-          <dd class="price" id="inr-b">
-            {inr(100000)}
+          <dt class="eb">num(100000)</dt>
+          <dd class="price" id="num-b">
+            {num(100000)}
           </dd>
         </div>
         <div class="ks-cell">
@@ -529,7 +505,7 @@ const tabs = home.TABS;
         Get my free audit
       </Button>
       <Button variant="secondary" href="#buttons">
-        See pricing
+        See how it works
       </Button>
       <Button disabled arrow>
         Disabled
@@ -542,7 +518,7 @@ const tabs = home.TABS;
     <div class="ks-full ks-row">
       <Link href="#buttons">Plain link</Link>
       <Link href="#buttons" arrow>
-        See the clinic kit
+        See clinics
       </Link>
       <p class="body">
         Body copy with a{' '}
@@ -701,12 +677,8 @@ const tabs = home.TABS;
       <Stepper id="pages" label="Extra pages" noun="extra pages" value={2} />
       <RadioCard
         name="care"
-        legend="Care plan"
-        options={[
-          { label: 'Basic', price: inr(999) },
-          { label: 'Standard', price: inr(1999) },
-          { label: 'None' },
-        ]}
+        legend="Support after launch"
+        options={[{ label: 'Monthly updates' }, { label: 'On request' }, { label: 'None' }]}
       />
       <div class="ks-row">
         <button type="button" class="btn btn2" id="toast-demo">

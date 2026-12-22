@@ -124,7 +124,7 @@ test('Lenis stops while the mega panel is open (§8.4)', async ({ page }) => {
 test('anchor links scroll, focus the target and update the hash (§8.4)', async ({ page }) => {
   await page.goto(KS);
   await ready(page);
-  await page.getByRole('link', { name: 'See pricing' }).click();
+  await page.getByRole('link', { name: 'See how it works' }).click();
   await expect(page.locator('#buttons')).toBeFocused();
   expect(new URL(page.url()).hash).toBe('#buttons');
   await expect
