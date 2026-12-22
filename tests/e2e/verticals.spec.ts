@@ -126,18 +126,16 @@ for (const { path, key, page: pageKey } of PAGES) {
       }
     });
 
-    test('links: work case study, See pricing per vertical, email in the CTA (FA §4)', async ({
-      page,
-    }) => {
+    test('links: concept build per vertical, email in the CTA (FA §4)', async ({ page }) => {
       await page.goto(path);
       const slug = v.proj.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
-      await expect(page.locator(`a[href="/work/${slug}"]`)).toHaveCount(1);
-      const pricing = page.locator('#top .v-btns a').nth(1);
-      await expect(pricing).toHaveText(v.hero.en.wa);
-      await expect(pricing).toHaveAttribute('href', `/pricing?v=${key}`);
+      expect(await page.locator(`a[href="/work/${slug}"]`).count()).toBeGreaterThanOrEqual(1);
+      const secondary = page.locator('#top .v-btns a').nth(1);
+      await expect(secondary).toHaveText(v.hero.en.secondary);
+      await expect(secondary).toHaveAttribute('href', `/work/${slug}`);
       await expect(page.locator('#cta a[href="mailto:careers.aerion@gmail.com"]')).toHaveText(
         /Email us/,
       );
