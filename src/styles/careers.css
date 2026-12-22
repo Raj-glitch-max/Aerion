@@ -20,6 +20,10 @@
   flex-direction: column;
   gap: 20px;
 }
+.car-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
 
 /* 02 what to expect */
 .car-ex {
