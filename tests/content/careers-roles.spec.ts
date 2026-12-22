@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { test, expect, type TestInfo } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 // Release 2 §3.2 and §7.4: which files become roles. The site's own collection
 // (src/content.config.ts) is built in a throwaway project with fixture files, so the real
@@ -16,8 +16,8 @@ summary: Keep the studio's records tidy.`;
 const md = (front: string) => `---\n${front}\n---\n\n## What you'll do\n\n- Keep records.\n`;
 
 /** Builds the fixture files as roles and returns their ids, or the build's output on an error. */
-async function build(info: TestInfo, files: Record<string, string>, preview = false) {
-  const root = info.outputPath('site');
+async function build(files: Record<string, string>, preview = false) {
+  const root = test.info().outputPath('site');
   for (const f of ['src/content.config.ts', 'src/lib/careers.ts', 'content/careers.json'])
     cpSync(f, join(root, f));
   symlinkSync(resolve('node_modules'), join(root, 'node_modules'));
@@ -66,17 +66,17 @@ const FILES = {
   '_drafts/site-editor.md': ROLE,
 };
 
-test('a file in the roles folder is a role; the template and the drafts are not', async ({}, info) => {
-  expect(await build(info, FILES)).toEqual(['studio-assistant']);
+test('a file in the roles folder is a role; the template and the drafts are not', async () => {
+  expect(await build(FILES)).toEqual(['studio-assistant']);
 });
 
-test('moved back into _drafts, the role is gone', async ({}, info) => {
+test('moved back into _drafts, the role is gone', async () => {
   const { 'studio-assistant.md': role, ...rest } = FILES;
-  expect(await build(info, { ...rest, '_drafts/studio-assistant.md': role })).toEqual([]);
+  expect(await build({ ...rest, '_drafts/studio-assistant.md': role })).toEqual([]);
 });
 
-test('a preview build adds the drafts and never the template', async ({}, info) => {
-  expect(await build(info, FILES, true)).toEqual(['site-editor', 'studio-assistant']);
+test('a preview build adds the drafts and never the template', async () => {
+  expect(await build(FILES, true)).toEqual(['site-editor', 'studio-assistant']);
 });
 
 for (const [what, file, front, says] of [
@@ -86,8 +86,8 @@ for (const [what, file, front, says] of [
   ['a file name that is no address', 'Studio Assistant.md', ROLE, 'page address'],
   ['an address another page has', 'applied.md', ROLE, 'page address'],
 ] as const) {
-  test(`the build fails on ${what} and names the file`, async ({}, info) => {
-    const log = await build(info, { [file]: front });
+  test(`the build fails on ${what} and names the file`, async () => {
+    const log = await build({ [file]: front });
     expect(typeof log, 'the build passed').toBe('string');
     expect(log).toContain(file.replace(/\.md$/, ''));
     expect(log).toContain(says);
