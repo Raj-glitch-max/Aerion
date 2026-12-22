@@ -1,23 +1,36 @@
 ---
 /**
  * §7.4 Mobile action bar (≤900px): two cells, [Contact] (secondary) and [Get a free audit]
- * (primary), from content/site.json. Not rendered on /free-audit or /contact (FA §4).
+ * (primary), from content/site.json. Not rendered on /free-audit or /contact (FA §4). A page
+ * with one thing to do gives `action`, and the bar shows only that (Release 2 §3.3).
  */
 import { ACTION_BAR } from '../../data/site';
+interface Props {
+  action?: { label: string; href: string } | undefined;
+}
+const { action } = Astro.props;
 ---
 
-<nav class="mbar mbar-2 mb" aria-label="Quick actions" data-mbar>
-  <a href={ACTION_BAR.secondary.href} class="btn btn2 btn-sm">
-    {ACTION_BAR.secondary.label}
-  </a>
-  <a
-    href={ACTION_BAR.primary.href}
-    class="btn btn-sm"
-    data-event="cta_audit_click"
-    data-section="action-bar"
-  >
-    {ACTION_BAR.primary.label}
-  </a>
+<nav class:list={['mbar mb', !action && 'mbar-2']} aria-label="Quick actions" data-mbar>
+  {action ? (
+    <a href={action.href} class="btn btn-sm">
+      {action.label}
+    </a>
+  ) : (
+    <>
+      <a href={ACTION_BAR.secondary.href} class="btn btn2 btn-sm">
+        {ACTION_BAR.secondary.label}
+      </a>
+      <a
+        href={ACTION_BAR.primary.href}
+        class="btn btn-sm"
+        data-event="cta_audit_click"
+        data-section="action-bar"
+      >
+        {ACTION_BAR.primary.label}
+      </a>
+    </>
+  )}
 </nav>
 
 <script>
