@@ -24,10 +24,6 @@ export interface Env {
   TURNSTILE_SECRET?: string;
   /** days to keep form rows before the cron deletes them; default 365 (12 months, FA §3 item 9) */
   RETENTION_DAYS?: string;
-  /** transactional email for the founders' notification (Resend) */
-  RESEND_API_KEY?: string;
-  NOTIFY_TO?: string;
-  NOTIFY_FROM?: string;
   /** the mail relay's web app URL and shared secret (ops/mail-relay, Release 2 §5.3) */
   MAIL_RELAY_URL?: string;
   MAIL_RELAY_SECRET?: string;
