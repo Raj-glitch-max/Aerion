@@ -1,38 +1,54 @@
 /**
- * §18 /llms.txt: a short plain summary for AI search: services, area and contact routes. No
- * prices: every project is scoped in a written proposal. Contact is the form and the email only.
+ * Release 2 §4.4 /llms.txt, built from the content the pages render: what AERION does, who it is
+ * for, the pages with absolute URLs, how to start, and the sign-off. No prices, packages or day
+ * counts. Contact is the forms and the email only.
  */
 import type { APIRoute } from 'astro';
-import { SITE_URL } from '../lib/site';
-import { AREA_SERVED, EMAIL, STATUS_LINE } from '../lib/site';
+import about from '@content/about.json' with { type: 'json' };
+import contact from '@content/contact.json' with { type: 'json' };
+import audit from '@content/free-audit.json' with { type: 'json' };
+import { HERO as WA } from '../components/sections/wa/data';
+import { FOOTER_COLS, menuLabel } from '../data/site';
+import { V, VERTICAL_PAGES } from '../data/verticals';
+import { WORK_HERO } from '../data/work';
+import { AREA_SERVED, EMAIL, SIGNOFF, SITE, STATUS_LINE, abs } from '../lib/site';
+
+const link = (href: string, label = menuLabel(href), note = '') =>
+  `- [${label}](${abs(href)})${note ? `: ${note}` : ''}`;
+const column = (head: string) => FOOTER_COLS.find((c) => c.head === head)?.links ?? [];
+const legal = column('Legal');
+const contactForm = column('Contact').find((l) => l.href === '/contact')?.label;
+const [intro = '', more = ''] = about.hero.paras;
 
 export const GET: APIRoute = () => {
-  const body = `# AERION
-
-> A founder-run studio serving businesses across India, remotely. We build websites, set up Google Business Profiles and automate WhatsApp bookings and reminders for clinics, coaching institutes and local businesses. Every project starts with a free audit and a written proposal with the scope, the timeline and the fees.
-
-## Services
-- Websites for clinics, coaching institutes and local businesses
-- Google Business Profile setup and fixes
-- WhatsApp booking assistant: answers questions, books appointments, sends reminders and review requests, hands over to staff
-- Ongoing support after launch, agreed in the proposal
-
-## Area
-${AREA_SERVED}
-
-## Contact
-- Free audit (Google profile, website, WhatsApp; report by email within 24 hours): ${SITE_URL}/free-audit
-- Contact form: ${SITE_URL}/contact
-- Email: ${EMAIL}
-
-${STATUS_LINE}
-
-## Pages
-- [Clinics](${SITE_URL}/clinics)
-- [Coaching institutes](${SITE_URL}/coaching-institutes)
-- [WhatsApp automation](${SITE_URL}/whatsapp-automation)
-- [Work (concept builds)](${SITE_URL}/work)
-- [About](${SITE_URL}/about)
-`;
-  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  const body = [
+    `# ${SITE.name}`,
+    `> ${intro}`,
+    `## What ${SITE.name} does\n${more}\n\n${STATUS_LINE}`,
+    [
+      '## Who it is for',
+      AREA_SERVED,
+      '',
+      ...VERTICAL_PAGES.map((p) => link(`/${p.slug}`, undefined, V[p.key].hero.en.lead)),
+    ].join('\n'),
+    [
+      '## Pages',
+      link('/', SITE.name),
+      ...VERTICAL_PAGES.map((p) => link(`/${p.slug}`)),
+      link('/whatsapp-automation', undefined, WA.lead),
+      link('/work', undefined, WORK_HERO.lead),
+      link('/free-audit'),
+      link('/about'),
+      link('/contact'),
+      ...legal.map((l) => link(l.href, l.label)),
+    ].join('\n'),
+    [
+      '## How to start',
+      link('/free-audit', undefined, audit.COPY.lead),
+      link('/contact', contactForm, contact.hero.lead),
+      `- Email: ${EMAIL}`,
+    ].join('\n'),
+    SIGNOFF,
+  ].join('\n\n');
+  return new Response(`${body}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

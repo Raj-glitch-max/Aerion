@@ -71,6 +71,13 @@ export const MOBILE_LINKS: { label: string; href: string }[] = [
   { label: 'Contact', href: '/contact' },
 ];
 
+/** A page's name as the menus give it: menuLabel('/work') → 'Work'. */
+export const menuLabel = (href: string): string => {
+  const l = MOBILE_LINKS.find((x) => x.href === href)?.label;
+  if (!l) throw new Error(`no menu label for ${href}`);
+  return l;
+};
+
 /** §7.22 footer columns (content/site.json): the Contact column is the email and the form. */
 export const FOOTER_COLS: {
   head: string;

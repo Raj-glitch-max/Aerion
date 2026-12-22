@@ -9,7 +9,7 @@ import about from '@content/about.json' with { type: 'json' };
 import contact from '@content/contact.json' with { type: 'json' };
 import audit from '@content/free-audit.json' with { type: 'json' };
 import { HERO as WA } from '../components/sections/wa/data';
-import { MOBILE_LINKS } from './site';
+import { menuLabel as label } from './site';
 import { V, VERTICAL_PAGES } from './verticals';
 import { PROJECTS, WORK_HERO, caseHeadline } from './work';
 
@@ -43,12 +43,6 @@ const twoLines = (h: { h1a: string; h1b: string; acc: string; h1c: string }): He
   acc: h.acc,
   b: h.h1c,
 });
-
-const label = (href: string): string => {
-  const l = MOBILE_LINKS.find((x) => x.href === href)?.label;
-  if (!l) throw new Error(`share: no menu label for ${href}`);
-  return l;
-};
 
 const HOME: Headline = twoLines(home.HERO);
 
