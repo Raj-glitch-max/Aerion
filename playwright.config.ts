@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4321;
+// Release 2 §3.2: the build with the draft roles (npm run build:preview), for tests/preview
+const PREVIEW = 4322;
 
 // §20.3. e2e and visual run against the built static site (npm run build first).
 export default defineConfig({
@@ -13,21 +15,48 @@ export default defineConfig({
   // one baseline folder per project (visual-390 … visual-1920), no OS suffix: the baselines
   // are made on this Linux toolchain and CI must run the same image
   snapshotPathTemplate: '{testDir}/{testFileDir}/{testFileName}-snapshots/{projectName}/{arg}{ext}',
-  webServer: {
-    command: `node scripts/serve.mjs ${PORT}`,
-    url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !process.env['CI'],
-  },
+  webServer: [
+    {
+      command: `node scripts/serve.mjs ${PORT}`,
+      url: `http://localhost:${PORT}/`,
+      reuseExistingServer: !process.env['CI'],
+    },
+    // waits for the port and not for a page, so the other suites run without a preview build
+    {
+      command: `node scripts/serve.mjs ${PREVIEW} dist-preview/client`,
+      port: PREVIEW,
+      reuseExistingServer: !process.env['CI'],
+    },
+  ],
   projects: [
     {
       name: 'mobile',
-      testIgnore: /hero3d\.spec|motion\/(doherty|frames)\.spec|visual\//,
+      testIgnore: /hero3d\.spec|motion\/(doherty|frames)\.spec|visual\/|preview\//,
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } },
     },
     {
       name: 'desktop',
-      testIgnore: /hero3d\.spec|motion\/(doherty|frames)\.spec|visual\//,
+      testIgnore: /hero3d\.spec|motion\/(doherty|frames)\.spec|visual\/|preview\//,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    // Release 2 §7.4: role pages and the application form, in the preview build
+    {
+      name: 'careers-mobile',
+      testMatch: /preview\/.*\.spec/,
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 375, height: 812 },
+        baseURL: `http://localhost:${PREVIEW}`,
+      },
+    },
+    {
+      name: 'careers-desktop',
+      testMatch: /preview\/.*\.spec/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 900 },
+        baseURL: `http://localhost:${PREVIEW}`,
+      },
     },
     // §20.2 cross-browser pass: the e2e, content and axe suites in Firefox and WebKit at 1440 and
     // 390 (XBROWSER=1). The timing, frame and WebGL specs use Chromium-only CDP throttling and
