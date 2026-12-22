@@ -8,6 +8,7 @@ import Base from '../../layouts/Base.astro';
 import Button from '../ui/Button.astro';
 import ApplyForm from './ApplyForm.astro';
 import type { Share } from '../../data/share';
+import type { Fact } from '../../lib/careers';
 import careers from '@content/careers.json' with { type: 'json' };
 import '../../styles/careers.css';
 
@@ -18,7 +19,7 @@ interface Props {
   description: string;
   summary: string;
   /** a role's team, type, location and so on; the open application has none */
-  facts?: { label: string; value: string }[];
+  facts?: Fact[];
   share?: Share;
   ld?: Record<string, unknown>[];
 }
@@ -50,7 +51,7 @@ const frame = isRole ? `role:${slug}` : undefined;
           {facts.map((f) => (
             <div>
               <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
+              <dd data-pay={f.pay}>{f.value}</dd>
             </div>
           ))}
         </dl>
@@ -66,7 +67,7 @@ const frame = isRole ? `role:${slug}` : undefined;
             {facts.map((f) => (
               <div>
                 <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
+                <dd data-pay={f.pay}>{f.value}</dd>
               </div>
             ))}
           </dl>

@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { builtPages, devPages, DIST, pageText, readBuilt, routeOf, walk } from './built';
 
 // Release 2 §2.7: the site never shows a price. Every built page (dev pages too), every sitemap,
-// llms.txt and robots.txt, with device mockups ([data-mock]) removed first. Only internal hrefs
-// are scanned, so the external link to Meta's rates is allowed. public/_redirects is not scanned.
+// llms.txt and robots.txt, with device mockups ([data-mock]) removed first, and on a role page what
+// the job pays ([data-pay]). Only internal hrefs are scanned, so the external link to Meta's rates
+// is allowed. public/_redirects is not scanned.
 
 const BANNED: RegExp[] = [
   /₹/,
@@ -38,6 +39,7 @@ test('no price wording on any built page outside device mockups', async ({ page 
   const found: string[] = [];
   for (const file of [...builtPages(), ...devPages()]) {
     const html = readBuilt(file);
+    if (/\bdata-pay\b/.test(html)) expect(routeOf(file)).toMatch(/^\/careers\/./);
     const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? '');
     const t = await pageText(page, file, { dropMock: true });
     const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? ''));

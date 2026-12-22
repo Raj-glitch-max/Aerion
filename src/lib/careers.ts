@@ -36,18 +36,26 @@ const longDate = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'UTC',
 });
 
+export interface Fact {
+  label: string;
+  value: string;
+  /** what the job pays: marked in the page, because the site shows no other amount (§2.7) */
+  pay?: true;
+}
 /** §3.3 the facts row and the card. "Reports to" and "Compensation" only when the role has them. */
-export const roleFacts = (r: RoleData): { label: string; value: string }[] => {
+export const roleFacts = (r: RoleData): Fact[] => {
   const l = careers.role.factLabels;
-  const all: [string, string | undefined][] = [
+  const all: [string, string | undefined, true?][] = [
     [l.team, r.team],
     [l.type, r.type],
     [l.location, r.location],
     [l.posted, longDate.format(r.posted)],
     [l.reportsTo, r.reportsTo],
-    [l.compensation, r.compensation],
+    [l.compensation, r.compensation, true],
   ];
-  return all.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  return all.flatMap(([label, value, pay]) =>
+    value ? [{ label, value, ...(pay ? { pay } : {}) }] : [],
+  );
 };
 
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);

@@ -38,13 +38,14 @@ export interface PageText {
 
 /**
  * Loads a built page into `page` without scripts and returns its text. With `dropMock`,
- * device mockups (`[data-mock]`) are removed first, because they show fictional clients.
+ * device mockups (`[data-mock]`) are removed first, because they show fictional clients, and so
+ * is what a job pays (`[data-pay]`).
  */
 export async function pageText(page: Page, file: string, opts: { dropMock?: boolean } = {}): Promise<PageText> {
   const html = readBuilt(file).replace(/<script[\s\S]*?<\/script>/g, '');
   await page.setContent(html, { waitUntil: 'domcontentloaded' });
   return page.evaluate((dropMock) => {
-    if (dropMock) for (const el of document.querySelectorAll('[data-mock]')) el.remove();
+    if (dropMock) for (const el of document.querySelectorAll('[data-mock], [data-pay]')) el.remove();
     const attrs = [...document.querySelectorAll('[alt],[title],[aria-label],[placeholder],meta[content]')].flatMap(
       (e) => ['alt', 'title', 'aria-label', 'placeholder', 'content'].map((a) => e.getAttribute(a) ?? ''),
     );
