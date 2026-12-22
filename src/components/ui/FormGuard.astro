@@ -1,12 +1,13 @@
 ---
 /**
  * §17.1 form plumbing shared by the audit and contact forms: the page the form was sent from, the
- * honeypot (off-screen, out of the tab order and hidden from assistive tech), the Turnstile mount
+ * honeypot, the Turnstile mount
  * (rendered on first interaction by src/lib/ui/turnstile.ts), and the no-JS error notice the
  * Worker's redirect targets (`#<anchor>-error`, shown with :target, D-095). The notice offers the
  * business email once it is set (Release 2 §5.1); its `data-mailto` gives the same link to the
  * JS failure toast (src/lib/ui/submit.ts).
  */
+import Honeypot from './Honeypot.astro';
 import { TURNSTILE_SITE_KEY } from '../../lib/ui/turnstile';
 import { contactEmail, mailtoHref } from '../../lib/emails';
 
@@ -18,10 +19,7 @@ const page = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') 
 ---
 
 <input type="hidden" name="source_page" value={page} />
-<div class="hp" aria-hidden="true">
-  <label for={`hp-${anchor}`}>Leave this empty</label>
-  <input id={`hp-${anchor}`} type="text" name="company_site" tabindex="-1" autocomplete="off" />
-</div>
+<Honeypot id={`hp-${anchor}`} name="company_site" />
 <div class="ts" data-turnstile={TURNSTILE_SITE_KEY}></div>
 {contactEmail ? (
   <p
