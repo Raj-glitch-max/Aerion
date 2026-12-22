@@ -4,7 +4,8 @@
     "h1a": "Talk to the ",
     "h1acc": "founders",
     "h1b": ".",
-    "lead": "Send us a message or write to us by email. A founder reads every message and replies within one working day."
+    "lead": "Send us a message or write to us by email. A founder reads every message and replies within one working day.",
+    "leadForm": "Send us a message. A founder reads every message and replies within one working day."
   },
   "form": {
     "title": "Send a message",

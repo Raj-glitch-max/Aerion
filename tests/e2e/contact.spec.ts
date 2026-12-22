@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import contact from '../../content/contact.json' with { type: 'json' };
 import site from '../../content/site.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 import { MESSAGES } from '../../src/lib/ui/validate';
 
 // Phase 10d (V2): /contact (§14.6, §17.3, §8.13, §8.18; FA §4; MP §5.1, §5.3).
@@ -8,24 +9,38 @@ const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
 
-test('3 sections, two routes, details: Area served and Email (FA §4)', async ({ page }) => {
+test('3 sections; the form, the email once set, and the details (FA §4, Release 2 §5.1)', async ({
+  page,
+}) => {
   await page.goto('/contact');
   await expect(page).toHaveTitle('Contact — AERION');
   const idx = (await page.locator('main .idx > span:first-of-type').allTextContents()).map(norm);
   expect(idx).toEqual(['01 / 03', '02 / 03', '03 / 03']);
   await expect(page.locator('h1')).toHaveText('Talk to the founders.');
   await expect(page.locator('h1 .sr', { hasText: /\S/ })).toHaveText(contact.hero.h1acc);
-  await expect(page.locator('.ct-hero .lead')).toHaveText(contact.hero.lead);
   const cols = page.locator('.ct-cols > article');
-  await expect(cols).toHaveCount(2);
-  expect((await cols.locator('h2').allTextContents()).map(norm)).toEqual([
-    contact.form.title,
-    contact.email.label,
-  ]);
   const dt = (await page.locator('.ct-dl dt').allTextContents()).map(norm);
-  expect(dt).toEqual(contact.details.map((d) => d.label));
   await expect(page.locator('.ct-dl')).toContainText(site.areaServed);
-  await expect(page.locator('.ct-dl a')).toHaveAttribute('href', `mailto:${site.emails.careers}`);
+  if (contactEmail) {
+    await expect(page.locator('.ct-hero .lead')).toHaveText(contact.hero.lead);
+    expect((await cols.locator('h2').allTextContents()).map(norm)).toEqual([
+      contact.form.title,
+      contact.email.label,
+    ]);
+    expect(dt).toEqual(contact.details.map((d) => d.label));
+    await expect(page.locator('.ct-dl a')).toHaveAttribute('href', mailtoHref(contactEmail));
+  } else {
+    // the form alone, centred up to 720px, and no promise of an address
+    await expect(page.locator('.ct-hero .lead')).toHaveText(contact.hero.leadForm);
+    expect((await cols.locator('h2').allTextContents()).map(norm)).toEqual([contact.form.title]);
+    const box = await page.locator('.ct-cols').boundingBox();
+    const vw = page.viewportSize()?.width ?? 0;
+    expect(box?.width ?? 0).toBeLessThanOrEqual(720);
+    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - vw / 2)).toBeLessThan(2);
+    expect(dt).toEqual(contact.details.filter((d) => d.value !== '{email}').map((d) => d.label));
+    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(/by email|write to us/i);
+  }
   // nothing from V1: no WhatsApp, phone, scheduler, hours, map
   await expect(page.locator('a[href*="wa.me"], a[href^="tel:"], iframe, dialog')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/Hours|Book a|Call|WhatsApp us/);
@@ -109,6 +124,7 @@ test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({
   context,
   browserName,
 }) => {
+  test.skip(!contactEmail, 'no business email yet: the page has no copy button');
   // only Chromium knows these permission names; Firefox and WebKit allow writeText on a click
   if (browserName === 'chromium')
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -124,14 +140,15 @@ test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({
   ).toHaveCount(1);
   await expect(page.locator('.toast')).toHaveText(contact.email.copied);
   if (browserName === 'chromium')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.emails.careers);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(contactEmail);
   await expect(first).toHaveClass(/is-on/, { timeout: 3000 });
 });
 
 test('email links fire email_click with no address in the event (FA §5)', async ({ page }) => {
+  test.skip(!contactEmail, 'no business email yet: the page has no email link');
   await page.goto('/contact');
   const a = page.locator('.ct-addr');
-  await expect(a).toHaveAttribute('href', `mailto:${site.emails.careers}`);
+  await expect(a).toHaveAttribute('href', mailtoHref(contactEmail ?? ''));
   await a.evaluate((el) => el.addEventListener('click', (e) => e.preventDefault()));
   await a.click();
   const ev = await events(page);
