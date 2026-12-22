@@ -1,5 +1,5 @@
 // Minimal static server for the built site (dist/client), used by Playwright and Lighthouse CI.
-// Mirrors Cloudflare static assets: clean URLs (/pricing → pricing.html) and a real 404 status
+// Mirrors Cloudflare static assets: clean URLs (/about → about.html) and a real 404 status
 // that serves 404.html when it exists (§20.3 "404 status"), and Brotli/gzip for text types as
 // Cloudflare does in production, so Lighthouse measures transfer sizes as users get them (D-033).
 import { createServer } from 'node:http';

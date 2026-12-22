@@ -388,7 +388,7 @@ html.motion .v-pop {
 .v-setup-col-rows .ic {
   flex: none;
   margin-top: 2px;
-  color: var(--on-night); /* the inverted column's ticks, as on /pricing (D-116) */
+  color: var(--on-night); /* the inverted column's ticks (D-116) */
 }
 .v-setup-col-btn {
   margin-top: auto;
@@ -399,7 +399,7 @@ html.motion .v-pop {
   color: var(--on-night);
 }
 
-/* 07 FAQ: two columns at ≥901px, like /pricing */
+/* 07 FAQ: two columns at ≥901px */
 @media (min-width: 901px) {
   .v-faq .faq {
     display: grid;
