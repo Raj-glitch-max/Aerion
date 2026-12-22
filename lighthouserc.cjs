@@ -1,7 +1,14 @@
 // §16.2 budgets as Lighthouse CI hard gates (§20.3). Mobile by default; AERION_LH_PRESET=desktop for desktop.
-// The §16.2 LHCI pages: home, clinics, WhatsApp automation and free-audit.
+// The §16.2 LHCI pages: home, clinics, WhatsApp automation, free-audit and the careers pages.
 const desktop = process.env.AERION_LH_PRESET === 'desktop';
-const PAGES = ['/', '/clinics', '/whatsapp-automation', '/free-audit'];
+const PAGES = [
+  '/',
+  '/clinics',
+  '/whatsapp-automation',
+  '/free-audit',
+  '/careers',
+  '/careers/open-application',
+];
 
 module.exports = {
   ci: {
