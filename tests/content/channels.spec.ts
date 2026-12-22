@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import site from '../../content/site.json' with { type: 'json' };
+import { builtFiles, builtPages, devPages, DIST, pageText } from './built';
 
 // AERION_FINAL_ANSWERS.md §8 and spec §20.3: no placeholders, and contact by form and email only.
 // Runs over the built output (dist/client) and the content files. Static: once, on desktop.
@@ -9,15 +10,6 @@ test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
 
-const DIST = 'dist/client';
-const walk = (d: string): string[] =>
-  readdirSync(d).flatMap((f) => {
-    const p = join(d, f);
-    return statSync(p).isDirectory() ? walk(p) : [p];
-  });
-const files = () => walk(DIST).filter((f) => /\.(html|js|css|txt|xml|webmanifest|json)$/.test(f));
-const pages = () => walk(DIST).filter((f) => f.endsWith('.html') && !f.includes('/dev/'));
-const devPages = () => walk(DIST).filter((f) => f.endsWith('.html') && f.includes('/dev/'));
 // places are checked in any case (a "PUNE" coordinate line once slipped through)
 const PLACES = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi)\b/i;
 
@@ -31,7 +23,7 @@ const CHANNEL_COPY =
 
 test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailto is the one address', () => {
   const bad: string[] = [];
-  for (const f of files()) {
+  for (const f of builtFiles()) {
     const s = readFileSync(f, 'utf8');
     for (const re of [/wa\.me/, /\btel:/, /\+91/, /api\.whatsapp\.com/, /cal\.com/i])
       if (re.test(s)) bad.push(`${f}: ${re}`);
@@ -45,14 +37,9 @@ test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailt
 test('no placeholders or removed places in any built page (visible text and attributes)', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   const bad: string[] = [];
-  for (const f of pages()) {
-    const html = readFileSync(f, 'utf8');
-    await page.setContent(html.replace(/<script[\s\S]*?<\/script>/g, ''), { waitUntil: 'domcontentloaded' });
-    const text = await page.evaluate(() => {
-      const attrs = [...document.querySelectorAll('[alt],[title],[aria-label],[placeholder],meta[content]')]
-        .flatMap((e) => ['alt', 'title', 'aria-label', 'placeholder', 'content'].map((a) => e.getAttribute(a) ?? ''));
-      return `${document.body.textContent ?? ''}\n${attrs.join('\n')}\n${document.title}`;
-    });
+  for (const f of builtPages()) {
+    const t = await pageText(page, f);
+    const text = `${t.body}\n${t.attrs.join('\n')}\n${t.title}`;
     for (const line of text.split('\n')) {
       const m = line.match(BRACKET) ?? line.match(BANNED) ?? line.match(PLACES) ?? line.match(CHANNEL_COPY);
       if (m) bad.push(`${f.replace(DIST, '')}: ${m[0]}  «${line.trim().slice(0, 90)}»`);
