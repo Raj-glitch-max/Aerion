@@ -10,7 +10,7 @@
         {
           "t": "Who we are",
           "body": [
-            "AERION is a founder-run business operated by Pranav Magar and Raj. It is not yet incorporated. You can reach us at careers.aerion@gmail.com or through the contact form."
+            "AERION is a founder-run business operated by Pranav Magar and Raj. It is not yet incorporated. You can reach us at {legalEmail} or through the contact form."
           ]
         },
         {
@@ -43,7 +43,7 @@
         {
           "t": "Consent and withdrawing it",
           "body": [
-            "We contact you only because you asked us to, by submitting a form with the consent box ticked. You can withdraw consent at any time by emailing careers.aerion@gmail.com. Withdrawing is as easy as giving it, and we'll confirm when it's done."
+            "We contact you only because you asked us to, by submitting a form with the consent box ticked. You can withdraw consent at any time by emailing {legalEmail}. Withdrawing is as easy as giving it, and we'll confirm when it's done."
           ]
         },
         {
@@ -61,7 +61,7 @@
         {
           "t": "Your rights",
           "body": [
-            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. Email careers.aerion@gmail.com and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
+            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. Email {legalEmail} and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
           ]
         },
         {
@@ -85,7 +85,7 @@
         {
           "t": "Grievance contact",
           "body": [
-            "Write to careers.aerion@gmail.com with the subject “Privacy grievance”. More detail is on the Grievance page."
+            "Write to {legalEmail} with the subject “Privacy grievance”. More detail is on the Grievance page."
           ]
         }
       ]
@@ -195,7 +195,7 @@
         {
           "t": "How to request a refund",
           "body": [
-            "Email careers.aerion@gmail.com with your project name and the reason. We reply within one working day."
+            "Email {legalEmail} with your project name and the reason. We reply within one working day."
           ]
         }
       ]
@@ -208,7 +208,7 @@
         {
           "t": "Who to write to",
           "body": [
-            "Grievances about your data or our services can be sent to careers.aerion@gmail.com."
+            "Grievances about your data or our services can be sent to {legalEmail}."
           ]
         },
         {

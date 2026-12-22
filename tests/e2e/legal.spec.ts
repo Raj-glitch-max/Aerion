@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import legal from '../../content/legal.json' with { type: 'json' };
-import site from '../../content/site.json' with { type: 'json' };
+import { legalEmail, mailtoHref } from '../../src/lib/emails';
 
 // Phase 10f (V2): /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18; FA §3 item 8).
 const PATHS: Record<string, string> = {
@@ -31,13 +31,13 @@ for (const doc of legal.DOCS) {
     await expect(page.locator('.phd, .lg-officer')).toHaveCount(0);
     const h2 = (await page.locator('.lg-doc h2').allTextContents()).map(norm);
     expect(h2).toEqual(doc.sections.map((s, i) => `${String(i + 1).padStart(2, '0')} ${s.t}`));
-    // every paragraph renders verbatim (the email inside becomes a link, so compare text)
+    // every paragraph renders verbatim, with legalEmail in place of its token (Release 2 §2.6)
     const paras = doc.sections.flatMap((s) => [
       ...s.body,
       ...('subs' in s && s.subs ? s.subs.flatMap((u) => u.body) : []),
     ]);
     const shown = (await page.locator('.lg-doc section p').allTextContents()).map(norm);
-    expect(shown).toEqual(paras.map(norm));
+    expect(shown).toEqual(paras.map((t) => norm(t.replaceAll('{legalEmail}', legalEmail))));
     const subs = doc.sections.flatMap((s) => ('subs' in s && s.subs ? s.subs : []));
     await expect(page.locator('.lg-doc h3')).toHaveCount(subs.length);
   });
@@ -52,9 +52,7 @@ test('eyebrow stays 12px inside .doc (§14.8)', async ({ page }) => {
 test('grievance: the email, how to raise it, no officer name (FA §3 item 10)', async ({ page }) => {
   await page.goto('/grievance');
   const doc = page.locator('.lg-doc');
-  await expect(
-    doc.locator(`section a[href="mailto:${site.emails.careers}"]`).first(),
-  ).toBeVisible();
+  await expect(doc.locator(`section a[href="${mailtoHref(legalEmail)}"]`).first()).toBeVisible();
   await expect(doc).toContainText('one working day');
   await expect(doc).not.toContainText(/Grievance Officer:/);
 });
