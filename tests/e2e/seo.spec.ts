@@ -100,6 +100,16 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
       areaServed: { '@type': 'Country', name: 'India' },
       logo: abs('/icon-512.png'),
     });
+    expect(
+      h.ld.filter((x) => x['@type'] === 'WebSite'),
+      p,
+    ).toEqual([
+      expect.objectContaining({
+        name: 'AERION',
+        url: abs('/'),
+        publisher: { '@id': org?.['@id'] },
+      }),
+    ]);
     // name and job title only, from content/founders.json
     expect(org?.['founder'], p).toEqual(
       founders.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.designation })),

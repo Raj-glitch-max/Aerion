@@ -30,6 +30,16 @@ export const organizationLd = (): Ld => ({
   areaServed,
 });
 
+/** Release 2 §4.4: the site itself, published by the Organization; on every page beside it */
+export const websiteLd = (): Ld => ({
+  '@context': ctx,
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: 'AERION',
+  url: abs('/'),
+  publisher: { '@id': `${SITE_URL}/#org` },
+});
+
 /** About (§18): one Person per founder, name and job title from content/founders.json */
 export const foundersLd = (): Ld[] =>
   founders.founders.map((f) => ({

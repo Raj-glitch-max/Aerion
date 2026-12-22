@@ -17,7 +17,7 @@ import Footer from '../components/layout/Footer.astro';
 import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Toast from '../components/ui/Toast.astro';
 import type { PageKey } from '../data/site';
-import { abs, organizationLd, ldJson } from '../data/seo';
+import { abs, organizationLd, websiteLd, ldJson } from '../data/seo';
 import { plainHeadline, shareFor } from '../data/share';
 import { token } from '../lib/tokens';
 
@@ -88,6 +88,7 @@ const ogImage = abs(`/og/${share.slug}.png`);
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <script type="application/ld+json" is:inline set:html={ldJson(organizationLd())} />
+    <script type="application/ld+json" is:inline set:html={ldJson(websiteLd())} />
     {ld.map((x) => (
       <script type="application/ld+json" is:inline set:html={ldJson(x)} />
     ))}
