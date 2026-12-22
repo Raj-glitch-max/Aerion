@@ -18,10 +18,6 @@
         "menu": true
       },
       {
-        "label": "Pricing",
-        "href": "/pricing"
-      },
-      {
         "label": "Work",
         "href": "/work"
       },
@@ -82,10 +78,6 @@
           [
             "Work",
             "/work"
-          ],
-          [
-            "Pricing",
-            "/pricing"
           ],
           [
             "Contact",
