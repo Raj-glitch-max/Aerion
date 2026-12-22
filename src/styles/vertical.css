@@ -235,13 +235,6 @@ html.motion .v-pop {
   align-items: flex-end;
   gap: 24px;
 }
-.v-kit-price {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-weight: 500;
-}
 .v-kit-cols {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
