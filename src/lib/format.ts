@@ -1,13 +1,5 @@
-/** §4.5 Indian number formatting. Always en-IN grouping: ₹21,999 and ₹1,00,000. */
-const inrFormat = new Intl.NumberFormat('en-IN', {
-  style: 'currency',
-  currency: 'INR',
-  maximumFractionDigits: 0,
-});
+/** §4.5 Indian number formatting. Always en-IN grouping: 21,999 and 1,00,000. */
 const numFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
-
-/** ₹21,999 */
-export const inr = (n: number): string => inrFormat.format(n);
 
 /** 1,00,000 (no symbol) */
 export const num = (n: number): string => numFormat.format(n);
