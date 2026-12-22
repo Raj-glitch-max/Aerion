@@ -44,6 +44,17 @@ const seek = async (page: Page, seconds: number) => {
   await page.waitForTimeout(250);
 };
 test.describe.configure({ mode: 'serial' });
+// These browsers draw in software, where the site keeps to the still picture (capability.ts), so
+// they say they have a graphics card.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    const get = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function (name: number): unknown {
+      const value: unknown = get.call(this, name);
+      return typeof value === 'string' ? value.replace(/swiftshader/gi, 'Graphics') : value;
+    };
+  }),
+);
 
 test.describe('desktop (live)', () => {
   test('live mode mounts within budget and draws nothing while paused (§9.7, §9.9, §20.2 10–11)', async ({

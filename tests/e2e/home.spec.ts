@@ -272,6 +272,21 @@ test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({
   );
 });
 
+test('without a graphics card the picture stays and the 3D code never loads (D-154)', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'desktop', 'this browser draws WebGL in software');
+  const scripts: string[] = [];
+  page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
+  await page.goto('/');
+  await page.waitForFunction(() => '__hero' in window);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.maq')).toHaveAttribute('data-mode', 'poster');
+  await expect(page.locator('.maq canvas')).toHaveCount(0);
+  await expect(page.locator('.maq-poster img')).toBeVisible();
+  expect(scripts.some((u) => u.includes('maquette'))).toBe(false);
+});
+
 test('phones get the SVG and never download the poster (§10.1)', async ({ page }, info) => {
   test.skip(!info.project.name.endsWith('mobile'), 'mobile only');
   const imgs: string[] = [];
