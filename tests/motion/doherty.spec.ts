@@ -84,7 +84,6 @@ for (const rate of [1, 4]) {
       await page.keyboard.press('Escape');
       for (const i of [1, 2, 3, 0]) rec(await act(page, page.locator(`#whoa-tab-${i}`)));
       rec(await act(page, page.locator('#faq [aria-expanded]').first()));
-      rec(await act(page, page.locator('#price-vert button').nth(1)));
       rec(await act(page, page.locator('#bot-lang button').nth(1)));
       const qr = page.locator('[data-bot-replies] .qr, #demo .qr').first();
       if (await qr.isVisible()) rec(await act(page, qr));

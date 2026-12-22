@@ -256,50 +256,6 @@
       "mockCta": "Get a quote"
     }
   ],
-  "PLANS": {
-    "clinic": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Clinic Growth Kit",
-        "5–7 pages, doctor profiles, Google profile optimised, WhatsApp booking + reminders, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Clinic Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ],
-    "coaching": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Coaching Growth Kit",
-        "5–7 pages, course and batch pages, Google profile optimised, demo-class booking + fee reminders, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Coaching Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ],
-    "other": [
-      [
-        "Starter Presence",
-        "1–3 pages, Google profile setup, WhatsApp button."
-      ],
-      [
-        "Growth Kit",
-        "5–7 pages, Google profile optimised, WhatsApp enquiries + follow-ups, review QR, analytics, 7-day delivery."
-      ],
-      [
-        "Growth Plus",
-        "Everything in Growth, plus Marathi/Hindi pages, an AI WhatsApp assistant, CRM or Sheet sync, 2 city pages."
-      ]
-    ]
-  },
   "FAQ": [
     [
       "How much does it cost?",

@@ -26,7 +26,6 @@ test.describe('homepage structure', () => {
       'demo',
       'how',
       'work',
-      'pricing',
       'founders',
       'faq',
       'audit',
@@ -90,16 +89,6 @@ test.describe('homepage structure', () => {
       'href',
       'mailto:careers.aerion@gmail.com',
     );
-  });
-
-  test('pricing shows final rupee prices server-side and one recommended plan', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    const prices = await page.locator('#pricing .h-plan .ctr').allTextContents();
-    expect(prices).toEqual(['₹9,999', '₹21,999', '₹37,999']);
-    await expect(page.locator('#pricing .tag-rec')).toHaveCount(1);
-    await expect(page.locator('#pricing .is-rec')).toContainText('Clinic Growth Kit');
   });
 
   test('who-it-is-for tabs swap the browser mock', async ({ page }) => {

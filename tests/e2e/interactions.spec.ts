@@ -60,30 +60,6 @@ test.describe('bot demo (§8.14)', () => {
   });
 });
 
-test.describe('pricing toggle (§12.10)', () => {
-  test('swaps plan names and inclusions, keeps prices', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    const sec = page.locator('#pricing');
-    await sec.getByRole('button', { name: 'Coaching' }).click();
-    await expect(sec.locator('[data-plan-name]').nth(1)).toHaveText(
-      home.PLANS.coaching[1]?.[0] ?? '',
-    );
-    await expect(sec.locator('[data-plan-inc]').nth(1)).toHaveText(
-      home.PLANS.coaching[1]?.[1] ?? '',
-    );
-    expect(await sec.locator('.h-plan .ctr').allTextContents()).toEqual([
-      '₹9,999',
-      '₹21,999',
-      '₹37,999',
-    ]);
-    const ev = await page.evaluate(() =>
-      window.__aerionEvents?.find((e) => e.name === 'pricing_toggle'),
-    );
-    expect(ev?.props).toEqual({ vertical: 'coaching' });
-  });
-});
-
 test.describe('audit form submit (§8.13)', () => {
   const fillForm = async (page: Page) => {
     const f = page.locator('form[data-audit-form]');
