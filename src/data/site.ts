@@ -24,7 +24,7 @@ export type PageKey =
 
 export const SOLUTION_PAGES: PageKey[] = ['clinics', 'coaching-institutes', 'whatsapp-automation'];
 
-/** §7.2 nav: Solutions ▾ · Work · About · Contact, then the audit button. */
+/** §7.2 nav: Solutions ▾ · Work · About · Careers · Contact, then the audit button. */
 export const NAV_LINKS: { label: string; href: string; key: PageKey }[] = site.nav.links
   .filter((l): l is { label: string; href: string } => 'href' in l && typeof l.href === 'string')
   .map((l) => ({ label: l.label, href: l.href, key: l.href.slice(1) as PageKey }));
@@ -70,6 +70,7 @@ export const MOBILE_LINKS: { label: string; href: string }[] = [
   { label: 'Work', href: '/work' },
   { label: 'Free audit', href: '/free-audit' },
   { label: 'About', href: '/about' },
+  { label: 'Careers', href: '/careers' },
   { label: 'Contact', href: '/contact' },
 ];
 

@@ -103,6 +103,7 @@ test.describe('mobile menu (§7.3)', () => {
       'Work',
       'Free audit',
       'About',
+      'Careers',
       'Contact',
     ]);
     // Release 2 §5.1: "Email us" and the contact form once the business email is set, until
