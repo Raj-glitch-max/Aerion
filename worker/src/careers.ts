@@ -27,8 +27,10 @@ import { BACKGROUND, insert, rows, verifyTurnstile } from './services';
 import { remove, upload } from './storage';
 
 export const TABLE = 'career_applications';
+const HOUR = 3_600_000;
 /** the 2 MiB resume, the other fields and the multipart framing */
 const BODY_MAX = 3 * 1024 * 1024;
+const PER_HOUR = 3;
 
 /** Published roles: slug → title. The build writes the real one (roles.generated.ts). */
 export type Roles = Readonly<Record<string, string>>;
@@ -159,7 +161,7 @@ export async function handleApply(
   const errors = validate(application, { areas, roles: Object.keys(roles) });
   if (Object.keys(errors).length) return fail(422, errors);
 
-  // 5: a browser without JavaScript cannot run Turnstile
+  // 5: a browser without JavaScript cannot run Turnstile; the limits below still hold for it
   const ip = req.headers.get('CF-Connecting-IP') ?? '';
   const token = of('cf-turnstile-response');
   const { TURNSTILE_SECRET: secret, IP_HASH_SALT: salt } = env;
@@ -169,8 +171,25 @@ export async function handleApply(
   }
   if ((script || token) && !(token && (await verifyTurnstile(fetch, secret, token, ip))))
     return fail(422, { turnstile: 'generic' });
+
+  // 6, 7: three an hour per connection, and one per person and role a day
+  if (env.FORM_LIMITER && !(await env.FORM_LIMITER.limit({ key: `careers:${ip}` })).success)
+    return fail(429, { form: 'rate' });
   const hash = await ipHash(ip, salt);
   const address = email(application.email);
+  const since = (ms: number) =>
+    `created_at=gt.${encodeURIComponent(new Date(now.getTime() - ms).toISOString())}`;
+  const [recent, before] = await Promise.all([
+    rows(fetch, env, `${TABLE}?select=id&ip_hash=eq.${hash}&${since(HOUR)}&limit=${PER_HOUR}`),
+    rows(
+      fetch,
+      env,
+      `${TABLE}?select=id&email=eq.${encodeURIComponent(address)}&role_slug=eq.${slug}&${since(24 * HOUR)}&limit=1`,
+    ),
+  ]);
+  if (!recent || !before) return fail(500, { form: 'generic' });
+  if (recent.length >= PER_HOUR) return fail(429, { form: 'rate' });
+  if (before.length) return done();
 
   // 8, 9: the resume first, then the row that points to it
   const id = crypto.randomUUID();
