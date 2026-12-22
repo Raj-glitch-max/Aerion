@@ -63,10 +63,13 @@ const SMILE: CaseStudy = {
   flow: SMILE_FLOW,
 };
 
+/** "a clinic", "an institute" */
+const article = (noun: string) => `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
+
 /** a concept without written case-study copy: its lead says only what the concept is */
 const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
   tags,
-  lead: `A ${what} we invented to show what a ${noun}'s website, Google profile and WhatsApp booking look like together.`,
+  lead: `A ${what} we invented to show what ${article(noun)}'s website, Google profile and WhatsApp booking look like together.`,
   noun,
 });
 
