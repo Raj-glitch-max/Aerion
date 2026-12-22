@@ -197,7 +197,7 @@ test('packages, the Meta rate note with its source, and links (§14.2.7; FA §4,
   );
   await expect(page.locator('.wa-note a')).toHaveAttribute('href', wa.META.sourceUrl);
   await expect(page.locator('main')).not.toContainText(/at cost|Chat on WhatsApp/);
-  await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'See pricing']);
+  await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'Talk to us']);
   await expect(page.locator('#safe .wa-dont-rows li')).toHaveCount(3);
   await expect(page.locator('.wa-hero-visual')).toHaveAttribute('role', 'img');
 });

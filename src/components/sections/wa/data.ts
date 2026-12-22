@@ -5,7 +5,7 @@
 export const HERO = {
   eyebrow: 'WhatsApp automation · for local business',
   lead: 'An assistant that answers questions, books appointments, sends reminders and asks for reviews, and hands over to your staff when a human is needed.',
-  micro: 'Setup from ₹14,999 · Meta message charges extra · Hands over to a human anytime',
+  micro: 'Works with your existing number · Hands over to a human anytime',
   chat: {
     name: 'Smile Dental',
     day: 'TODAY · 11:04 PM',
