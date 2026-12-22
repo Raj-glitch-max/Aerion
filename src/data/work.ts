@@ -9,6 +9,8 @@ import work from '../../content/work.json' with { type: 'json' };
 import { slug } from '../lib/format';
 
 export type Project = (typeof work.PROJECTS)[number];
+/** the /work H1: text, the serif accent, text */
+export const WORK_HERO = work.HERO;
 export const FILTERS = work.FILTERS;
 
 export interface Flow {
