@@ -2,7 +2,6 @@ import { test, expect, type Page } from '@playwright/test';
 import contact from '../../content/contact.json' with { type: 'json' };
 import site from '../../content/site.json' with { type: 'json' };
 import { MESSAGES } from '../../src/lib/ui/validate';
-import { encodeQuote, quote, quoteMessage } from '../../src/lib/pricing/quote';
 
 // Phase 10d (V2): /contact (§14.6, §17.3, §8.13, §8.18; FA §4; MP §5.1, §5.3).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -101,23 +100,6 @@ test('?topic= prefills; unknown topics do nothing', async ({ page }) => {
   await expect(msg).toHaveValue('I run a local services business. ');
   await page.goto('/contact?topic=zzz');
   await expect(msg).toHaveValue('');
-});
-
-test('?quote= prefills the summary from known ids only (§17.3)', async ({ page }) => {
-  const s = { vert: 'clinic' as const, pkg: 1, add: { marathi: true }, pages: 2, city: 0 };
-  const msg = page.locator('form[data-contact-form] textarea');
-  await page.goto(`/contact?quote=${encodeQuote(s)}`);
-  await expect(msg).toHaveValue(`${quoteMessage(quote(s))}\n`);
-  await expect(msg).toHaveValue(/^Hi AERION, here is my quote from your website:\n• /);
-  await expect(page.locator('input[name="topic"]')).toHaveValue('quote');
-  for (const bad of [
-    'clinic,9,0,0',
-    'clinic,1,0,0,hack',
-    'x,1,0,0',
-    'clinic,1,99,0',
-    '%3Cscript%3E',
-  ])
-    await page.goto(`/contact?quote=${bad}`).then(() => expect(msg, bad).toHaveValue(''));
 });
 
 test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({

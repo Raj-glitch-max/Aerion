@@ -52,6 +52,5 @@
       "label": "Email",
       "value": "careers.aerion@gmail.com"
     }
-  ],
-  "quotePrefill": "When /contact is opened from the Pricing configurator, the message field is prefilled from query parameters (selection ids only, never personal data) with the quote summary."
+  ]
 }

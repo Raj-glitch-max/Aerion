@@ -2,7 +2,7 @@
 /**
  * §14.6 /contact from content/contact.json (FA §4): hero, two routes (a message form; the email
  * address with a copy button), then the details row (Area served, Email). No WhatsApp, phone,
- * scheduler, hours or map. `?topic=` and `?quote=` prefill the message (§17.3, D-092).
+ * scheduler, hours or map. `?topic=` prefills the message (D-092).
  */
 import DoneBeacon from '../components/ui/DoneBeacon.astro';
 import Base from '../layouts/Base.astro';
@@ -182,7 +182,7 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
   import { initValidation } from '../lib/ui/validate';
   import { initSubmit } from '../lib/ui/submit';
   import { initCopy } from '../lib/contact/copy';
-  import { presetTopic, presetQuote } from '../lib/contact/topic';
+  import { presetTopic } from '../lib/contact/topic';
   import { num } from '../lib/format';
 
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => initCopy(b));
@@ -200,7 +200,7 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
         t = window.setTimeout(() => out.setAttribute('aria-live', 'polite'), 800);
       });
     }
-    if (!presetQuote(f, location.search)) presetTopic(f, location.search);
+    presetTopic(f, location.search);
     initValidation(f);
     initSubmit(f);
   });

@@ -116,8 +116,6 @@ test.describe('worker validation (§17.1, §17.2)', () => {
     const base = { name: 'Asha', email: 'Asha@Example.com', message: 'Hello', consent: 'on' };
     const e = validateContact({ ...base, topic: 'whatsapp' });
     expect(e.ok && [e.row.email, e.row.topic]).toEqual(['asha@example.com', 'whatsapp']);
-    const q = validateContact({ ...base, topic: 'quote' });
-    expect(q.ok && q.row.topic).toBe('quote');
     const t = validateContact({ ...base, topic: 'nonsense' });
     expect(t.ok && t.row.topic).toBeNull();
     const bad = validateContact({ ...base, email: '9876543210' });

@@ -1,9 +1,8 @@
 /**
  * §14.6 `?topic=` preselects the message's first line (D-092). Links in: pricing (`custom`),
  * WhatsApp packages (`whatsapp`), the mega menu and Home 06 (`services`, `restaurants`) and the
- * /work empty state (`restaurants`). §17.3 `?quote=` prefills the configurator summary instead.
+ * /work empty state (`restaurants`).
  */
-import { decodeQuote, quote, quoteMessage } from '../pricing/quote';
 
 export const TOPIC_LINES: Record<string, string> = {
   restaurants: 'I run a restaurant. ',
@@ -27,12 +26,4 @@ export function presetTopic(form: HTMLFormElement, search: string): string {
   if (!line) return '';
   fill(form, line, t);
   return t;
-}
-
-/** returns true when a valid `?quote=` was found and the message prefilled */
-export function presetQuote(form: HTMLFormElement, search: string): boolean {
-  const s = decodeQuote(new URLSearchParams(search).get('quote'));
-  if (!s) return false;
-  fill(form, `${quoteMessage(quote(s))}\n`, 'quote');
-  return true;
 }
