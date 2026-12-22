@@ -275,35 +275,35 @@ html.motion .wire-on {
 }
 
 /* 07 Just the assistant: one block, text left, ✓ list right */
-.wa-pk-box {
+.wa-as-box {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 64px);
   padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--line);
 }
-.wa-pk-l {
+.wa-as-l {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
 }
-.wa-pk-l p {
+.wa-as-l p {
   margin: 0;
 }
-.wa-pk-rows {
+.wa-as-rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.wa-pk-rows li {
+.wa-as-rows li {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 11px 0;
   border-top: 1px solid var(--line);
 }
-.wa-pk-tick {
+.wa-as-tick {
   flex: none;
 }
 
@@ -333,7 +333,7 @@ html.motion .wire-on {
   .wire-v {
     display: block;
   }
-  .wa-pk-box {
+  .wa-as-box {
     grid-template-columns: minmax(0, 1fr);
   }
   .wa-hero-phone .ps {

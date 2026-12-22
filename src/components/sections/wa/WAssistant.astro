@@ -6,24 +6,24 @@ import Icon from '../../ui/Icon.astro';
 import { ASSISTANT } from './data';
 ---
 
-<Section id="assistant" n={7} total={9} label="ASSISTANT ONLY" class="wa-pk" labelledby="pk-h">
+<Section id="assistant" n={7} total={9} label="ASSISTANT ONLY" class="wa-as" labelledby="as-h">
   <div class="v-head v-full">
     <p class="eb" data-reveal="lead">
       Assistant only
     </p>
-    <h2 class="h2" id="pk-h" data-split>
+    <h2 class="h2" id="as-h" data-split>
       Already have a website? <span class="sr">Just</span> the assistant.
     </h2>
   </div>
-  <div class="wa-pk-box v-full" data-reveal="item">
-    <div class="wa-pk-l">
+  <div class="wa-as-box v-full" data-reveal="item">
+    <div class="wa-as-l">
       <p class="t20">{ASSISTANT.text}</p>
       <Button href="/contact?topic=whatsapp">{ASSISTANT.cta}</Button>
     </div>
-    <ul class="wa-pk-rows" role="list">
+    <ul class="wa-as-rows" role="list">
       {ASSISTANT.rows.map((r) => (
         <li>
-          <Icon name="check" size={16} sw={2} class="wa-pk-tick" />
+          <Icon name="check" size={16} sw={2} class="wa-as-tick" />
           {r}
         </li>
       ))}

@@ -140,9 +140,9 @@ for (const motion of ['no-preference', 'reduce'] as const) {
   });
 }
 
-test('packages and links (§14.2.7; FA §4, §7)', async ({ page }) => {
+test('assistant block and links (§14.2.7; FA §4, §7)', async ({ page }) => {
   await page.goto(URL);
-  await expect(page.locator('#assistant .wa-pk-rows li')).toHaveText([...ASSISTANT.rows]);
+  await expect(page.locator('#assistant .wa-as-rows li')).toHaveText([...ASSISTANT.rows]);
   await expect(page.locator('#assistant a[href="/contact?topic=whatsapp"]')).toHaveText(
     ASSISTANT.cta,
   );
