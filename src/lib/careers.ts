@@ -2,6 +2,8 @@
  * Release 2 §3: a role as plain types and functions, with no Astro imports, so the collection, the
  * pages, the structured data and the tests share them.
  */
+import careers from '../../content/careers.json' with { type: 'json' };
+
 export const ROLE_TYPES = ['Full-time', 'Part-time', 'Internship', 'Contract'] as const;
 export type RoleType = (typeof ROLE_TYPES)[number];
 
@@ -25,3 +27,37 @@ const indiaDay = (now: Date): string =>
 /** §3.2: a role stays up through its closing day and is left out of any later build */
 export const isOpen = (closes: Date | undefined, now: Date): boolean =>
   !closes || isoDay(closes) >= indiaDay(now);
+
+/** 22 December 2026, as the legal pages write it */
+const longDate = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** §3.3 the facts row and the card. "Reports to" and "Compensation" only when the role has them. */
+export const roleFacts = (r: RoleData): { label: string; value: string }[] => {
+  const l = careers.role.factLabels;
+  const all: [string, string | undefined][] = [
+    [l.team, r.team],
+    [l.type, r.type],
+    [l.location, r.location],
+    [l.posted, longDate.format(r.posted)],
+    [l.reportsTo, r.reportsTo],
+    [l.compensation, r.compensation],
+  ];
+  return all.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+};
+
+const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
+/** §4.2: the role in its own words, 110 to 160 characters wherever they allow it */
+export const roleDescription = (r: RoleData): string => {
+  const summary = sentence(r.summary);
+  const named = `${r.title} at AERION. ${summary}`;
+  const facts = `${named} ${r.type}. ${sentence(r.location)}`;
+  const all = [`${facts} ${careers.process.steps[0]?.[2] ?? ''}`, facts, named, summary];
+  return (
+    all.find((d) => d.length <= 160) ?? `${summary.slice(0, 159).replace(/[\s,;:]+\S*$/, '')}…`
+  );
+};

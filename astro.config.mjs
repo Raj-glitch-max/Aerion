@@ -32,5 +32,7 @@ export default defineConfig({
     inlineStylesheets: 'auto',
   },
   compressHTML: true,
+  // role pages (content/careers/roles) use straight quotes like the rest of the site
+  markdown: { smartypants: false },
   devToolbar: { enabled: false },
 });
