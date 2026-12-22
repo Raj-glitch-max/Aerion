@@ -56,6 +56,9 @@ export const LABELS = [
   'PHYSIO · REMINDER SENT',
 ];
 
+/** in the 3D view the labels stand on these beacons, where the camera sees them clear of each other */
+export const LABELLED_3D = [0, 1, 5];
+
 export function buildModel(): Model {
   let seed = 11;
   const rnd = () => {

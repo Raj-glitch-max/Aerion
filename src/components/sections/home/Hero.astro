@@ -74,10 +74,10 @@ const ARIA =
           decoding="async"
         />
       </picture>
-      {poster.labels.map((l, k) => (
+      {poster.labels.map((l) => (
         <span
-          class:list={['maq-label', (l.side === 'left' || l.x > 75) && 'is-left']}
-          style={`left:${l.x}%;top:${l.y}%;--d:${(0.4 + k * 2 * 0.45).toFixed(2)}s`}
+          class="maq-label"
+          style={`left:${l.x}%;top:${l.y}%;--d:${(0.4 + l.beacon * 0.45).toFixed(2)}s`}
         >
           <span>{l.text}</span>
         </span>

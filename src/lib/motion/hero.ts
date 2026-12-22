@@ -69,14 +69,10 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
       place();
     }
   };
-  const lp = () => maq.labelPoints();
   const place = () => {
-    lp().forEach((p, k) => {
+    maq.labelPoints().forEach((p, k) => {
       const el = labels[k];
-      if (!el) return;
-      el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
-      // beacon 1 hangs left (§9.1); right-hand labels near the edge flip so none is cut off
-      el.classList.toggle('is-left', k === 0 || p.x > box.clientWidth * 0.75);
+      if (el) el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)`;
     });
   };
   const start = () => {
@@ -126,8 +122,8 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
           { glow: 0.25, duration: 0.6, ease: 'aInOut' },
           at + 1.6,
         );
-      const label = labels[n / 2];
-      if (n % 2 === 0 && label) tl?.call(() => label.classList.remove('is-wait'), [], at + 0.9);
+      const label = labels[maq.labelled.indexOf(n)];
+      if (label) tl?.call(() => label.classList.remove('is-wait'), [], at + 0.9);
     });
   }
 
