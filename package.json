@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:preview": "PUBLIC_CAREERS_PREVIEW=1 astro build",
     "preview": "node scripts/serve.mjs 4321",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint . && git ls-files -z -co --exclude-standard | xargs -0 prettier --check --ignore-unknown",

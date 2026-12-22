@@ -1,4 +1,5 @@
-// Minimal static server for the built site (dist/client), used by Playwright and Lighthouse CI.
+// Minimal static server for the built site (dist/client, or the folder given after the port), used
+// by Playwright and Lighthouse CI.
 // Mirrors Cloudflare static assets: clean URLs (/about → about.html) and a real 404 status
 // that serves 404.html when it exists (§20.3 "404 status"), and Brotli/gzip for text types as
 // Cloudflare does in production, so Lighthouse measures transfer sizes as users get them (D-033).
@@ -8,7 +9,7 @@ import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 
-const ROOT = resolve('dist/client');
+const ROOT = resolve(process.argv[3] ?? 'dist/client');
 const PORT = Number(process.argv[2] ?? 4321);
 const TYPES = {
   '.html': 'text/html; charset=utf-8',

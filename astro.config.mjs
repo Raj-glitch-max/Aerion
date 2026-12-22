@@ -12,6 +12,8 @@ import site from './content/site.json' with { type: 'json' };
 // (read the way Vite reads it), otherwise content/site.json → url, without a trailing slash.
 const env = loadEnv(process.env['NODE_ENV'] ?? 'production', process.cwd(), 'PUBLIC_');
 const SITE = (env['PUBLIC_SITE_URL'] || site.url).trim().replace(/\/+$/, '');
+// Release 2 §3.2: `npm run build:preview` adds the draft roles, for a look at them and for the tests
+const PREVIEW = env['PUBLIC_CAREERS_PREVIEW'] === '1';
 // noindex pages never enter the sitemap (§18, Phase 1/6 notes)
 const EXCLUDE = /\/(dev\/|404)/;
 
@@ -20,6 +22,8 @@ const EXCLUDE = /\/(dev\/|404)/;
 export default defineConfig({
   site: SITE,
   output: 'static',
+  // drafts stay out of dist/ and out of the cache the real build reads
+  ...(PREVIEW ? { outDir: './dist-preview', cacheDir: './node_modules/.astro-preview' } : {}),
   // MP §3.3: hover or focus fetches the next page's HTML (no prerender speculation)
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) }), widows(), linkCheck()],
