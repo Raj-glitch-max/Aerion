@@ -169,27 +169,27 @@
       "title": "Refund and cancellation policy",
       "sections": [
         {
-          "t": "Advance payment",
+          "t": "Before you pay",
           "body": [
-            "The advance starts your project. It is stated in your quote together with the scope."
+            "Payment and refund terms are written into your proposal before you pay anything, so you know them in advance."
           ]
         },
         {
           "t": "Cancelling before or during the build",
           "body": [
-            "Refund terms for cancelling before the build starts, or while it is under way, are written into your quote before you pay anything, so you know them in advance."
+            "If you cancel before the build starts, or while it is under way, the refund terms in your proposal apply."
           ]
         },
         {
           "t": "After launch",
           "body": [
-            "You review the site once before launch, and we fix what is in scope. The balance is due only when you approve the launch. After launch, small text and photo changes are covered by your care plan's monthly updates, and new pages or features get a fixed quote first."
+            "You review the site once before launch, and we fix what is in scope. You approve the launch when you are happy with it. After launch, changes outside the original scope get a new written proposal first."
           ]
         },
         {
-          "t": "Care plans",
+          "t": "Ongoing support",
           "body": [
-            "Care plans are monthly. To stop one, email us. The notice period and any refund are stated in your quote."
+            "To stop ongoing support, email us. The notice period and any refund are stated in your proposal."
           ]
         },
         {
