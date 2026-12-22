@@ -16,7 +16,7 @@
         {
           "t": "What we collect",
           "body": [
-            "We collect only what you type into our forms, and basic visit counts.",
+            "We collect only what you send us through our forms, and basic visit counts.",
             "Our site analytics don't use cookies and record page visits and button clicks without personal data."
           ],
           "subs": [
@@ -35,7 +35,7 @@
             {
               "t": "From job applicants",
               "body": [
-                "If you apply for a role, we collect your name, email address, a link to your work, the note you write and, if you choose to upload one, your resume. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask."
+                "If you apply for a role, we collect your name, email address, a link to your work, the note you write and, if you choose to upload one, your resume. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask. To limit repeat applications we also store a code made from your IP address, not the address itself."
               ]
             }
           ]
@@ -73,7 +73,7 @@
         {
           "t": "Children's data",
           "body": [
-            "Our forms are for business owners, not children, and we don't knowingly collect data from anyone under 18. When a client's assistant handles data of anyone under 18, such as a coaching institute's students, we build it so that verifiable parental consent is collected first."
+            "Our forms are for business owners and job applicants, not children, and we don't knowingly collect data from anyone under 18. When a client's assistant handles data of anyone under 18, such as a coaching institute's students, we build it so that verifiable parental consent is collected first."
           ]
         },
         {
