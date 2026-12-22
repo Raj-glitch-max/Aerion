@@ -6,6 +6,7 @@
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { throttle } from './helpers';
+import { contactEmail } from '../../src/lib/emails';
 
 declare global {
   interface Window {
@@ -94,7 +95,9 @@ for (const rate of [1, 4]) {
       await page.goto('/contact');
       await page.waitForTimeout(800);
       if (rate > 1) await throttle(page, rate);
-      const s3 = await act(page, page.locator('[data-copy]').first());
+      // the copy button once the business email is set, until then the form's own button
+      const control = contactEmail ? '[data-copy]' : '[data-contact-form] button[type=submit]';
+      const s3 = await act(page, page.locator(control).first());
       expect(s3?.d ?? 0, JSON.stringify(s3)).toBeLessThanOrEqual(limit);
     });
   });
