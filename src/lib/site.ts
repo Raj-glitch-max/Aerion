@@ -6,6 +6,24 @@
 import site from '../../content/site.json' with { type: 'json' };
 
 export const SITE = site;
+
+/**
+ * Release 2 §4.1: the one site address. `PUBLIC_SITE_URL` when it is set (in the shell or a .env
+ * file), otherwise content/site.json → url, never with a trailing slash. astro.config.mjs applies
+ * the same rule for `site`. A real domain later is a setting, not a code change.
+ */
+const envUrl =
+  import.meta.env?.PUBLIC_SITE_URL ||
+  (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[
+    'PUBLIC_SITE_URL'
+  ];
+export const SITE_URL = (envUrl || site.url).trim().replace(/\/+$/, '');
+
+/** Absolute URL of a site path: abs('/about') → `${SITE_URL}/about`, abs('/') → `${SITE_URL}/`. */
+export const abs = (path = '/'): string => {
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p.replace(/\/+$/, '')}`;
+};
 export const EMAIL = site.email;
 export const EMAIL_HREF = `mailto:${site.email}`;
 export const AREA_SERVED = site.areaServed;
