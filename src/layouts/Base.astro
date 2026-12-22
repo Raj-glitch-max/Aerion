@@ -18,7 +18,8 @@ import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Toast from '../components/ui/Toast.astro';
 import type { PageKey } from '../data/site';
 import { abs, organizationLd, ldJson } from '../data/seo';
-import { shareFor } from '../data/share';
+import { plainHeadline, shareFor } from '../data/share';
+import { token } from '../lib/tokens';
 
 interface Props {
   title: string;
@@ -32,8 +33,6 @@ interface Props {
   footerIndex?: { n: number; total: number };
   /** page JSON-LD beyond the Organization every page carries (§18) */
   ld?: Record<string, unknown>[];
-  /** og:type; case studies are articles */
-  ogType?: 'website' | 'article';
 }
 
 const {
@@ -45,13 +44,13 @@ const {
   page,
   footerIndex,
   ld = [],
-  ogType = 'website',
 } = Astro.props;
 // §18: one canonical per page, no trailing slash. Release 2 §4.2: the share image is the page's
 // own, or the default one (legal pages, 404)
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = abs(path);
-const ogImage = abs(`/og/${shareFor(path).slug}.png`);
+const share = shareFor(path);
+const ogImage = abs(`/og/${share.slug}.png`);
 ---
 
 <!doctype html>
@@ -68,7 +67,7 @@ const ogImage = abs(`/og/${shareFor(path).slug}.png`);
     ) : (
       <link rel="canonical" href={canonical} />
     )}
-    <meta property="og:type" content={ogType} />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AERION" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={title} />
@@ -77,12 +76,12 @@ const ogImage = abs(`/og/${shareFor(path).slug}.png`);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:alt" content={plainHeadline(share.headline)} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#F5F3EE" />
+    <meta name="theme-color" content={token('paper')} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
