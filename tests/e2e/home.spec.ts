@@ -3,8 +3,7 @@ import founders from '../../content/founders.json' with { type: 'json' };
 import home from '../../content/home.json' with { type: 'json' };
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// §12 homepage, static (Phase 4). Interactions that Phase 5 animates are only checked for their
-// static, no-motion state here.
+// §12 homepage, static. The animated parts are checked here in their no-motion state only.
 test.describe('homepage structure', () => {
   test.use({ reducedMotion: 'reduce' });
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Phase 3: motion core (§8.1–§8.9, §8.15, §8.18–§8.20).
+// Motion core (§8.1–§8.9, §8.15, §8.18–§8.20).
 const KS = '/dev/kitchen-sink';
 const PAGES = [
   '/',

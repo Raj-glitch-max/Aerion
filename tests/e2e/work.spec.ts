@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import work from '../../content/work.json' with { type: 'json' };
 
-// Phase 10a (V2): /work and /work/[slug] (§14.3, §8.11; FA §3 item 12, §4).
+// /work and /work/[slug] (§14.3, §8.11; FA §3 item 12, §4).
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();

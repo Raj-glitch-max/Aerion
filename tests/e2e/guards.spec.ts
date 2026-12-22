@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-// Static guards over the source: hard rules from CLAUDE.md, §3.1, §3.7 and §8.2.
+// Static guards over the source: the hard rules of §3.1, §3.7 and §8.2.
 // They run once (desktop project only); they don't need a browser.
 
 // The §3.1 palette, exactly as the design system defines it.

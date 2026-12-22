@@ -3,7 +3,7 @@ import about from '../../content/about.json' with { type: 'json' };
 import founders from '../../content/founders.json' with { type: 'json' };
 import site from '../../content/site.json' with { type: 'json' };
 
-// Phase 10c (V2): /about from about.json and founders.json (§14.5, §10.5; FA §1.1, §4).
+// /about from about.json and founders.json (§14.5, §10.5; FA §1.1, §4).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 
 test('5 sections in order with their headings (§14.5)', async ({ page }) => {

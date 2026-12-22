@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import wa from '../../content/whatsapp-automation.json' with { type: 'json' };
 import { ASSISTANT, META } from '../../src/components/sections/wa/data';
 
-// Phase 9: /whatsapp-automation (§14.2, §8.14, §8.18).
+// /whatsapp-automation (§14.2, §8.14, §8.18).
 const URL = '/whatsapp-automation';
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));

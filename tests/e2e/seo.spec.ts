@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Phase 12: §18 metadata and §14.9 share images, read from the built pages.
+// §18 metadata and §14.9 share images, read from the built pages.
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });

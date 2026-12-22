@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 2: keyboard and behaviour for every §7 component (§16.1, §20.3).
+// Keyboard and behaviour for every §7 component (§16.1, §20.3).
 const KS = '/dev/kitchen-sink';
 const desktopOnly = () =>
   test.skip(!test.info().project.name.endsWith('desktop'), 'desktop layout');

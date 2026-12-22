@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import verticals from '../../content/verticals.json' with { type: 'json' };
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 8: /clinics and /coaching-institutes from one template (§14.1).
+// /clinics and /coaching-institutes from one template (§14.1).
 const PAGES = [
   { path: '/clinics', key: 'clinic', page: 'clinics' },
   { path: '/coaching-institutes', key: 'coaching', page: 'coaching-institutes' },

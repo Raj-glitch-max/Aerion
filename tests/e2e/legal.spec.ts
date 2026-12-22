@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import legal from '../../content/legal.json' with { type: 'json' };
 import { legalEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 10f (V2): /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18; FA §3 item 8).
+// /privacy, /terms, /refund-policy, /grievance (§14.8, §8.18; FA §3 item 8).
 const PATHS: Record<string, string> = {
   privacy: '/privacy',
   terms: '/terms',

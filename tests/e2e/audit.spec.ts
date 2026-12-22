@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import fa from '../../content/free-audit.json' with { type: 'json' };
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 10b (V2): /free-audit from free-audit.json → COPY (§14.4; FA §4).
+// /free-audit from free-audit.json → COPY (§14.4; FA §4).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const fill = async (page: Page) => {
   const f = page.locator('form[data-audit-form]');

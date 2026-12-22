@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Phase 1: tokens, type, fonts, grain, grid, bleed and the motion gate (§3–§6, §8.3).
+// Tokens, type, fonts, grain, grid, bleed and the motion gate (§3–§6, §8.3).
 const KS = '/dev/kitchen-sink';
 
 const css = (page: Page, sel: string, prop: string, pseudo?: string) =>

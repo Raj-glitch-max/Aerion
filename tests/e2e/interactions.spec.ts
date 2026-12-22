@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import home from '../../content/home.json' with { type: 'json' };
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
-// Phase 5: signature interactions (§8.10–§8.14, §8.16, §8.17).
+// Signature interactions (§8.10–§8.14, §8.16, §8.17).
 const ready = (page: Page) =>
   page.waitForFunction(() => document.documentElement.classList.contains('motion-ready'));
 

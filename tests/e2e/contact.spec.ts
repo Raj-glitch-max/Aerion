@@ -4,7 +4,7 @@ import site from '../../content/site.json' with { type: 'json' };
 import { contactEmail, mailtoHref } from '../../src/lib/emails';
 import { MESSAGES } from '../../src/lib/ui/validate';
 
-// Phase 10d (V2): /contact (§14.6, §17.3, §8.13, §8.18; FA §4; MP §5.1, §5.3).
+// /contact (§14.6, §17.3, §8.13, §8.18; FA §4; MP §5.1, §5.3).
 const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));

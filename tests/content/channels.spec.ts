@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import site from '../../content/site.json' with { type: 'json' };
 import { builtFiles, builtPages, devPages, DIST, pageText } from './built';
 
-// AERION_FINAL_ANSWERS.md §8 and spec §20.3: no placeholders, and contact by form and email only.
+// §20.3: no placeholders, and contact by form and email only.
 // Runs over the built output (dist/client) and the content files. Static: once, on desktop.
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
@@ -13,10 +13,10 @@ test.beforeEach(() => {
 // places are checked in any case (a "PUNE" coordinate line once slipped through)
 const PLACES = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi)\b/i;
 
-// words that must never render (FA §8); "Pune" etc. are checked case-sensitively as words
+// words that must never render; "Pune" etc. are checked case-sensitively as words
 const BANNED = /\b(Pune|Kothrud|Maharashtra|Baner|Karve Nagar|PCMC|Pimpri|Hadapsar|Magarpatta|Kharadi|Pvt|LLP|Lorem|TBD|XXXX|Founder A|Founder B)\b/;
 const BRACKET = /\[[^\]\n]{1,80}\]/;
-// FA §4 / CLAUDE.md: WhatsApp and calls are never a way to reach AERION (the product and the
+// WhatsApp and calls are never a way to reach AERION (the product and the
 // clients' chat mockups say "Book on WhatsApp" etc., which name the client, not "us")
 const CHANNEL_COPY =
   /\b((send|message|text|ping|write|reach|contact|tell)( it| this)?( to)? us (on|via|over|through) WhatsApp|WhatsApp us|chat (with us )?on WhatsApp|call us|book a (\d+-min )?call)\b/i;

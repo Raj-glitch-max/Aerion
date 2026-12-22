@@ -5,7 +5,7 @@ import { RETENTION_DEFAULT_DAYS } from '../../worker/src/index';
 import { cleanEvent } from '../../worker/src/events';
 import type { Env, Fetch } from '../../worker/src/env';
 
-// Phase 11: the §17 Worker (pure handlers with injected fetch) and the site's form plumbing.
+// The §17 Worker (pure handlers with injected fetch) and the site's form plumbing.
 const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'pure logic: run once');
 const NOW = new Date('2026-12-21T10:00:00Z');
 const AUDIT = {

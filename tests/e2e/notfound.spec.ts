@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Phase 10e: /404 (§14.7, §10.4, §8.18).
+// /404 (§14.7, §10.4, §8.18).
 
 test('unknown URLs get status 404, noindex and the 404 page (§14.7)', async ({ page }) => {
   const res = await page.goto('/this/does-not-exist');
