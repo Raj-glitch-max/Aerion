@@ -207,6 +207,16 @@ test('hero labels on phones stay apart, on screen and next to their beacons', as
   }
 });
 
+test('the promises keep their distance from the row of businesses (§12.2)', async ({ page }) => {
+  await page.goto('/');
+  const gap = await page.evaluate(() => {
+    const row = document.querySelector('[data-marquee]')?.getBoundingClientRect();
+    const box = document.querySelector('.h-promises')?.getBoundingClientRect();
+    return row && box ? Math.round(box.top - row.bottom) : null;
+  });
+  expect(gap).toBe(32);
+});
+
 // §9.11 / §10.1 hero poster markup and the phone SVG (the WebGL checks live in hero3d.spec.ts)
 test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({ page }) => {
   await page.goto('/');
