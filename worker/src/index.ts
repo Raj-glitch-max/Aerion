@@ -7,7 +7,9 @@
  * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
  */
 import type { Ctx, Env, Fetch } from './env';
-import { insert, notify, purge, verifyTurnstile } from './services';
+import { relayMailer } from './mail/relay';
+import { deliver, type NoticeTable } from './notify';
+import { insert, purge, verifyTurnstile } from './services';
 import { SOURCES, validateAudit, validateContact, type Fields, type Invalid } from './validate';
 import { cleanEvent } from './events';
 
@@ -51,24 +53,20 @@ const deleteAfter = (env: Env, now: Date) => {
 };
 
 interface FormSpec {
-  table: string;
+  table: NoticeTable;
   anchor: string;
   validate: (f: Fields) => { ok: true; row: object } | Invalid;
-  subject: (row: Record<string, unknown>) => string;
 }
 const FORMS: Record<string, FormSpec> = {
   '/api/audit': {
     table: 'audit_requests',
     anchor: 'audit',
     validate: validateAudit,
-    subject: (r) =>
-      `Audit request: ${String(r['biz'])} (${String(r['type'])}, ${String(r['city'])})`,
   },
   '/api/contact': {
     table: 'contact_messages',
     anchor: 'contact',
     validate: validateContact,
-    subject: (r) => `Message from ${String(r['name'])}`,
   },
 };
 
@@ -120,9 +118,15 @@ export async function handleForm(
     status = 'unverified';
   }
 
-  const row = { ...v.row, status, delete_after: deleteAfter(env, now) };
+  // saved first, then mailed after the reply: a mail failure is recorded on the row, never shown
+  const row = {
+    ...v.row,
+    id: crypto.randomUUID(),
+    status,
+    delete_after: deleteAfter(env, now),
+  };
   if (!(await insert(fetch, env, spec.table, row))) return fail(500, 'form', 'Could not save.');
-  ctx.waitUntil(notify(fetch, env, spec.subject(row), JSON.stringify(v.row, null, 2)));
+  ctx.waitUntil(deliver(fetch, env, relayMailer(fetch, env), spec.table, row, now));
   return wantsJson ? json(200, { ok: true }) : back('sent=1');
 }
 

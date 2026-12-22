@@ -23,12 +23,14 @@ interface Call {
   url: string;
   init?: RequestInit;
 }
-function harness(over: Partial<Env> = {}, turnstileOk = true) {
+const RELAY_URL = 'https://relay.example/exec';
+function harness(over: Partial<Env> = {}, turnstileOk = true, relay: object = { ok: true }) {
   const calls: Call[] = [];
   const waits: Promise<unknown>[] = [];
   const fetch: Fetch = async (url, init) => {
     calls.push({ url, ...(init ? { init } : {}) });
     if (url.includes('turnstile')) return Response.json({ success: turnstileOk });
+    if (url === RELAY_URL) return Response.json(relay);
     return new Response(null, { status: 201 });
   };
   const env: Env = {
@@ -36,9 +38,9 @@ function harness(over: Partial<Env> = {}, turnstileOk = true) {
     SUPABASE_SERVICE_KEY: 'svc',
     TURNSTILE_SECRET: 'ts',
     RETENTION_DAYS: '90',
-    RESEND_API_KEY: 're',
-    NOTIFY_TO: 'to@example.com',
-    NOTIFY_FROM: 'from@example.com',
+    MAIL_RELAY_URL: RELAY_URL,
+    MAIL_RELAY_SECRET: 'shh',
+    NOTIFY_CONTACT_TO: 'founder@example.com',
     ...over,
   };
   const ctx = { waitUntil: (p: Promise<unknown>) => void waits.push(p) };
@@ -184,9 +186,49 @@ test.describe('worker routes (§17)', () => {
     expect(row).toMatchObject({ email: 'owner@example.com', status: 'new' });
     expect(row).not.toHaveProperty('wa');
     expect(row.delete_after).toBe('2027-03-21T10:00:00.000Z');
+    // Release 2 §5.3: saved first, mailed after the reply, and the result written to the row
     expect(h.waits).toHaveLength(1);
     await Promise.all(h.waits);
-    expect(h.calls[2]?.url).toBe('https://api.resend.com/emails');
+    expect(h.calls[2]?.url).toBe(RELAY_URL);
+    expect(JSON.parse(String(h.calls[2]?.init?.body))).toMatchObject({
+      kind: 'notify',
+      id: row.id,
+      to: 'founder@example.com',
+      subject: 'Audit request: Smile Dental (Clinic, Nashik)',
+      replyTo: 'owner@example.com',
+    });
+    expect(h.calls[3]?.url).toBe(`https://db.example/rest/v1/audit_requests?id=eq.${row.id}`);
+    expect(JSON.parse(String(h.calls[3]?.init?.body))).toEqual({
+      notified_at: NOW.toISOString(),
+      notify_error: null,
+    });
+  });
+
+  test('a mail failure never fails the form: the reason is stored for the retry', async () => {
+    const h = harness({}, true, { ok: false, reason: 'quota' });
+    const res = await handleForm(
+      post('/api/contact', {
+        source: 'contact',
+        name: 'Asha Rao',
+        email: 'asha@example.com',
+        message: 'Hello there',
+        consent: 'on',
+        'cf-turnstile-response': 'tok',
+      }),
+      h.env,
+      h.ctx,
+      h.fetch,
+      NOW,
+    );
+    expect(res.status).toBe(200);
+    await Promise.all(h.waits);
+    const patch = h.calls.at(-1);
+    expect(patch?.init?.method).toBe('PATCH');
+    expect(patch?.url).toContain('/rest/v1/contact_messages?id=eq.');
+    expect(JSON.parse(String(patch?.init?.body))).toEqual({
+      notify_attempts: 1,
+      notify_error: 'quota',
+    });
   });
 
   test('400 names the field; failed Turnstile and missing token are refused', async () => {
