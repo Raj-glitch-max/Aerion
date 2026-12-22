@@ -163,7 +163,8 @@ export default {
       const f: Fetch = (i, init) => fetch(i, init);
       const now = new Date();
       if (pathname === '/api/e') return handleEvent(req, env, f, now);
-      if (pathname === '/api/careers/apply') return handleApply(req, env, f, now, ROLES);
+      if (pathname === '/api/careers/apply')
+        return handleApply(req, env, ctx, f, relayMailer(f, env), now, ROLES);
       return handleForm(req, env, ctx, f, now);
     }
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });

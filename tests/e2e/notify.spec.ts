@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 import worker, { CRON_PURGE, CRON_RETRY } from '../../worker/src/index';
 import type { Env, Fetch } from '../../worker/src/env';
 import type { MailMessage, MailResult, Mailer } from '../../worker/src/mail/types';
-import { deliver, notice, type Row } from '../../worker/src/notify';
-import { MAX_ATTEMPTS, retryNotices } from '../../worker/src/retry';
+import { MAX_ATTEMPTS, deliver, notice, type Row } from '../../worker/src/notify';
+import { retryNotices } from '../../worker/src/retry';
 import { validateAudit, validateContact } from '../../worker/src/validate';
 
 // Release 2 §3.5, §5.3: the founders' notifications, how their result is recorded, and the retry.
@@ -55,7 +55,11 @@ function db(rows: Record<string, Row[]> = {}) {
   const calls: { method: string; url: string; body: unknown }[] = [];
   const fetch: Fetch = async (url, init) => {
     const method = init?.method ?? 'GET';
-    calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : null });
+    calls.push({
+      method,
+      url,
+      body: init?.body ? JSON.parse(String(init.body)) : null,
+    });
     if (method !== 'GET') return new Response(null, { status: 204 });
     return Response.json(rows[/v1\/(\w+)\?/.exec(url)?.[1] ?? ''] ?? []);
   };
@@ -105,7 +109,7 @@ test('the result is written to the row: sent, failed, or not set up yet', async 
   }
 });
 
-test('the retry sends only recent rows with attempts left, from both forms', async () => {
+test('the retry sends only recent rows with attempts left, from every form', async () => {
   const d = db({
     audit_requests: [stored(audit.row)],
     contact_messages: [stored(contact.row, { notify_attempts: 4 })],
@@ -116,9 +120,13 @@ test('the retry sends only recent rows with attempts left, from both forms', asy
   expect(reads.map((u) => u.pathname)).toEqual([
     '/rest/v1/audit_requests',
     '/rest/v1/contact_messages',
+    '/rest/v1/career_applications',
   ]);
   for (const u of reads) {
-    expect(u.searchParams.get('notified_at')).toBe('is.null');
+    // an application also waits for its confirmation
+    if (u.pathname.endsWith('career_applications'))
+      expect(u.searchParams.get('or')).toBe('(notified_at.is.null,confirmed_at.is.null)');
+    else expect(u.searchParams.get('notified_at')).toBe('is.null');
     expect(u.searchParams.get('notify_attempts')).toBe(`lt.${MAX_ATTEMPTS}`);
     expect(u.searchParams.get('created_at')).toBe('gt.2026-12-20T10:00:00.000Z');
   }
@@ -148,12 +156,15 @@ test('the two crons in wrangler.jsonc are the two jobs the Worker runs', async (
         return Response.json([]);
       }) as typeof globalThis.fetch;
       const waits: Promise<unknown>[] = [];
-      await worker.scheduled({ cron }, ENV, { waitUntil: (p) => void waits.push(p) });
+      await worker.scheduled({ cron }, ENV, {
+        waitUntil: (p) => void waits.push(p),
+      });
       await Promise.all(waits);
     }
   } finally {
     globalThis.fetch = real;
   }
-  expect(methods[CRON_RETRY]).toEqual(['GET', 'GET']);
+  // one read per form
+  expect(methods[CRON_RETRY]).toEqual(['GET', 'GET', 'GET']);
   expect(methods[CRON_PURGE]).toEqual(['DELETE', 'DELETE', 'DELETE']);
 });

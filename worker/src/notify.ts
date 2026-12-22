@@ -8,6 +8,9 @@ import type { Env, Fetch } from './env';
 import type { Mailer, NotifyMessage } from './mail/types';
 import { update } from './services';
 
+/** Release 2 §3.5: how often a mail is tried before the retry job leaves its row alone */
+export const MAX_ATTEMPTS = 5;
+
 export type Row = Record<string, unknown> & { id: string; notify_attempts?: number };
 
 interface Notice {

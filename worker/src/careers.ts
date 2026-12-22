@@ -1,6 +1,6 @@
 /**
  * Release 2 §3.5 POST /api/careers/apply: one job application. Nothing is stored until every check
- * has passed.
+ * has passed, and mail goes out after the reply.
  *
  * A form sent by script gets `200 {ok:true}` or `{ok:false, errors:{<field>: <code>}}`; the page
  * holds the text for each code. A browser that sent the form itself gets a 303 to /careers/applied,
@@ -21,10 +21,12 @@ import {
   type Code,
   type Field,
 } from '../../src/lib/careers-schema';
-import type { Env, Fetch } from './env';
+import type { Ctx, Env, Fetch } from './env';
 import { json, redirect, wantsJson } from './http';
-import { BACKGROUND, insert, rows, verifyTurnstile } from './services';
-import { remove, upload } from './storage';
+import type { Mailer, MailReason, MailResult } from './mail/types';
+import { MAX_ATTEMPTS } from './notify';
+import { BACKGROUND, insert, rows, update, verifyTurnstile } from './services';
+import { remove, signedUrl, upload } from './storage';
 
 export const TABLE = 'career_applications';
 const HOUR = 3_600_000;
@@ -46,6 +48,9 @@ export interface ApplicationRow extends Record<string, unknown> {
   link: string | null;
   resume_path: string | null;
   message: string;
+  notified_at?: string | null;
+  confirmed_at?: string | null;
+  notify_attempts?: number;
 }
 
 type Problems = Partial<Record<Field | 'form' | 'turnstile', Code>>;
@@ -109,7 +114,9 @@ function sentFrom(req: Request, slug: string, roles: Roles): string {
 export async function handleApply(
   req: Request,
   env: Env,
+  ctx: Ctx,
   fetch: Fetch,
+  mailer: Mailer,
   now: Date,
   roles: Roles,
 ): Promise<Response> {
@@ -214,6 +221,9 @@ export async function handleApply(
     if (path) await remove(fetch, env, [path]);
     return fail(500, { form: 'generic' });
   }
+
+  // 10, 11: the person has their answer; the mail follows
+  ctx.waitUntil(deliverApplication(fetch, env, mailer, row, now));
   return done();
 }
 
@@ -221,4 +231,100 @@ export async function handleApply(
 async function save(fetch: Fetch, env: Env, row: ApplicationRow): Promise<boolean> {
   if (await insert(fetch, env, TABLE, row, BACKGROUND)) return true;
   return !!(await rows(fetch, env, `${TABLE}?select=id&id=eq.${row.id}&limit=1`))?.length;
+}
+
+const received = (iso: string) =>
+  `${new Intl.DateTimeFormat('en-IN', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'Asia/Kolkata',
+  }).format(new Date(iso))} IST`;
+
+/** The founders' mail, laid out as in §3.5. */
+export const applicationMail = (row: ApplicationRow, resume: string) => ({
+  subject: `[AERION Careers] ${row.role_title}: ${row.name}`,
+  text: [
+    'New application',
+    '',
+    `Role:      ${row.role_title}`,
+    `Name:      ${row.name}`,
+    `Email:     ${row.email}`,
+    `Link:      ${row.link ?? 'none'}`,
+    ...(row.area ? [`Area:      ${row.area}`] : []),
+    `Resume:    ${resume}`,
+    `Received:  ${received(row.created_at)}`,
+    `Reference: ${row.id}`,
+    '',
+    'Message',
+    row.message,
+  ].join('\n'),
+});
+
+/** Tells the founders, with a link to the resume that works for seven days. */
+async function notify(
+  fetch: Fetch,
+  env: Env,
+  mailer: Mailer,
+  row: ApplicationRow,
+): Promise<MailResult> {
+  const to = env.NOTIFY_CAREERS_TO;
+  if (!to) return { ok: false, reason: 'not_configured' };
+  let resume = 'none';
+  if (row.resume_path) {
+    const url = await signedUrl(fetch, env, row.resume_path);
+    // a later try may get the link; the last one goes out without it, so nobody is missed
+    if (!url && (row.notify_attempts ?? 0) + 1 < MAX_ATTEMPTS)
+      return { ok: false, reason: 'error' };
+    resume = url
+      ? `${url} (expires in 7 days)`
+      : `${row.resume_path} in the private resumes bucket (the link could not be made)`;
+  }
+  return mailer.send({
+    kind: 'notify',
+    id: row.id,
+    to,
+    ...applicationMail(row, resume),
+    replyTo: row.email,
+  });
+}
+
+/**
+ * Sends what a row still misses, the founders' mail and the applicant's confirmation, and writes
+ * the outcome to it. A failure adds one attempt and its reason; the retry job sends again. When
+ * the relay is not set up yet, the reason is stored and no attempt is spent. Never throws.
+ */
+export async function deliverApplication(
+  fetch: Fetch,
+  env: Env,
+  mailer: Mailer,
+  row: ApplicationRow,
+  now: Date,
+): Promise<number> {
+  const patch: Record<string, unknown> = {};
+  const failed: MailReason[] = [];
+  let sent = 0;
+  const record = (field: 'notified_at' | 'confirmed_at', r: MailResult) => {
+    if (r.ok) {
+      patch[field] = now.toISOString();
+      sent += 1;
+    } else failed.push(r.reason);
+  };
+  if (!row.notified_at) record('notified_at', await notify(fetch, env, mailer, row));
+  if (!row.confirmed_at)
+    record(
+      'confirmed_at',
+      await mailer.send({
+        kind: 'confirm',
+        // the relay drops a repeated id, and the founders' mail has this row's
+        id: `${row.id}-confirm`,
+        to: row.email,
+        name: row.name,
+        role: row.role_slug === OPEN_SLUG ? '' : row.role_title,
+      }),
+    );
+  patch['notify_error'] = failed[0] ?? null;
+  if (failed.some((r) => r !== 'not_configured'))
+    patch['notify_attempts'] = (row.notify_attempts ?? 0) + 1;
+  await update(fetch, env, TABLE, row.id, patch);
+  return sent;
 }
