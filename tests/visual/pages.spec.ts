@@ -46,14 +46,37 @@ for (const path of PAGES) {
         { intervals: [500], timeout: 15_000 },
       )
       .toBe(true);
-    const name = path === '/' ? 'home' : path.slice(1).replace(/\//g, '-');
-    await expect(page).toHaveScreenshot(`${name}.png`, {
+    const options = {
       fullPage: true,
       animations: 'disabled',
       caret: 'hide',
       stylePath: 'tests/visual/hide-grain.css',
       maxDiffPixelRatio: 0.002,
       timeout: 20_000,
+    } as const;
+    if (path !== '/') {
+      const name = path.slice(1).replace(/\//g, '-');
+      await expect(page).toHaveScreenshot(`${name}.png`, options);
+      return;
+    }
+    // one picture of the home page is over the 1 MiB a file may have, so it is compared in two
+    // parts, cut where its middle section starts
+    const { width, cut } = await page.evaluate(() => {
+      const { scrollWidth, scrollHeight } = document.documentElement;
+      const tops = [...document.querySelectorAll('main > section')].map((el) =>
+        Math.round(el.getBoundingClientRect().top + scrollY),
+      );
+      return {
+        width: scrollWidth,
+        cut: tops.find((top) => top >= scrollHeight / 2) ?? Math.round(scrollHeight / 2),
+      };
     });
+    for (const [name, y, end] of [
+      ['home-1', 0, cut],
+      ['home-2', cut, height],
+    ] as const)
+      await expect
+        .soft(page)
+        .toHaveScreenshot(`${name}.png`, { ...options, clip: { x: 0, y, width, height: end - y } });
   });
 }
