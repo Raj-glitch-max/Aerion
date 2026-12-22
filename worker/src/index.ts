@@ -8,6 +8,7 @@
  * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
  */
 import type { Ctx, Env, Fetch } from './env';
+import { json, redirect, wantsJson } from './http';
 import { relayMailer } from './mail/relay';
 import { deliver, type NoticeTable } from './notify';
 import { retryNotices } from './retry';
@@ -22,14 +23,6 @@ const HONEYPOT = 'company_site';
 /** the `triggers.crons` in wrangler.jsonc, one per job */
 export const CRON_RETRY = '*/15 * * * *';
 export const CRON_PURGE = '0 3 * * *';
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
-  });
-const redirect = (to: string) =>
-  new Response(null, { status: 303, headers: { Location: to, 'Cache-Control': 'no-store' } });
 
 async function readFields(req: Request): Promise<Fields | null> {
   const ct = req.headers.get('Content-Type') ?? '';
@@ -84,13 +77,13 @@ export async function handleForm(
 ): Promise<Response> {
   const spec = FORMS[new URL(req.url).pathname];
   if (!spec) return json(404, { ok: false });
-  const wantsJson = (req.headers.get('Accept') ?? '').includes('application/json');
+  const script = wantsJson(req);
   const fields = await readFields(req);
   const page = SOURCES[typeof fields?.['source'] === 'string' ? fields['source'] : ''] ?? '/';
   const back = (q: string) =>
     redirect(`${page}?${q}#${spec.anchor}-${q.startsWith('sent') ? 'sent' : 'error'}`);
   const fail = (status: number, field: string, message: string) =>
-    wantsJson
+    script
       ? json(status, { ok: false, field, message })
       : back(`error=${encodeURIComponent(field)}`);
 
@@ -99,12 +92,14 @@ export async function handleForm(
 
   // §17.1 rate limit, per IP
   if (env.FORM_LIMITER) {
-    const { success } = await env.FORM_LIMITER.limit({ key: `${spec.anchor}:${ip}` });
+    const { success } = await env.FORM_LIMITER.limit({
+      key: `${spec.anchor}:${ip}`,
+    });
     if (!success) return fail(429, 'form', 'Too many tries. Please wait a few minutes.');
   }
   // honeypot: bots that fill it get a normal-looking success and nothing is stored
   if (typeof fields[HONEYPOT] === 'string' && fields[HONEYPOT] !== '') {
-    return wantsJson ? json(200, { ok: true }) : back('sent=1');
+    return script ? json(200, { ok: true }) : back('sent=1');
   }
 
   const v = spec.validate(fields);
@@ -117,7 +112,7 @@ export async function handleForm(
     if (!env.TURNSTILE_SECRET) return fail(500, 'form', 'Not configured.');
     if (!(await verifyTurnstile(fetch, env.TURNSTILE_SECRET, token, ip)))
       return fail(400, 'form', 'Please try again.');
-  } else if (wantsJson && env.TURNSTILE_SECRET) {
+  } else if (script && env.TURNSTILE_SECRET) {
     return fail(400, 'form', 'Please try again.');
   } else {
     status = 'unverified';
@@ -132,7 +127,7 @@ export async function handleForm(
   };
   if (!(await insert(fetch, env, spec.table, row))) return fail(500, 'form', 'Could not save.');
   ctx.waitUntil(deliver(fetch, env, relayMailer(fetch, env), spec.table, row, now));
-  return wantsJson ? json(200, { ok: true }) : back('sent=1');
+  return script ? json(200, { ok: true }) : back('sent=1');
 }
 
 export async function handleEvent(
