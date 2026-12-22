@@ -183,6 +183,28 @@ test('the small phone keeps its name and status on one line, inside the bar (§1
   }
 });
 
+test('the search in the story stays on one line, inside its field (§8.10)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', ...PAGES.map((p) => p.path)]) {
+    await page.goto(path);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const field = await page
+        .locator('.ss-field')
+        .filter({ visible: true })
+        .first()
+        .evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const text = el.querySelector('[data-seq="query"]')?.getBoundingClientRect();
+          const caret = el.querySelector('.ss-caret')?.getBoundingClientRect();
+          return { lineHeight: text?.height ?? 99, room: box.right - (caret?.right ?? 9999) };
+        });
+      expect(field.lineHeight, `${path} at ${width}`).toBeLessThan(28);
+      expect(field.room, `${path} at ${width}`).toBeGreaterThanOrEqual(8);
+    }
+  }
+});
+
 test('“no-shows” never breaks at its hyphen', async ({ page }) => {
   await page.goto('/clinics');
   await expect(page.locator('#v-h1 .nw', { hasText: /\S/ })).toHaveText('no-shows.');
