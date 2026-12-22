@@ -2,6 +2,7 @@
  * §18 SEO data. Every absolute URL comes from `SITE_URL` (src/lib/site.ts, Release 2 §4.1).
  */
 import founders from '@content/founders.json' with { type: 'json' };
+import { isoDay, type RoleData, type RoleType } from '../lib/careers';
 import { contactEmail } from '../lib/emails';
 import { SITE_URL, abs } from '../lib/site';
 
@@ -63,6 +64,38 @@ export const foundersLd = (): Ld[] =>
     jobTitle: f.designation,
     worksFor: { '@id': `${SITE_URL}/#org` },
   }));
+
+const EMPLOYMENT: Record<RoleType, string> = {
+  'Full-time': 'FULL_TIME',
+  'Part-time': 'PART_TIME',
+  Internship: 'INTERN',
+  Contract: 'CONTRACTOR',
+};
+/**
+ * Release 2 §3.7: a published role, on its own page, for job search engines. No salary and no
+ * address: the work is remote, from anywhere in India. The Worker's list of open roles is read
+ * from here too (src/integrations/roles.mjs).
+ */
+export const jobPostingLd = (slug: string, role: RoleData, html: string): Ld => ({
+  '@context': ctx,
+  '@type': 'JobPosting',
+  title: role.title,
+  description: html,
+  identifier: { '@type': 'PropertyValue', name: 'AERION', value: slug },
+  datePosted: isoDay(role.posted),
+  // open through its closing day in India
+  ...(role.closes ? { validThrough: `${isoDay(role.closes)}T23:59:59+05:30` } : {}),
+  employmentType: EMPLOYMENT[role.type],
+  hiringOrganization: {
+    '@type': 'Organization',
+    name: 'AERION',
+    sameAs: SITE_URL,
+    logo: abs('/icon-512.png'),
+  },
+  jobLocationType: 'TELECOMMUTE',
+  applicantLocationRequirements: areaServed,
+  directApply: true,
+});
 
 const plain = (html: string) =>
   html

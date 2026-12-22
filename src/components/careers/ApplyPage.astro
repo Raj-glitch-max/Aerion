@@ -20,8 +20,9 @@ interface Props {
   /** a role's team, type, location and so on; the open application has none */
   facts?: { label: string; value: string }[];
   share?: Share;
+  ld?: Record<string, unknown>[];
 }
-const { slug, title, description, summary, facts = [], share } = Astro.props;
+const { slug, title, description, summary, facts = [], share, ld } = Astro.props;
 const { role, form } = careers;
 const isRole = facts.length > 0;
 /** the list row on /careers has the same key, so the title moves between the two pages */
@@ -33,6 +34,7 @@ const frame = isRole ? `role:${slug}` : undefined;
   title={`${title} — AERION`}
   description={description}
   share={share}
+  ld={ld ?? []}
   action={{ label: form.title, href: '#apply' }}
 >
   <div class="w car-page">

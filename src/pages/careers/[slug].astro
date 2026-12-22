@@ -4,6 +4,7 @@ import type { InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
 import ApplyPage from '../../components/careers/ApplyPage.astro';
 import { publishedRoles, roleShare } from '../../data/roles';
+import { jobPostingLd } from '../../data/seo';
 import { roleDescription, roleFacts } from '../../lib/careers';
 
 export async function getStaticPaths() {
@@ -20,6 +21,7 @@ const { Content } = await render(role);
   description={roleDescription(role.data)}
   facts={roleFacts(role.data)}
   share={roleShare(role)}
+  ld={[jobPostingLd(role.id, role.data, role.rendered?.html ?? '')]}
 >
   <Content />
 </ApplyPage>
