@@ -11,7 +11,7 @@ import { toast } from './toast';
 import { track } from '../analytics';
 import { showConfirmation } from './confirm';
 import { show } from './validate';
-import { initTurnstile } from './turnstile';
+import { initTurnstile, resetTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
 
 const SPIN =
@@ -130,6 +130,7 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
     btn.querySelector('.btn-spin')?.remove();
     form.removeAttribute('aria-busy');
     if (!ok) {
+      resetTurnstile(form);
       await morphBack();
       btn.removeAttribute('aria-disabled');
       pending = false;
