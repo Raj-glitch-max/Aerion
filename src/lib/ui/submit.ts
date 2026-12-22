@@ -9,6 +9,7 @@
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
+import { showConfirmation } from './confirm';
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
@@ -169,33 +170,6 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
       pulse(btn, { scale: 1.6 });
       await wait(300);
     } else pulse(btn); // reduced motion: the 1.5s static outline
-    if (done) {
-      if (!still)
-        await animate(form, [{ opacity: 1 }, { opacity: 0 }], {
-          duration: 200,
-          easing: EASE_OUT,
-          fill: 'forwards',
-        });
-      // the confirmation takes the compartment's place at the same height: nothing below jumps
-      done.style.minHeight = `${form.offsetHeight}px`;
-      form.hidden = true;
-      done.hidden = false;
-      void animate(
-        done,
-        [
-          { opacity: 0, transform: 'translateY(12px)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        { duration: 400, easing: EASE_OUT },
-      );
-      const stem = done.querySelector<HTMLElement>('[data-done-bcn] i');
-      const head = done.querySelector<HTMLElement>('[data-done-bcn] b');
-      if (stem && head && !still) {
-        const o = { duration: 400, delay: 200, easing: EASE_OUT, fill: 'backwards' } as const;
-        void animate(stem, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], o);
-        void animate(head, [{ transform: 'translateY(28px)' }, { transform: 'none' }], o);
-      }
-      (done.querySelector<HTMLElement>('[tabindex="-1"]') ?? done).focus();
-    }
+    if (done) await showConfirmation(form, done);
   });
 }
