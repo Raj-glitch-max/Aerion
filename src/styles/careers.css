@@ -388,7 +388,7 @@
   color: var(--ink-2);
 }
 
-/* sent: the card in the form's place */
+/* sent: the card in the form's place, and /careers/applied without JavaScript */
 .car-done {
   display: flex;
   flex-direction: column;
@@ -400,12 +400,33 @@
 .car-done .h2:focus {
   outline: none;
 }
-.car-done p {
+.car-done p,
+.car-applied-card p {
   max-width: 48ch;
   margin: 0;
   line-height: 1.6;
   color: var(--ink-2);
   overflow-wrap: anywhere;
+}
+.car-applied {
+  display: grid;
+  place-items: center;
+  min-height: 72svh;
+  padding-block: clamp(48px, 6vw, 88px);
+}
+.car-applied-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(32px, 6vw, 72px) clamp(24px, 4vw, 56px);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+.car-applied-card .car-back {
+  align-self: center;
 }
 @media (max-width: 900px) {
   .car-form {

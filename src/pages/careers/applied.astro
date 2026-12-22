@@ -1,0 +1,31 @@
+---
+/**
+ * Release 2 §3.3: where the Worker sends a browser without JavaScript after an application. Not in
+ * the sitemap and not indexed.
+ */
+import Base from '../../layouts/Base.astro';
+import DoneBeacon from '../../components/ui/DoneBeacon.astro';
+import careers from '@content/careers.json' with { type: 'json' };
+import '../../styles/careers.css';
+
+const { title, body } = careers.form.successPlain;
+---
+
+<Base
+  page="careers"
+  title={`${title.replace(/\.$/, '')} — AERION`}
+  description={body}
+  noindex
+  action={null}
+>
+  <div class="w car-applied">
+    <div class="car-applied-card">
+      <DoneBeacon />
+      <h1 class="h2">{title}</h1>
+      <p>{body}</p>
+      <a class="ln car-back" href="/careers">
+        <span aria-hidden="true">←</span> {careers.hero.eyebrow}
+      </a>
+    </div>
+  </div>
+</Base>

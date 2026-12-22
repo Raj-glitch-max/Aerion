@@ -15,7 +15,7 @@ const SITE = (env['PUBLIC_SITE_URL'] || site.url).trim().replace(/\/+$/, '');
 // Release 2 §3.2: `npm run build:preview` adds the draft roles, for a look at them and for the tests
 const PREVIEW = env['PUBLIC_CAREERS_PREVIEW'] === '1';
 // noindex pages never enter the sitemap (§18, Phase 1/6 notes)
-const EXCLUDE = /\/(dev\/|404)/;
+const EXCLUDE = /\/(dev\/|404|careers\/applied)/;
 
 // §2.1: static output for every page; the adapter targets Cloudflare.
 // Server code lives only in the form Worker (worker/, Phase 11).

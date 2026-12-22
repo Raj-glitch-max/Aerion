@@ -55,11 +55,11 @@ test('the image alt is the headline on the image', () => {
   }
 });
 
-test('legal pages and the 404 use the default image; the rest have their own', () => {
+test('legal pages, the 404 and /careers/applied use the default image; the rest have their own', () => {
   for (const f of builtPages()) {
     const route = routeOf(f);
     const img = meta(readBuilt(f), 'property', 'og:image') ?? '';
-    const shared = /^\/(privacy|terms|refund-policy|grievance|404)$/.test(route);
+    const shared = /^\/(privacy|terms|refund-policy|grievance|404|careers\/applied)$/.test(route);
     expect(img.endsWith('/og/default.png'), route).toBe(shared);
   }
 });
