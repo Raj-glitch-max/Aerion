@@ -45,36 +45,16 @@ export const DONT = {
   ],
 } as const;
 
-export const PACKAGES = [
-  {
-    name: 'Standalone setup',
-    price: '₹14,999–29,999',
-    meta: 'ONE-TIME · DEPENDS ON FLOWS AND LANGUAGES',
-    rows: [
-      'WhatsApp Business setup on your number',
-      'Booking, FAQs, reminders and review requests',
-      'Google Sheet or CRM sync',
-      'Staff handover and a 30-minute training',
-    ],
-    cta: 'Get a fixed quote',
-    href: '/contact?topic=whatsapp',
-    night: false,
-  },
-  {
-    name: 'Monthly care',
-    price: '₹1,999–3,999',
-    meta: 'PER MONTH · GROWTH OR AUTOMATION PRO',
-    rows: [
-      'Flows kept running and monitored',
-      'Changes to timings, services and answers',
-      'AI assistant on Automation Pro',
-      'One-page monthly report',
-    ],
-    cta: 'Start with a free audit',
-    href: '/free-audit?type=whatsapp',
-    night: true,
-  },
-] as const;
+export const ASSISTANT = {
+  text: 'We add WhatsApp booking to the website you already have. What we set up depends on your flows, your languages and how your staff take over a chat. We scope it with you.',
+  rows: [
+    'Booking, FAQs and reminders',
+    'English, Marathi and Hindi',
+    'Staff handover and a 30-minute training',
+    'Ongoing support, if you want it',
+  ],
+  cta: 'Talk to us about WhatsApp',
+} as const;
 
 export const META = {
   lead: 'Meta runs WhatsApp, and it charges businesses for some of the messages they send.',

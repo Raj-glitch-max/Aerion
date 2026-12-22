@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import wa from '../../content/whatsapp-automation.json' with { type: 'json' };
-import { META } from '../../src/components/sections/wa/data';
+import { ASSISTANT, META } from '../../src/components/sections/wa/data';
 
 // Phase 9: /whatsapp-automation (§14.2, §8.14, §8.18).
 const URL = '/whatsapp-automation';
@@ -142,12 +142,10 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 
 test('packages and links (§14.2.7; FA §4, §7)', async ({ page }) => {
   await page.goto(URL);
-  await expect(page.locator('.wa-pk-price')).toHaveText(['₹14,999–29,999', '₹1,999–3,999']);
-  await expect(page.locator('.wa-pk-rows').first().locator('li')).toHaveCount(4);
-  await expect(page.locator('.wa-pk-rows').last().locator('li')).toHaveCount(4);
-  await expect(
-    page.locator('a[href="/pricing"]', { hasText: 'Bundled with a website' }),
-  ).toHaveCount(1);
+  await expect(page.locator('#assistant .wa-pk-rows li')).toHaveText([...ASSISTANT.rows]);
+  await expect(page.locator('#assistant a[href="/contact?topic=whatsapp"]')).toHaveText(
+    ASSISTANT.cta,
+  );
   await expect(page.locator('main')).not.toContainText(/at cost|Chat on WhatsApp/);
   await expect(page.locator('#top .wa-btns a')).toHaveText([/See it work/, 'Talk to us']);
   await expect(page.locator('#safe .wa-dont-rows li')).toHaveCount(3);

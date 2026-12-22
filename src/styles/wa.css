@@ -274,54 +274,22 @@ html.motion .wire-on {
   line-height: 1.45;
 }
 
-/* 07 Packages */
-.wa-pk-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-}
-.wa-pk-link {
-  font-weight: 500;
-}
-.wa-pk-cols {
+/* 07 Just the assistant: one block, text left, ✓ list right */
+.wa-pk-box {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--line);
 }
-.wa-pk-col {
+.wa-pk-l {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: clamp(24px, 3vw, 32px);
+  align-items: flex-start;
+  gap: 24px;
 }
-.wa-pk-col + .wa-pk-col {
-  border-left: 1px solid var(--line);
-}
-.wa-pk-col.nt {
-  background: var(--ink);
-}
-.wa-pk-name {
+.wa-pk-l p {
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.wa-pk-price {
-  font-size: clamp(40px, 4.4vw, 60px);
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.wa-pk-meta {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-.nt .wa-pk-meta {
-  color: var(--on-night-2);
 }
 .wa-pk-rows {
   margin: 0;
@@ -335,18 +303,8 @@ html.motion .wire-on {
   padding: 11px 0;
   border-top: 1px solid var(--line);
 }
-.nt .wa-pk-rows li {
-  border-color: var(--night-line);
-}
 .wa-pk-tick {
   flex: none;
-}
-.nt .wa-pk-tick {
-  color: var(--signal);
-}
-.wa-pk-col .btn {
-  align-self: flex-start;
-  margin-top: auto;
 }
 
 @media (max-width: 1100px) {
@@ -375,12 +333,8 @@ html.motion .wire-on {
   .wire-v {
     display: block;
   }
-  .wa-pk-cols {
+  .wa-pk-box {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .wa-pk-col + .wa-pk-col {
-    border-top: 1px solid var(--line);
-    border-left: 0;
   }
   .wa-hero-phone .ps {
     height: 520px;
