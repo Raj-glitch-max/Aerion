@@ -5,9 +5,6 @@ import founders from '@content/founders.json' with { type: 'json' };
 import { EMAIL, SITE_URL, abs } from '../lib/site';
 
 export { SITE_URL, abs };
-/** og image slug for a path: / → home, /work/smile-dental → work-smile-dental */
-export const ogSlug = (path: string) =>
-  path === '/' || path === '' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-');
 
 type Ld = Record<string, unknown>;
 const ctx = 'https://schema.org';

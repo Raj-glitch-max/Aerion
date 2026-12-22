@@ -17,7 +17,8 @@ import Footer from '../components/layout/Footer.astro';
 import MobileActionBar from '../components/layout/MobileActionBar.astro';
 import Toast from '../components/ui/Toast.astro';
 import type { PageKey } from '../data/site';
-import { SITE_URL, abs, ogSlug, organizationLd, ldJson } from '../data/seo';
+import { abs, organizationLd, ldJson } from '../data/seo';
+import { shareFor } from '../data/share';
 
 interface Props {
   title: string;
@@ -46,10 +47,11 @@ const {
   ld = [],
   ogType = 'website',
 } = Astro.props;
-// §18: one canonical per page, no trailing slash; the OG image is the page's own (§14.9)
+// §18: one canonical per page, no trailing slash. Release 2 §4.2: the share image is the page's
+// own, or the default one (legal pages, 404)
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
 const canonical = abs(path);
-const ogImage = `${SITE_URL}/og/${page === '404' ? 'home' : ogSlug(path)}.png`;
+const ogImage = abs(`/og/${shareFor(path).slug}.png`);
 ---
 
 <!doctype html>
