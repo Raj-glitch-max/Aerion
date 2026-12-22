@@ -1,0 +1,183 @@
+---
+/**
+ * Release 2 §3.4: the application form, for a role or for an open application. It is a plain
+ * multipart form that works without JavaScript: the Worker answers with a redirect, to
+ * /careers/applied or back here as `?error=<code>#apply-<code>`, which shows that code's message
+ * above the form (:target). All text is from content/careers.json.
+ */
+import Button from '../ui/Button.astro';
+import Checkbox from '../ui/Checkbox.astro';
+import DoneBeacon from '../ui/DoneBeacon.astro';
+import EmailText from './EmailText.astro';
+import Field from '../ui/Field.astro';
+import Honeypot from '../ui/Honeypot.astro';
+import Icon from '../ui/Icon.astro';
+import Select from '../ui/Select.astro';
+import { HONEYPOT, MESSAGE, NAME, OPEN_SLUG } from '../../lib/careers-schema';
+import { TURNSTILE_SITE_KEY } from '../../lib/ui/turnstile';
+import careers from '@content/careers.json' with { type: 'json' };
+
+interface Props {
+  /** a published role's slug, or the open application's */
+  slug: string;
+  /** the role's title; also the subject of an email sent instead */
+  title: string;
+}
+const { slug, title } = Astro.props;
+const { form, openApplication, data } = careers;
+const { fields } = form;
+const open = slug === OPEN_SLUG;
+const message = open ? fields.messageOpen : fields.message;
+---
+
+<div class="car-apply" id="apply" data-hide-mbar data-apply>
+  <div data-apply-body>
+    <div class="car-apply-head">
+      <h2 class="h2" id="apply-h">
+        {form.title}
+      </h2>
+      {!open && (
+        <p class="car-for">
+          <span class="mono">{form.applyingFor}</span>
+          {title}
+        </p>
+      )}
+      <p class="car-mail">
+        <EmailText text={form.emailLine} subject={title} />
+      </p>
+    </div>
+
+    {Object.entries(form.errors).map(([code, text]) => (
+      <p class="form-nojs-err" id={`apply-${code}`} role="alert">
+        <EmailText text={text} subject={title} />
+      </p>
+    ))}
+
+    <form
+      class="car-form"
+      method="post"
+      action="/api/careers/apply"
+      enctype="multipart/form-data"
+      aria-labelledby="apply-h"
+      data-apply-form
+    >
+      <input type="hidden" name="role" value={slug} />
+      <Honeypot id="hp-apply" name={HONEYPOT} />
+      <Field
+        label={fields.name.label}
+        name="name"
+        required
+        minlength={NAME.min}
+        autocomplete={fields.name.autocomplete as 'name'}
+        enterkeyhint="next"
+      />
+      <Field
+        label={fields.email.label}
+        name="email"
+        type="email"
+        inputmode="email"
+        required
+        autocomplete={fields.email.autocomplete as 'email'}
+        enterkeyhint="next"
+      />
+      {open && (
+        <Select
+          label={fields.area.label}
+          name="area"
+          options={openApplication.areas}
+          class="car-wide"
+          required
+        />
+      )}
+      <Field
+        label={fields.link.label}
+        helper={fields.link.hint}
+        name="link"
+        type="url"
+        inputmode="url"
+        enterkeyhint="next"
+      />
+      <div class="lbl">
+        <label for="f-resume">
+          {fields.resume.label}
+          <span class="help">{fields.resume.hint}</span>
+        </label>
+        <div class="car-file" data-file>
+          <input
+            class="car-file-in"
+            type="file"
+            id="f-resume"
+            name="resume"
+            accept="application/pdf,.pdf"
+            aria-describedby="f-resume-name f-resume-err"
+          />
+          <label class="btn btn2 btn-sm" for="f-resume" data-file-choose hidden>
+            {fields.resume.choose}
+          </label>
+          <span class="car-file-name" id="f-resume-name" aria-live="polite" data-file-name></span>
+          <button type="button" class="ln car-file-x" data-file-remove hidden>
+            {fields.resume.remove}
+          </button>
+        </div>
+        <span class="err" id="f-resume-err" hidden>
+          <Icon name="alert" size={16} />
+          <span class="err-t"></span>
+        </span>
+      </div>
+      <div class="lbl car-wide">
+        <label for="f-message">{message.label}</label>
+        <textarea
+          class="fld car-ta"
+          id="f-message"
+          name="message"
+          required
+          minlength={MESSAGE.min}
+          rows="7"
+          enterkeyhint="enter"
+          aria-describedby="f-message-count f-message-err"
+        ></textarea>
+        <span
+          class="mono car-count"
+          id="f-message-count"
+          aria-live="off"
+          data-count={message.counter}
+        >
+          {message.counter.replace('{n}', '0')}
+        </span>
+        <span class="err" id="f-message-err" hidden>
+          <Icon name="alert" size={16} />
+          <span class="err-t"></span>
+        </span>
+      </div>
+      <div class="car-wide car-consent">
+        <Checkbox name="consent" required aria-describedby="f-consent-err">
+          <!-- prettier-ignore -->
+          <span>{form.consent} <a class="ln" href="/privacy">{form.privacyLinkLabel}</a>.</span>
+        </Checkbox>
+        <span class="err" id="f-consent-err" hidden>
+          <Icon name="alert" size={16} />
+          <span class="err-t"></span>
+        </span>
+      </div>
+      <div class="ts car-wide" data-turnstile={TURNSTILE_SITE_KEY}></div>
+      <div class="car-wide car-send">
+        <p class="err" role="alert" data-form-error hidden>
+          <Icon name="alert" size={16} />
+          <span></span>
+        </p>
+        <Button type="submit" data-pending={form.pending}>
+          {form.submit}
+        </Button>
+        <p class="car-note">{data.privacyNote}</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="car-done" data-apply-done hidden>
+    <DoneBeacon />
+    <h2 class="h2" tabindex="-1">
+      {form.success.title}
+    </h2>
+    <p data-text={form.success.body}></p>
+  </div>
+</div>

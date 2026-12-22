@@ -6,6 +6,7 @@
  */
 import Base from '../../layouts/Base.astro';
 import Button from '../ui/Button.astro';
+import ApplyForm from './ApplyForm.astro';
 import type { Share } from '../../data/share';
 import careers from '@content/careers.json' with { type: 'json' };
 import '../../styles/careers.css';
@@ -21,13 +22,19 @@ interface Props {
   share?: Share;
 }
 const { slug, title, description, summary, facts = [], share } = Astro.props;
-const { role } = careers;
+const { role, form } = careers;
 const isRole = facts.length > 0;
 /** the list row on /careers has the same key, so the title moves between the two pages */
 const frame = isRole ? `role:${slug}` : undefined;
 ---
 
-<Base page="careers" title={`${title} — AERION`} description={description} share={share}>
+<Base
+  page="careers"
+  title={`${title} — AERION`}
+  description={description}
+  share={share}
+  action={{ label: form.title, href: '#apply' }}
+>
   <div class="w car-page">
     <header class="car-page-head" data-hero>
       <a class="ln car-back" href="/careers" data-vt-key={frame}>
@@ -72,6 +79,8 @@ const frame = isRole ? `role:${slug}` : undefined;
         </div>
       </div>
     )}
+
+    <ApplyForm slug={slug} title={title} />
 
     <a class="ln car-back" href="/careers" data-vt-key={frame}>
       <span aria-hidden="true">←</span> {role.back}

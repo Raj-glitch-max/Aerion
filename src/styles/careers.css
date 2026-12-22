@@ -276,3 +276,139 @@
     display: none;
   }
 }
+
+/* the application form, in one card */
+.car-apply {
+  padding: clamp(24px, 4vw, 56px);
+  border: 1px solid var(--line);
+}
+.car-apply-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.car-apply-head p {
+  margin: 0;
+  line-height: 1.5;
+}
+.car-for .mono {
+  margin-right: 8px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.car-mail {
+  color: var(--ink-2);
+}
+.car-mail .ln,
+.car-apply .err .ln,
+.car-apply .form-nojs-err .ln {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.car-apply .form-nojs-err:target {
+  margin-bottom: 24px;
+}
+.car-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.car-wide {
+  grid-column: 1 / -1;
+}
+.car-ta {
+  height: auto;
+  min-height: 180px;
+  padding-block: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.car-count {
+  align-self: flex-end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.car-file {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 52px;
+}
+/* the browser's own file control, without JavaScript */
+.car-file-in {
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: 8px;
+  border-radius: var(--r-touch);
+  font: 400 16px/1.5 var(--f-sans);
+}
+.car-file-in:focus-visible + .btn {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.car-file-name {
+  min-width: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.car-file-x {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.car-consent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.car-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.car-send .err {
+  margin: 0;
+}
+.car-note {
+  max-width: 68ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* sent: the card in the form's place */
+.car-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.car-done .h2:focus {
+  outline: none;
+}
+.car-done p {
+  max-width: 48ch;
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .car-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
