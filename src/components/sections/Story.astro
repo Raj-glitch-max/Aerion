@@ -63,7 +63,12 @@ const { id = 'story', n, total, label, steps, data } = Astro.props;
   </div>
   <div class="story-r" data-reveal="visual">
     <span class="ph-glow" aria-hidden="true"></span>
-    <div class="ph story-ph" role="img" aria-label="Phone showing each moment of the story">
+    <div
+      class="ph story-ph"
+      data-mock
+      role="img"
+      aria-label="Phone showing each moment of the story"
+    >
       <div class="ps story-ps" aria-hidden="true">
         {steps.map((_, i) => (
           <div class="story-screen" data-screen-wrap={i} hidden={i !== 0}>
@@ -84,7 +89,7 @@ const { id = 'story', n, total, label, steps, data } = Astro.props;
       <ol class="story-list" role="list">
         {steps.map((s, i) => (
           <li class="story-card">
-            <div class="ph story-mini" aria-hidden="true">
+            <div class="ph story-mini" data-mock aria-hidden="true">
               <div class="ps">
                 <StoryScreen step={i} data={data} />
               </div>

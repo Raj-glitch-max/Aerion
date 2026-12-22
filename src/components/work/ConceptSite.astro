@@ -16,7 +16,7 @@ const { p, long = false, class: cls, vt } = Astro.props;
 const vars = `--site-bg:${p.bg};--site-fg:${p.fg};--site-tile:${p.tile};--site-line:${p.line}`;
 ---
 
-<div class:list={['br cs-br', cls]} aria-hidden="true" data-vt-frame={vt}>
+<div class:list={['br cs-br', cls]} data-mock aria-hidden="true" data-vt-frame={vt}>
   <div class="br-bar">
     <span></span>
     <span></span>

@@ -63,7 +63,12 @@ const pad = (i: number) => String(i + 1).padStart(2, '0');
             {t.link}
           </a>
         </div>
-        <div class="br who-br" aria-hidden="true" data-vt-frame={vt[i] ? `${vt[i]}` : undefined}>
+        <div
+          class="br who-br"
+          data-mock
+          aria-hidden="true"
+          data-vt-frame={vt[i] ? `${vt[i]}` : undefined}
+        >
           <div class="br-bar">
             <span />
             <span />
