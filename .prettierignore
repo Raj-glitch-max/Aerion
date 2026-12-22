@@ -1,22 +1,13 @@
 dist
 node_modules
 .astro
-design
-briefs
 content
 brand
-AERION_BUILD_SPEC.md
-CLAUDE.md
-PROGRESS.md
-README.md
-docs/shots
 package-lock.json
 playwright-report
 test-results
 .lighthouseci
-.claude
-docs/*.md
-AERION_FINAL_ANSWERS.md
-AERION_MOTION_POLISH.md
 .probe*.mjs
 .shotel.mjs
+# Apps Script source, pasted into the Apps Script editor as written
+ops/mail-relay/Code.gs
