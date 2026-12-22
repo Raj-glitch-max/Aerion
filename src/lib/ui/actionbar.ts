@@ -1,8 +1,7 @@
 /**
  * §7.4 Mobile action bar: shows once the hero's bottom edge leaves the viewport, hides again in
  * the hero and while the footer is more than 30% visible, and while a `[data-hide-mbar]` section
- * (the pricing configurator, whose summary is a bottom sheet) is on screen. Field focus hiding is
- * pure CSS.
+ * is on screen. Field focus hiding is pure CSS.
  */
 export function initActionBar(): void {
   const bar = document.querySelector<HTMLElement>('[data-mbar]');
