@@ -32,7 +32,7 @@ export const VERTICAL_PAGES: {
     page: 'coaching-institutes',
     title: 'Coaching institutes — AERION',
     description:
-      'Batch pages, a Google profile that parents find, and WhatsApp demo-class booking with fee reminders for coaching institutes across India.',
+      'Batch pages, a Google profile that parents find, and WhatsApp demo-class booking with fee reminders, for coaching institutes and classes across India.',
     secondaryHref: '/work/example-classes',
   },
 ];
