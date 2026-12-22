@@ -13,7 +13,7 @@ test.describe.configure({ mode: 'parallel' });
 for (const path of PAGES) {
   test(`${path}`, async ({ page }) => {
     test.setTimeout(90_000);
-    await page.goto(path);
+    await page.goto(path, { waitUntil: 'networkidle' });
     // every image loads now, not when a lazy threshold is crossed
     await page.evaluate(async () => {
       document
@@ -28,7 +28,18 @@ for (const path of PAGES) {
         ),
       );
     });
-    await page.waitForTimeout(300);
+    // the page has settled once its height stays the same for half a second
+    let height = -1;
+    await expect
+      .poll(
+        async () => {
+          const before = height;
+          height = await page.evaluate(() => document.documentElement.scrollHeight);
+          return height === before;
+        },
+        { intervals: [500], timeout: 15_000 },
+      )
+      .toBe(true);
     const name = path === '/' ? 'home' : path.slice(1).replace(/\//g, '-');
     await expect(page).toHaveScreenshot(`${name}.png`, {
       fullPage: true,
@@ -36,6 +47,7 @@ for (const path of PAGES) {
       caret: 'hide',
       stylePath: 'tests/visual/hide-grain.css',
       maxDiffPixelRatio: 0.002,
+      timeout: 20_000,
     });
   });
 }
