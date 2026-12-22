@@ -1,4 +1,4 @@
-// §17 AERION Worker: static assets from dist/client plus /api/* and the retention cron.
+// §17 AERION Worker: static assets from dist/client plus /api/* and two crons.
 // Preview: https://aerion.aerion-site.workers.dev (free plan). Secrets (never committed):
 //   wrangler secret put SUPABASE_SERVICE_KEY | TURNSTILE_SECRET | RESEND_API_KEY
 {
@@ -16,8 +16,8 @@
   "ratelimits": [
     { "name": "FORM_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
   ],
-  // §17.1 retention purge, daily 03:00 IST (21:30 UTC)
-  "triggers": { "crons": ["30 21 * * *"] },
+  // Release 2 §3.5: retry unsent notifications every 15 minutes; retention purge daily 03:00 UTC
+  "triggers": { "crons": ["*/15 * * * *", "0 3 * * *"] },
   "vars": {
     "SUPABASE_URL": "https://qrukrfsdgsrnacnvzchs.supabase.co",
     "RETENTION_DAYS": "365",

@@ -1,10 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import worker, { CRON_PURGE, CRON_RETRY } from '../../worker/src/index';
 import type { Env, Fetch } from '../../worker/src/env';
 import type { MailMessage, MailResult, Mailer } from '../../worker/src/mail/types';
 import { deliver, notice, type Row } from '../../worker/src/notify';
+import { MAX_ATTEMPTS, retryNotices } from '../../worker/src/retry';
 import { validateAudit, validateContact } from '../../worker/src/validate';
 
-// Release 2 §3.5, §5.3: the founders' notifications, and how their result is recorded.
+// Release 2 §3.5, §5.3: the founders' notifications, how their result is recorded, and the retry.
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'pure logic: run once');
 });
@@ -100,4 +103,57 @@ test('the result is written to the row: sent, failed, or not set up yet', async 
       },
     ]);
   }
+});
+
+test('the retry sends only recent rows with attempts left, from both forms', async () => {
+  const d = db({
+    audit_requests: [stored(audit.row)],
+    contact_messages: [stored(contact.row, { notify_attempts: 4 })],
+  });
+  const o = outbox();
+  expect(await retryNotices(d.fetch, ENV, o.mailer, NOW)).toBe(2);
+  const reads = d.calls.filter((c) => c.method === 'GET').map((c) => new URL(c.url));
+  expect(reads.map((u) => u.pathname)).toEqual([
+    '/rest/v1/audit_requests',
+    '/rest/v1/contact_messages',
+  ]);
+  for (const u of reads) {
+    expect(u.searchParams.get('notified_at')).toBe('is.null');
+    expect(u.searchParams.get('notify_attempts')).toBe(`lt.${MAX_ATTEMPTS}`);
+    expect(u.searchParams.get('created_at')).toBe('gt.2026-12-20T10:00:00.000Z');
+  }
+  expect(o.sent.map((m) => m.id)).toEqual([ID, ID]);
+  expect(d.calls.filter((c) => c.method === 'PATCH')).toHaveLength(2);
+});
+
+test('without a relay URL the retry touches nothing', async () => {
+  const d = db({ contact_messages: [stored(contact.row)] });
+  const o = outbox();
+  expect(await retryNotices(d.fetch, { ...ENV, MAIL_RELAY_URL: '' }, o.mailer, NOW)).toBe(0);
+  expect(d.calls).toEqual([]);
+  expect(o.sent).toEqual([]);
+});
+
+test('the two crons in wrangler.jsonc are the two jobs the Worker runs', async () => {
+  const config = readFileSync('worker/wrangler.jsonc', 'utf8');
+  const crons = /"crons":\s*(\[[^\]]*\])/.exec(config)?.[1] ?? '[]';
+  expect(JSON.parse(crons)).toEqual([CRON_RETRY, CRON_PURGE]);
+  const real = globalThis.fetch;
+  const methods: Record<string, string[]> = {};
+  try {
+    for (const cron of [CRON_RETRY, CRON_PURGE]) {
+      const seen: string[] = (methods[cron] = []);
+      globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+        seen.push(init?.method ?? 'GET');
+        return Response.json([]);
+      }) as typeof globalThis.fetch;
+      const waits: Promise<unknown>[] = [];
+      await worker.scheduled({ cron }, ENV, { waitUntil: (p) => void waits.push(p) });
+      await Promise.all(waits);
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+  expect(methods[CRON_RETRY]).toEqual(['GET', 'GET']);
+  expect(methods[CRON_PURGE]).toEqual(['DELETE', 'DELETE', 'DELETE']);
 });

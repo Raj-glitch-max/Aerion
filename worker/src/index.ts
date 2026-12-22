@@ -1,6 +1,7 @@
 /**
  * §17 AERION Worker: serves the static site (Workers static assets, dist/client) and handles
- * POST /api/audit, POST /api/contact and POST /api/e; the cron trigger runs the retention purge.
+ * POST /api/audit, POST /api/contact and POST /api/e. Two crons (Release 2 §3.5): every 15
+ * minutes unsent notifications are retried, and once a day expired rows are purged.
  *
  * Forms answer JSON when the client asks for it (`Accept: application/json`, the §8.13 morph):
  * `200 {ok:true}`, `400 {field, message}`, `429`, `500`. A native no-JS POST gets a 303 back to
@@ -9,6 +10,7 @@
 import type { Ctx, Env, Fetch } from './env';
 import { relayMailer } from './mail/relay';
 import { deliver, type NoticeTable } from './notify';
+import { retryNotices } from './retry';
 import { insert, purge, verifyTurnstile } from './services';
 import { SOURCES, validateAudit, validateContact, type Fields, type Invalid } from './validate';
 import { cleanEvent } from './events';
@@ -17,6 +19,9 @@ const DAY = 86_400_000;
 /** event rows hold no personal data; kept 13 months for year-on-year comparison (D-095) */
 const EVENT_DAYS = 395;
 const HONEYPOT = 'company_site';
+/** the `triggers.crons` in wrangler.jsonc, one per job */
+export const CRON_RETRY = '*/15 * * * *';
+export const CRON_PURGE = '0 3 * * *';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -163,7 +168,10 @@ export default {
     }
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
   },
-  async scheduled(_c: unknown, env: Env, ctx: Ctx): Promise<void> {
-    ctx.waitUntil(purge((i, init) => fetch(i, init), env, new Date()));
+  async scheduled(job: { cron: string }, env: Env, ctx: Ctx): Promise<void> {
+    const f: Fetch = (i, init) => fetch(i, init);
+    const now = new Date();
+    if (job.cron === CRON_RETRY) ctx.waitUntil(retryNotices(f, env, relayMailer(f, env), now));
+    if (job.cron === CRON_PURGE) ctx.waitUntil(purge(f, env, now));
   },
 };
