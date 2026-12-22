@@ -93,9 +93,11 @@ test('message form: counter, ?topic= first line, validation, submit morph', asyn
 test('?topic= prefills; unknown topics do nothing', async ({ page }) => {
   const msg = page.locator('form[data-contact-form] textarea');
   await page.goto('/contact?topic=whatsapp');
-  await expect(msg).toHaveValue("I'd like a fixed quote for WhatsApp automation. ");
+  await expect(msg).toHaveValue("I'd like to talk about WhatsApp booking for my business. ");
+  await page.goto('/contact?topic=website');
+  await expect(msg).toHaveValue("I'd like to talk about a website for my business. ");
   await page.goto('/contact?topic=custom');
-  await expect(msg).toHaveValue("I'd like a quote for custom software. ");
+  await expect(msg).toHaveValue('');
   await page.goto('/contact?topic=services');
   await expect(msg).toHaveValue('I run a local services business. ');
   await page.goto('/contact?topic=zzz');

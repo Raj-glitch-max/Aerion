@@ -6,7 +6,7 @@
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const AUDIT_TYPES = ['Clinic', 'Coaching institute', 'Restaurant', 'Other'] as const;
 export const MAPS_HOSTS = ['maps.app.goo.gl', 'goo.gl', 'google.com', 'maps.google.com'];
-export const TOPICS = ['', 'restaurants', 'services', 'whatsapp', 'custom'];
+export const TOPICS = ['', 'restaurants', 'services', 'whatsapp', 'website'];
 export const SOURCES: Record<string, string> = {
   home: '/',
   'free-audit': '/free-audit',
