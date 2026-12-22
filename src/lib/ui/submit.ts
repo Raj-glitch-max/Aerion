@@ -2,15 +2,14 @@
  * §8.13 Form submit morph. Runs after validation (validate.ts stops invalid submits first).
  * The button narrows to a 52px circle, a hairline spinner shows if the request passes 400ms,
  * success draws a ✓ and crossfades the compartment to the confirmation (focus moves to its
- * heading), failure morphs back and shows a toast with an email link. Reduced motion: the
- * button text changes to "Sending…" and then the confirmation shows. Without JS the form posts
- * normally and the Worker redirects back to the confirmation (D-095).
+ * heading), failure morphs back and shows a toast, with the business email once it is set.
+ * Reduced motion: the button text changes to "Sending…" and then the confirmation shows. Without
+ * JS the form posts normally and the Worker redirects back to the confirmation (D-095).
  */
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
 // a named JSON import: only the address is bundled, not the whole site.json
-import { emails } from '../../../content/site.json';
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
@@ -139,10 +138,14 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         fieldErr.el.focus();
         return;
       }
-      toast("Couldn't send. Please try again, or", 8000, {
-        href: `mailto:${emails.careers}`,
-        label: 'email us instead.',
-      });
+      // the business email once it is set (FormGuard's data-mailto), else just try again later
+      const mailto = form.querySelector('[data-mailto]')?.getAttribute('data-mailto');
+      if (mailto)
+        toast("Couldn't send. Please try again, or", 8000, {
+          href: mailto,
+          label: 'email us instead.',
+        });
+      else toast("Couldn't send. Please try again in a few minutes.", 8000);
       return;
     }
     if (opts.event) {

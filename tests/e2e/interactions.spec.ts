@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import home from '../../content/home.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
 // Phase 5: signature interactions (§8.10–§8.14, §8.16, §8.17).
 const ready = (page: Page) =>
@@ -97,12 +98,16 @@ test.describe('audit form submit (§8.13)', () => {
     await page.goto('/');
     const f = await fillForm(page);
     await f.getByRole('button', { name: /Get my free audit/ }).click();
-    await expect(page.locator('.toast')).toContainText("Couldn't send. Please try again, or");
-    await expect(page.locator('.toast a')).toHaveText('email us instead.');
-    await expect(page.locator('.toast a')).toHaveAttribute(
-      'href',
-      'mailto:careers.aerion@gmail.com',
-    );
+    // Release 2 §5.1: the business email once it is set, else a plain retry
+    if (contactEmail) {
+      await expect(page.locator('.toast')).toContainText("Couldn't send. Please try again, or");
+      await expect(page.locator('.toast a')).toHaveText('email us instead.');
+      await expect(page.locator('.toast a')).toHaveAttribute('href', mailtoHref(contactEmail));
+    } else {
+      await expect(page.locator('.toast')).toHaveText(
+        "Couldn't send. Please try again in a few minutes.",
+      );
+    }
     await expect(f.getByLabel('Business name')).toHaveValue('Smile Dental');
     await expect(f.getByRole('button', { name: /Get my free audit/ })).toBeVisible();
     await expect(page.locator('[data-form-done]')).toBeHidden();
