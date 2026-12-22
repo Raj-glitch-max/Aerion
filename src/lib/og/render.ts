@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import type { Headline, Share } from '../../data/share';
+import { token } from '../tokens';
 
 const W = 1200;
 const H = 630;
@@ -23,12 +24,6 @@ const MAX_LINES = 3;
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path));
 
-const tokens = read('src/styles/tokens.css').toString();
-const token = (name: string): string => {
-  const hex = new RegExp(`--${name}:\\s*(#[0-9a-f]{3,8})\\b`, 'i').exec(tokens)?.[1];
-  if (!hex) throw new Error(`og: no --${name} in tokens.css`);
-  return hex;
-};
 const PAPER = token('paper');
 const INK = token('ink');
 const INK_2 = token('ink-2');
