@@ -1702,7 +1702,7 @@ html.page-hidden .mq {
   opacity: 1;
   transition-delay: 500ms;
 }
-.mm-email {
+.mm-btn {
   justify-content: flex-start;
   overflow-wrap: anywhere;
 }

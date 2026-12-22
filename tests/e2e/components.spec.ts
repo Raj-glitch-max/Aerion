@@ -105,13 +105,20 @@ test.describe('mobile menu (§7.3)', () => {
       'About',
       'Contact',
     ]);
-    // FA §4: the email address as a mailto button and a "Contact form" link; no WhatsApp, Call, hours
+    // Release 2 §5.1: "Email us" and the contact form once the business email is set, until
+    // then the contact form alone; never WhatsApp, Call or hours (FA §4)
     const routes = page.locator('.mm-routes a');
-    await expect(routes).toHaveCount(2);
-    await expect(routes.first()).toHaveAttribute('href', 'mailto:careers.aerion@gmail.com');
-    await expect(routes.first()).toContainText('careers.aerion@gmail.com');
-    await expect(routes.nth(1)).toHaveAttribute('href', '/contact');
-    await expect(routes.nth(1)).toContainText('Contact form');
+    if (contactEmail) {
+      await expect(routes).toHaveCount(2);
+      await expect(routes.first()).toHaveAttribute('href', mailtoHref(contactEmail));
+      await expect(routes.first()).toHaveText('Email us');
+      await expect(routes.nth(1)).toHaveAttribute('href', '/contact');
+      await expect(routes.nth(1)).toContainText('Contact form');
+    } else {
+      await expect(routes).toHaveCount(1);
+      await expect(routes.first()).toHaveAttribute('href', '/contact');
+      await expect(routes.first()).toHaveText('Contact form');
+    }
   });
 });
 
