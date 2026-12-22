@@ -31,6 +31,8 @@ export interface Env {
   /** the mail relay's web app URL and shared secret (ops/mail-relay, Release 2 §5.3) */
   MAIL_RELAY_URL?: string;
   MAIL_RELAY_SECRET?: string;
+  /** where contact messages and audit requests are sent; must be on the relay's ALLOWED_TO */
+  NOTIFY_CONTACT_TO?: string;
 }
 
 /** External calls go through this so tests can replace them. */
