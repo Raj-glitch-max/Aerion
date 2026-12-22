@@ -8,6 +8,7 @@ import home from '@content/home.json';
 import about from '@content/about.json' with { type: 'json' };
 import contact from '@content/contact.json' with { type: 'json' };
 import audit from '@content/free-audit.json' with { type: 'json' };
+import careers from '@content/careers.json' with { type: 'json' };
 import { HERO as WA } from '../components/sections/wa/data';
 import { menuLabel as label } from './site';
 import { V, VERTICAL_PAGES } from './verticals';
@@ -69,6 +70,12 @@ export const SHARES: Share[] = [
     label: label('/work'),
     headline: parts(caseHeadline(p.title)),
   })),
+  {
+    slug: 'careers',
+    path: '/careers',
+    label: careers.hero.eyebrow,
+    headline: parts(careers.hero),
+  },
   { slug: 'contact', path: '/contact', label: label('/contact'), headline: parts(contact.hero) },
   {
     slug: 'free-audit',

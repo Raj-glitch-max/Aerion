@@ -11,6 +11,7 @@ const PAGES = [
   '/work/smile-dental',
   '/free-audit',
   '/about',
+  '/careers',
   '/contact',
   '/404',
   '/privacy',

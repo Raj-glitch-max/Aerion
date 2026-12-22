@@ -1,0 +1,49 @@
+/* Release 2 §3.3 /careers, the role pages, the open application and /careers/applied. The parts
+   follow the pages that already have them: About (heads, numbered rows), Timeline and Contact. */
+
+/* /careers 01 hero */
+.car-hero-in {
+  grid-column: 1 / 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+.car-head {
+  grid-column: 1 / 10;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 02 what to expect */
+.car-ex {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.car-ex-i {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+}
+.car-n {
+  margin-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.car-ex-i p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .car-ex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

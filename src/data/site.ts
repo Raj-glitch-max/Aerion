@@ -16,6 +16,7 @@ export type PageKey =
   | 'work'
   | 'free-audit'
   | 'about'
+  | 'careers'
   | 'contact'
   | 'legal'
   | '404'

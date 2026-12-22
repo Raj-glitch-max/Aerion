@@ -21,6 +21,7 @@ export const PAGES = [
   '/work/smile-dental-assistant',
   '/free-audit',
   '/about',
+  '/careers',
   '/contact',
   '/privacy',
   '/terms',

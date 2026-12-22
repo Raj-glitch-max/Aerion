@@ -1,0 +1,47 @@
+---
+/**
+ * Release 2 §3.3 /careers. Every string is from content/careers.json.
+ */
+import Base from '../../layouts/Base.astro';
+import Section from '../../components/layout/Section.astro';
+import { pad2 } from '../../lib/format';
+import careers from '@content/careers.json' with { type: 'json' };
+import '../../styles/careers.css';
+
+const { meta, hero, expect } = careers;
+---
+
+<Base page="careers" title={`${meta.title} — AERION`} description={meta.description}>
+  <Section id="top" n={1} total={5} label="CAREERS" class="car-hero" labelledby="car-h1" data-hero>
+    <div class="car-hero-in">
+      <p class="eb">{hero.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h1 class="d1" id="car-h1" data-split>{hero.h1a}<span class="sr">{hero.h1acc}</span>{hero.h1b}</h1>
+      <p class="lead">{hero.lead}</p>
+    </div>
+  </Section>
+
+  <Section
+    id="expect"
+    n={2}
+    total={5}
+    label="WHAT TO EXPECT"
+    class="car-expect"
+    labelledby="car-ex-h"
+  >
+    <div class="car-head">
+      <p class="eb">{expect.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="car-ex-h" data-split>{expect.h2a}<span class="sr">{expect.h2acc}</span>{expect.h2b}</h2>
+    </div>
+    <ol class="cols car-ex" role="list" data-reveal="item">
+      {expect.items.map(([title, body], i) => (
+        <li class="cp car-ex-i">
+          <span class="mono car-n">{pad2(i + 1)}</span>
+          <h3 class="t20">{title}</h3>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+</Base>

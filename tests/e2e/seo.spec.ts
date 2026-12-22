@@ -43,7 +43,7 @@ test.beforeAll(async ({ request }, info) => {
 test('sitemap: every public page, no dev pages or 404; robots points at it', async ({
   request,
 }) => {
-  expect(pages).toHaveLength(16);
+  expect(pages).toHaveLength(17);
   expect(pages).not.toContain('/pricing');
   expect(pages).toEqual(
     expect.arrayContaining(['/', '/about', '/work/smile-dental', '/grievance']),
