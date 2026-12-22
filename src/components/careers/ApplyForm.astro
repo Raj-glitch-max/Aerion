@@ -3,7 +3,8 @@
  * Release 2 §3.4: the application form, for a role or for an open application. It is a plain
  * multipart form that works without JavaScript: the Worker answers with a redirect, to
  * /careers/applied or back here as `?error=<code>#apply-<code>`, which shows that code's message
- * above the form (:target). All text is from content/careers.json.
+ * above the form (:target). With JavaScript, src/lib/careers/apply-form.ts checks the fields and
+ * shows everything in place, using the same messages. All text is from content/careers.json.
  */
 import Button from '../ui/Button.astro';
 import Checkbox from '../ui/Checkbox.astro';
@@ -181,3 +182,10 @@ const message = open ? fields.messageOpen : fields.message;
     <p data-text={form.success.body}></p>
   </div>
 </div>
+
+<script>
+  import { initApplyForm } from '../../lib/careers/apply-form';
+  document
+    .querySelectorAll<HTMLFormElement>('form[data-apply-form]')
+    .forEach((f) => initApplyForm(f));
+</script>
