@@ -5,6 +5,7 @@ test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
 import { SITE_URL as SITE, abs } from '../../src/lib/site';
+import { contactEmail } from '../../src/lib/emails';
 import founders from '../../content/founders.json' with { type: 'json' };
 
 type Ld = Record<string, unknown> & { '@type'?: string };
@@ -96,10 +97,23 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
     expect(org, p).toMatchObject({
       name: 'AERION',
       url: abs('/'),
-      email: 'careers.aerion@gmail.com',
       areaServed: { '@type': 'Country', name: 'India' },
       logo: abs('/icon-512.png'),
     });
+    // Release 2 §5.1: the business email and its contact point only once the email is set
+    if (contactEmail)
+      expect(org, p).toMatchObject({
+        email: contactEmail,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'customer service',
+          email: contactEmail,
+        },
+      });
+    else {
+      expect(org?.['email'], p).toBeUndefined();
+      expect(org?.['contactPoint'], p).toBeUndefined();
+    }
     expect(
       h.ld.filter((x) => x['@type'] === 'WebSite'),
       p,

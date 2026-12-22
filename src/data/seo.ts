@@ -2,7 +2,8 @@
  * §18 SEO data. Every absolute URL comes from `SITE_URL` (src/lib/site.ts, Release 2 §4.1).
  */
 import founders from '@content/founders.json' with { type: 'json' };
-import { EMAIL, SITE_URL, abs } from '../lib/site';
+import { contactEmail } from '../lib/emails';
+import { SITE_URL, abs } from '../lib/site';
 
 export { SITE_URL, abs };
 
@@ -17,7 +18,10 @@ const founder = founders.founders.map((f) => ({
   jobTitle: f.designation,
 }));
 
-/** On every page (§18). Never a legalName with a company-type suffix (§0.3). */
+/**
+ * On every page (§18). Never a legalName with a company-type suffix (§0.3). The business email
+ * and its customer-service contact point only once the email is set (Release 2 §5.1).
+ */
 export const organizationLd = (): Ld => ({
   '@context': ctx,
   '@type': 'Organization',
@@ -26,7 +30,17 @@ export const organizationLd = (): Ld => ({
   url: abs('/'),
   logo: abs('/icon-512.png'),
   founder,
-  email: EMAIL,
+  ...(contactEmail
+    ? {
+        email: contactEmail,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          contactType: 'customer service',
+          email: contactEmail,
+          areaServed,
+        },
+      }
+    : {}),
   areaServed,
 });
 
