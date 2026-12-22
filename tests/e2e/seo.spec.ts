@@ -61,11 +61,10 @@ test('titles, descriptions, canonicals and share tags on every page (§18, §14.
   const descs = new Set<string>();
   for (const p of pages) {
     const h = await head(request, p);
-    if (p === '/')
-      expect(h.title).toBe(
-        'AERION — Websites & WhatsApp Booking for Clinics and Coaching Institutes',
-      );
+    if (p === '/') expect(h.title).toBe('AERION — Websites, Google Profiles & WhatsApp Booking');
     else expect(h.title, p).toMatch(/^.+ — AERION$/);
+    // Release 2 §4.2: share previews cut longer titles
+    expect(h.title.length, h.title).toBeLessThan(60);
     expect(`${h.title} ${h.description}`, p).not.toMatch(/Pune|Maharashtra|WhatsApp us/);
     titles.add(h.title);
     expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(140);
