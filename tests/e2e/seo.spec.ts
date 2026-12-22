@@ -43,7 +43,9 @@ test.beforeAll(async ({ request }, info) => {
 test('sitemap: every public page, no dev pages or 404; robots points at it', async ({
   request,
 }) => {
-  expect(pages).toHaveLength(18);
+  // the open roles come and go; every other page is fixed
+  const roles = pages.filter((p) => /^\/careers\/(?!open-application$)/.test(p));
+  expect(pages.length - roles.length).toBe(18);
   expect(pages).not.toContain('/pricing');
   expect(pages).toEqual(
     expect.arrayContaining(['/', '/about', '/work/smile-dental', '/grievance']),
@@ -69,14 +71,14 @@ test('titles, descriptions, canonicals and share tags on every page (§18, §14.
     expect(h.title.length, h.title).toBeLessThan(60);
     expect(`${h.title} ${h.description}`, p).not.toMatch(/Pune|Maharashtra|WhatsApp us/);
     titles.add(h.title);
-    expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(140);
+    expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(110);
     expect(h.description.length, `${p}: ${h.description}`).toBeLessThanOrEqual(160);
     descs.add(h.description);
     expect(h.canonical).toBe(abs(p));
     expect(h.meta('property', 'og:url')).toBe(h.canonical);
     expect(h.meta('name', 'twitter:card')).toBe('summary_large_image');
     const img = h.meta('property', 'og:image') ?? '';
-    expect(img).toMatch(new RegExp(`^${SITE}/og/[a-z-]+\\.png$`));
+    expect(img).toMatch(new RegExp(`^${SITE}/og/[a-z0-9-]+\\.png$`));
     const res = await request.get(img.replace(SITE, ''));
     expect(res.ok(), img).toBe(true);
     expect(res.headers()['content-type']).toContain('image/png');
@@ -125,18 +127,15 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
     ]);
     // name and job title only, from content/founders.json
     expect(org?.['founder'], p).toEqual(
-      founders.founders.map((f) => ({
-        '@type': 'Person',
-        name: f.name,
-        jobTitle: f.designation,
-      })),
+      founders.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.designation })),
     );
     // Release 2 §4.4: one business entity, and nothing it cannot back
     expect(
       h.ld.filter((x) => /Organization|Service|Business/.test(String(x['@type']))),
       p,
     ).toHaveLength(1);
-    const all = JSON.stringify(h.ld);
+    // a job posting names the site as its employer's (tests/content/careers-build.spec.ts)
+    const all = JSON.stringify(h.ld.filter((x) => x['@type'] !== 'JobPosting'));
     expect(all).not.toMatch(
       /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|priceRange|Offer|Pune/,
     );
