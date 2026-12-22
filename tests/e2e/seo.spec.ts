@@ -156,12 +156,27 @@ test('llms.txt, manifest and icons', async ({ request }) => {
     expect(t).toContain(s);
   // a bracket only as a Markdown link label, never a placeholder
   expect(t.replace(/\[[^\]]+\]\(http[^)]+\)/g, '')).not.toMatch(/Pune|Maharashtra|wa\.me|\+91|\[/);
-  const m = (await (await request.get('/manifest.webmanifest')).json()) as {
-    icons: { src: string }[];
-    theme_color: string;
+  // Release 2 §4.3: the manifest names the site, opens in the browser and lists two icons
+  const m = (await (await request.get('/manifest.webmanifest')).json()) as Record<
+    string,
+    unknown
+  > & {
+    icons: { src: string; sizes: string }[];
   };
-  expect(m.theme_color).toBe('#F5F3EE');
-  for (const i of m.icons) expect((await request.get(i.src)).ok(), i.src).toBe(true);
+  expect(m).toMatchObject({
+    name: 'AERION',
+    short_name: 'AERION',
+    start_url: '/',
+    display: 'browser',
+    theme_color: '#F5F3EE',
+    background_color: '#F5F3EE',
+  });
+  expect(m.icons.map((i) => i.sizes)).toEqual(['192x192', '512x512']);
+  for (const i of m.icons) {
+    const b = await (await request.get(i.src)).body();
+    const side = Number(i.sizes.split('x')[0]);
+    expect([b.readUInt32BE(16), b.readUInt32BE(20)], i.src).toEqual([side, side]);
+  }
   for (const f of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png'])
     expect((await request.get(f)).ok(), f).toBe(true);
 });
