@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import careers from '../../content/careers.json' with { type: 'json' };
 import { careersEmail } from '../../src/lib/emails';
@@ -33,6 +33,11 @@ test('no draft is anywhere in the build', () => {
     builtFiles().filter((f) => f.includes(slug) || readBuilt(f).includes(slug)),
   );
   expect(found).toEqual([]);
+});
+
+// a bare `wrangler deploy` follows this file, and after a preview build that publishes the drafts
+test('no build leaves deploy settings of its own', () => {
+  expect(existsSync('.wrangler/deploy/config.json')).toBe(false);
 });
 
 test('/careers lists the published roles, or shows its empty state', async ({ page }) => {

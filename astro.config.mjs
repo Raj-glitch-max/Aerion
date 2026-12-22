@@ -6,6 +6,7 @@ import sitemap from '@astrojs/sitemap';
 import widows from './src/integrations/widows.mjs';
 import linkCheck from './src/integrations/link-check.mjs';
 import roles from './src/integrations/roles.mjs';
+import deployConfig from './src/integrations/deploy-config.mjs';
 
 import site from './content/site.json' with { type: 'json' };
 
@@ -32,6 +33,7 @@ export default defineConfig({
     widows(),
     roles({ preview: PREVIEW }),
     linkCheck(),
+    deployConfig(),
   ],
   // Images are optimised at build time (no Cloudflare Images binding); prerendering runs in Node.
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
