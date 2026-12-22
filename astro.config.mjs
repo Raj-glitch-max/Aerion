@@ -5,6 +5,7 @@ import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import widows from './src/integrations/widows.mjs';
 import linkCheck from './src/integrations/link-check.mjs';
+import roles from './src/integrations/roles.mjs';
 
 import site from './content/site.json' with { type: 'json' };
 
@@ -26,7 +27,12 @@ export default defineConfig({
   ...(PREVIEW ? { outDir: './dist-preview', cacheDir: './node_modules/.astro-preview' } : {}),
   // MP §3.3: hover or focus fetches the next page's HTML (no prerender speculation)
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  integrations: [sitemap({ filter: (page) => !EXCLUDE.test(page) }), widows(), linkCheck()],
+  integrations: [
+    sitemap({ filter: (page) => !EXCLUDE.test(page) }),
+    widows(),
+    roles({ preview: PREVIEW }),
+    linkCheck(),
+  ],
   // Images are optimised at build time (no Cloudflare Images binding); prerendering runs in Node.
   adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   trailingSlash: 'never',

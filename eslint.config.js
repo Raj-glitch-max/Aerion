@@ -8,6 +8,7 @@ export default [
     ignores: [
       'dist/',
       'dist-preview/',
+      'worker/src/roles.generated.ts',
       'node_modules/',
       '.astro/',
       'design/',
