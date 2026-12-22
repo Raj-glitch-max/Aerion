@@ -290,6 +290,10 @@ html.motion .maq:not(.is-live) .maq-label {
 .h-kit-h {
   grid-column: 1 / 9;
 }
+.h-kit-sub {
+  grid-column: 1 / 9;
+  margin-top: -8px;
+}
 .h-bento {
   grid-column: 1 / -1;
 }
