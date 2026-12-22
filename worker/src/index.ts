@@ -1,17 +1,20 @@
 /**
  * §17 AERION Worker: serves the static site (Workers static assets, dist/client) and handles
- * POST /api/audit, POST /api/contact and POST /api/e. Two crons (Release 2 §3.5): every 15
- * minutes unsent notifications are retried, and once a day expired rows are purged.
+ * POST /api/audit, POST /api/contact, POST /api/careers/apply and POST /api/e. Two crons (Release
+ * 2 §3.5): every 15 minutes unsent notifications are retried, and once a day expired rows are
+ * purged.
  *
  * Forms answer JSON when the client asks for it (`Accept: application/json`, the §8.13 morph):
  * `200 {ok:true}`, `400 {field, message}`, `429`, `500`. A native no-JS POST gets a 303 back to
  * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
  */
+import { handleApply } from './careers';
 import type { Ctx, Env, Fetch } from './env';
 import { json, redirect, wantsJson } from './http';
 import { relayMailer } from './mail/relay';
 import { deliver, type NoticeTable } from './notify';
 import { retryNotices } from './retry';
+import { ROLES } from './roles.generated';
 import { insert, purge, verifyTurnstile } from './services';
 import { SOURCES, validateAudit, validateContact, type Fields, type Invalid } from './validate';
 import { cleanEvent } from './events';
@@ -158,8 +161,10 @@ export default {
     if (pathname.startsWith('/api/')) {
       if (req.method !== 'POST') return json(405, { ok: false });
       const f: Fetch = (i, init) => fetch(i, init);
-      if (pathname === '/api/e') return handleEvent(req, env, f, new Date());
-      return handleForm(req, env, ctx, f, new Date());
+      const now = new Date();
+      if (pathname === '/api/e') return handleEvent(req, env, f, now);
+      if (pathname === '/api/careers/apply') return handleApply(req, env, f, now, ROLES);
+      return handleForm(req, env, ctx, f, now);
     }
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
   },

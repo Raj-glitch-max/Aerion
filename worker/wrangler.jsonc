@@ -1,8 +1,9 @@
 // §17 AERION Worker: static assets from dist/client plus /api/* and two crons.
 // Preview: https://aerion.aerion-site.workers.dev (free plan). Secrets (never committed), each
 // set with `npx wrangler secret put <NAME>` from this folder:
-//   SUPABASE_SERVICE_KEY, TURNSTILE_SECRET, MAIL_RELAY_URL, MAIL_RELAY_SECRET,
-//   NOTIFY_CONTACT_TO, NOTIFY_CAREERS_TO (the last four: ops/mail-relay/README.md)
+//   SUPABASE_SERVICE_KEY, TURNSTILE_SECRET, IP_HASH_SALT (any long random text),
+//   MAIL_RELAY_URL, MAIL_RELAY_SECRET, NOTIFY_CONTACT_TO, NOTIFY_CAREERS_TO
+//   (the last four: ops/mail-relay/README.md)
 {
   "name": "aerion",
   "main": "src/index.ts",

@@ -1,0 +1,197 @@
+/**
+ * Release 2 §3.5 POST /api/careers/apply: one job application. Nothing is stored until every check
+ * has passed.
+ *
+ * A form sent by script gets `200 {ok:true}` or `{ok:false, errors:{<field>: <code>}}`; the page
+ * holds the text for each code. A browser that sent the form itself gets a 303 to /careers/applied,
+ * or back to the page as `?error=<code>#apply-<code>`.
+ */
+import careers from '../../content/careers.json' with { type: 'json' };
+import {
+  HEAD_BYTES,
+  HONEYPOT,
+  OPEN_SLUG,
+  email,
+  firstCode,
+  line,
+  link,
+  text,
+  validate,
+  type Application,
+  type Code,
+  type Field,
+} from '../../src/lib/careers-schema';
+import type { Env, Fetch } from './env';
+import { json, redirect, wantsJson } from './http';
+import { BACKGROUND, insert, rows, verifyTurnstile } from './services';
+
+export const TABLE = 'career_applications';
+/** the 2 MiB resume, the other fields and the multipart framing */
+const BODY_MAX = 3 * 1024 * 1024;
+
+/** Published roles: slug → title. The build writes the real one (roles.generated.ts). */
+export type Roles = Readonly<Record<string, string>>;
+
+export interface ApplicationRow extends Record<string, unknown> {
+  id: string;
+  created_at: string;
+  role_slug: string;
+  role_title: string;
+  area: string | null;
+  name: string;
+  email: string;
+  link: string | null;
+  resume_path: string | null;
+  message: string;
+}
+
+type Problems = Partial<Record<Field | 'form' | 'turnstile', Code>>;
+
+/** The body as form data, 'large' past BODY_MAX (counted when no length was sent), or null. */
+async function readForm(req: Request): Promise<FormData | 'large' | null> {
+  const size = Number(req.headers.get('Content-Length') ?? NaN);
+  if (size > BODY_MAX) return 'large';
+  try {
+    if (Number.isFinite(size) || !req.body) return await req.formData();
+    const parts: Uint8Array<ArrayBuffer>[] = [];
+    let total = 0;
+    for await (const part of req.body as unknown as AsyncIterable<Uint8Array<ArrayBuffer>>) {
+      total += part.byteLength;
+      if (total > BODY_MAX) return 'large';
+      parts.push(part);
+    }
+    const headers = { 'Content-Type': req.headers.get('Content-Type') ?? '' };
+    return await new Response(new Blob(parts), { headers }).formData();
+  } catch {
+    return null;
+  }
+}
+
+/** One person on IPv6 has a whole /64, so its first four groups stand for the address. */
+function network(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head = '', tail] = ip.split('::');
+  const left = head.split(':').filter(Boolean);
+  const right = (tail ?? '').split(':').filter(Boolean);
+  const gap = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  const groups = [...left, ...Array<string>(gap).fill('0'), ...right].slice(0, 4);
+  return groups.map((g) => parseInt(g, 16).toString(16)).join(':');
+}
+/** §3.5 step 6: enough to count applications per connection, and not the address itself */
+export async function ipHash(ip: string, salt: string): Promise<string> {
+  const data = new TextEncoder().encode(network(ip) + salt);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+  return [...hash].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** 12 calendar months, as the privacy page says */
+const monthsLater = (now: Date): string => {
+  const d = new Date(now);
+  d.setUTCMonth(d.getUTCMonth() + careers.data.retentionMonths);
+  return d.toISOString();
+};
+
+/** Our own page the form was sent from: the role in the form, else the address it came from. */
+function sentFrom(req: Request, slug: string, roles: Roles): string {
+  if (slug === OPEN_SLUG || Object.hasOwn(roles, slug)) return `/careers/${slug}`;
+  try {
+    const from = new URL(req.headers.get('Referer') ?? '');
+    const path = /^\/careers\/[a-z0-9-]+$/.exec(from.pathname)?.[0];
+    return (from.origin === new URL(req.url).origin && path) || '/careers';
+  } catch {
+    return '/careers';
+  }
+}
+
+export async function handleApply(
+  req: Request,
+  env: Env,
+  fetch: Fetch,
+  now: Date,
+  roles: Roles,
+): Promise<Response> {
+  const script = wantsJson(req);
+  const done = () => (script ? json(200, { ok: true }) : redirect('/careers/applied'));
+  let slug = '';
+  const fail = (status: number, errors: Problems) => {
+    if (script) return json(status, { ok: false, errors });
+    const code = errors.form ?? firstCode(errors);
+    return redirect(`${sentFrom(req, slug, roles)}?error=${code}#apply-${code}`);
+  };
+
+  // 1, 2: the shape of the request, and that it comes from this site
+  if (!/^multipart\/form-data\b/i.test(req.headers.get('Content-Type') ?? ''))
+    return json(415, { ok: false, errors: { form: 'generic' } });
+  if (req.headers.get('Origin') !== new URL(req.url).origin)
+    return json(403, { ok: false, errors: { form: 'generic' } });
+  const data = await readForm(req);
+  if (data === 'large') return fail(413, { resume: 'resumeSize' });
+  if (!data) return fail(400, { form: 'generic' });
+  const of = (name: string) => {
+    const v = data.get(name);
+    return typeof v === 'string' ? v : '';
+  };
+
+  // 3: a bot that fills the hidden field sees a normal success
+  if (of(HONEYPOT)) return done();
+
+  // 4: the same rules as the form
+  slug = of('role');
+  const file = data.get('resume');
+  // a browser sends an empty, nameless file when none was chosen
+  const pdf = file && typeof file !== 'string' && (file.size > 0 || file.name) ? file : null;
+  const application: Application = {
+    role: slug,
+    name: of('name'),
+    email: of('email'),
+    area: of('area'),
+    link: of('link'),
+    message: of('message'),
+    consent: of('consent') !== '',
+    resume: pdf && {
+      size: pdf.size,
+      type: pdf.type,
+      head: new Uint8Array(await pdf.slice(0, HEAD_BYTES).arrayBuffer()),
+    },
+  };
+  const { slug: openSlug, title: openTitle, areas } = careers.openApplication;
+  const errors = validate(application, { areas, roles: Object.keys(roles) });
+  if (Object.keys(errors).length) return fail(422, errors);
+
+  // 5: a browser without JavaScript cannot run Turnstile
+  const ip = req.headers.get('CF-Connecting-IP') ?? '';
+  const token = of('cf-turnstile-response');
+  const { TURNSTILE_SECRET: secret, IP_HASH_SALT: salt } = env;
+  if (!secret || !salt) {
+    console.error(`careers: ${secret ? 'IP_HASH_SALT' : 'TURNSTILE_SECRET'} is not set`);
+    return fail(500, { form: 'generic' });
+  }
+  if ((script || token) && !(token && (await verifyTurnstile(fetch, secret, token, ip))))
+    return fail(422, { turnstile: 'generic' });
+  const hash = await ipHash(ip, salt);
+  const address = email(application.email);
+
+  const id = crypto.randomUUID();
+  const row: ApplicationRow = {
+    id,
+    created_at: now.toISOString(),
+    delete_after: monthsLater(now),
+    role_slug: slug,
+    role_title: slug === openSlug ? openTitle : (roles[slug] ?? slug),
+    area: slug === openSlug ? application.area : null,
+    name: line(application.name),
+    email: address,
+    link: link(application.link) || null,
+    resume_path: null,
+    message: text(application.message),
+    consent_at: now.toISOString(),
+    ip_hash: hash,
+  };
+  return (await save(fetch, env, row)) ? done() : fail(500, { form: 'generic' });
+}
+
+/** Stores the row. When the answer was lost on the way, its id tells if it was stored after all. */
+async function save(fetch: Fetch, env: Env, row: ApplicationRow): Promise<boolean> {
+  if (await insert(fetch, env, TABLE, row, BACKGROUND)) return true;
+  return !!(await rows(fetch, env, `${TABLE}?select=id&id=eq.${row.id}&limit=1`))?.length;
+}

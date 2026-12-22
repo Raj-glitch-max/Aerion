@@ -31,6 +31,8 @@ export interface Env {
   NOTIFY_CONTACT_TO?: string;
   /** where job applications are sent; must be on the relay's ALLOWED_TO */
   NOTIFY_CAREERS_TO?: string;
+  /** mixed into the hash that counts applications per connection (Release 2 §3.5 step 6) */
+  IP_HASH_SALT?: string;
 }
 
 /** External calls go through this so tests can replace them. */

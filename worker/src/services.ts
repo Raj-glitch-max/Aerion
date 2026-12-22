@@ -5,7 +5,7 @@
 import type { Env, Fetch } from './env';
 
 const TIMEOUT = 1200; // keep the whole response under §17.1's 1.5s
-const BACKGROUND = 10_000; // work after the reply and in the crons
+export const BACKGROUND = 10_000; // work after the reply and in the crons
 
 export async function verifyTurnstile(
   fetch: Fetch,
@@ -40,6 +40,7 @@ export async function insert(
   env: Env,
   table: string,
   row: Record<string, unknown>,
+  limit = TIMEOUT,
 ): Promise<boolean> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
   try {
@@ -47,7 +48,7 @@ export async function insert(
       method: 'POST',
       headers: headers(env),
       body: JSON.stringify(row),
-      signal: AbortSignal.timeout(TIMEOUT),
+      signal: AbortSignal.timeout(limit),
     });
     return res.ok;
   } catch {
@@ -55,19 +56,22 @@ export async function insert(
   }
 }
 
-/** Reads rows with a PostgREST query (`table?column=eq.value&…`); nothing on any failure. */
-export async function select<T>(fetch: Fetch, env: Env, query: string): Promise<T[]> {
-  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return [];
+/** Reads rows with a PostgREST query (`table?column=eq.value&…`); null when that failed. */
+export async function rows<T>(fetch: Fetch, env: Env, query: string): Promise<T[] | null> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return null;
   try {
     const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${query}`, {
       headers: headers(env),
       signal: AbortSignal.timeout(BACKGROUND),
     });
-    return res.ok ? ((await res.json()) as T[]) : [];
+    return res.ok ? ((await res.json()) as T[]) : null;
   } catch {
-    return [];
+    return null;
   }
 }
+/** The same for the crons, where a failed read is an empty one: the next run reads again. */
+export const select = async <T>(fetch: Fetch, env: Env, query: string): Promise<T[]> =>
+  (await rows<T>(fetch, env, query)) ?? [];
 
 /** Changes one row by id. Used after the reply, so it can wait longer than an insert. */
 export async function update(
