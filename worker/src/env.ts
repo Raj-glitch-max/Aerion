@@ -29,6 +29,8 @@ export interface Env {
   MAIL_RELAY_SECRET?: string;
   /** where contact messages and audit requests are sent; must be on the relay's ALLOWED_TO */
   NOTIFY_CONTACT_TO?: string;
+  /** where job applications are sent; must be on the relay's ALLOWED_TO */
+  NOTIFY_CAREERS_TO?: string;
 }
 
 /** External calls go through this so tests can replace them. */
