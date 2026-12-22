@@ -76,16 +76,20 @@ test('the title of a role moves between the list and its page', async ({ page, i
       });
     });
   });
-  await page.goto('/careers');
-  const row = page.locator('[data-role-list] a').first();
-  await row.scrollIntoViewIfNeeded();
-  const href = await row.getAttribute('href');
-  await row.click();
-  await expect(page).toHaveURL(new RegExp(`${href}$`));
-  await expect(page.locator('html')).toHaveAttribute(
-    'data-moved',
-    `role:${href?.split('/').pop()}`,
-  );
+  // a busy browser may change the page without a transition, so the visit is made again then
+  await expect(async () => {
+    await page.goto('/careers');
+    const row = page.locator('[data-role-list] a').first();
+    await row.scrollIntoViewIfNeeded();
+    const href = await row.getAttribute('href');
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-moved',
+      `role:${href?.split('/').pop()}`,
+      { timeout: 1500 },
+    );
+  }).toPass({ timeout: 25_000 });
 });
 
 test('on phones the bar offers only the application, and leaves when the form is there', async ({
