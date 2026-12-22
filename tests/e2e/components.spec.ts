@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
 // Phase 2: keyboard and behaviour for every §7 component (§16.1, §20.3).
 const KS = '/dev/kitchen-sink';
@@ -149,7 +150,12 @@ test.describe('footer (§7.22)', () => {
     );
     await expect(footer).toContainText(`© ${new Date().getFullYear()} AERION`);
     await expect(footer.locator('[data-signoff]')).toHaveText("Building what's next.");
-    await expect(footer.locator('a[href="mailto:careers.aerion@gmail.com"]')).toHaveCount(1);
+    // Release 2 §5.1: the business email only once it is set, the contact form always
+    await expect(footer.locator('a[href^="mailto:"]')).toHaveCount(contactEmail ? 1 : 0);
+    if (contactEmail)
+      await expect(footer.locator(`a[href="${mailtoHref(contactEmail)}"]`)).toHaveText(
+        contactEmail,
+      );
     await expect(footer.locator('a[href="/contact"]').first()).toBeAttached();
     await expect(footer).not.toContainText(/Mon–Sat|WhatsApp us|\+91/);
     await expect(footer).not.toContainText(/Pvt|LLP/);

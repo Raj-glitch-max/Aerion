@@ -5,7 +5,7 @@
 import home from '../../content/home.json';
 import site from '../../content/site.json' with { type: 'json' };
 import founders from '../../content/founders.json' with { type: 'json' };
-import { EMAIL } from '../lib/site';
+import { contactEmail } from '../lib/emails';
 
 /** Page keys drive the nav's active state and per-page CTA rules (§7.2). */
 export type PageKey =
@@ -79,14 +79,17 @@ export const menuLabel = (href: string): string => {
   return l;
 };
 
-/** §7.22 footer columns (content/site.json): the Contact column is the email and the form. */
+/**
+ * §7.22 footer columns (content/site.json). The Contact column lists the business email once it
+ * is set (Release 2 §5.1), then the contact form.
+ */
 export const FOOTER_COLS: {
   head: string;
   email?: string;
   links: { label: string; href: string }[];
 }[] = site.footer.columns.map((c) => ({
   head: c.h,
-  ...('email' in c && c.email ? { email: EMAIL } : {}),
+  ...('email' in c && c.email && contactEmail ? { email: contactEmail } : {}),
   links: c.links.map(([label, href]) => ({ label: label ?? '', href: href ?? '' })),
 }));
 
