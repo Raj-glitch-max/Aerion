@@ -8,7 +8,7 @@
  * `200 {ok:true}`, `400 {field, message}`, `429`, `500`. A native no-JS POST gets a 303 back to
  * its page: `?sent=1#…-sent` on success, `?error=<field>#…-error` otherwise (D-095).
  */
-import { handleApply } from './careers';
+import { handleApply, purgeApplications } from './careers';
 import type { Ctx, Env, Fetch } from './env';
 import { json, redirect, wantsJson } from './http';
 import { relayMailer } from './mail/relay';
@@ -95,9 +95,7 @@ export async function handleForm(
 
   // §17.1 rate limit, per IP
   if (env.FORM_LIMITER) {
-    const { success } = await env.FORM_LIMITER.limit({
-      key: `${spec.anchor}:${ip}`,
-    });
+    const { success } = await env.FORM_LIMITER.limit({ key: `${spec.anchor}:${ip}` });
     if (!success) return fail(429, 'form', 'Too many tries. Please wait a few minutes.');
   }
   // honeypot: bots that fill it get a normal-looking success and nothing is stored
@@ -173,6 +171,9 @@ export default {
     const f: Fetch = (i, init) => fetch(i, init);
     const now = new Date();
     if (job.cron === CRON_RETRY) ctx.waitUntil(retryNotices(f, env, relayMailer(f, env), now));
-    if (job.cron === CRON_PURGE) ctx.waitUntil(purge(f, env, now));
+    if (job.cron === CRON_PURGE) {
+      ctx.waitUntil(purge(f, env, now));
+      ctx.waitUntil(purgeApplications(f, env, now));
+    }
   },
 };

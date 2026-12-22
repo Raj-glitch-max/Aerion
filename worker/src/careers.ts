@@ -25,7 +25,7 @@ import type { Ctx, Env, Fetch } from './env';
 import { json, redirect, wantsJson } from './http';
 import type { Mailer, MailReason, MailResult } from './mail/types';
 import { MAX_ATTEMPTS } from './notify';
-import { BACKGROUND, insert, rows, update, verifyTurnstile } from './services';
+import { BACKGROUND, erase, insert, rows, select, update, verifyTurnstile } from './services';
 import { remove, signedUrl, upload } from './storage';
 
 export const TABLE = 'career_applications';
@@ -327,4 +327,27 @@ export async function deliverApplication(
     patch['notify_attempts'] = (row.notify_attempts ?? 0) + 1;
   await update(fetch, env, TABLE, row.id, patch);
   return sent;
+}
+
+/** a day brings fewer than this: the mail account can confirm about 50 applications a day */
+const PURGE_BATCH = 100;
+
+/**
+ * §3.5 daily: deletes applications past `delete_after`, each resume before its row. The row is the
+ * only record of the file, so when the files cannot be deleted the rows stay for the next run.
+ */
+export async function purgeApplications(fetch: Fetch, env: Env, now: Date): Promise<number> {
+  const expired = await select<Pick<ApplicationRow, 'id' | 'resume_path'>>(
+    fetch,
+    env,
+    `${TABLE}?select=id,resume_path&delete_after=lt.${encodeURIComponent(now.toISOString())}&limit=${PURGE_BATCH}`,
+  );
+  if (!expired.length) return 0;
+  const files = expired.flatMap((r) => r.resume_path ?? []);
+  if (!(await remove(fetch, env, files))) {
+    console.error('careers: expired resumes were not deleted, so their rows are kept');
+    return 0;
+  }
+  const ids = expired.map((r) => r.id).join(',');
+  return (await erase(fetch, env, `${TABLE}?id=in.(${ids})`)) ? expired.length : 0;
 }

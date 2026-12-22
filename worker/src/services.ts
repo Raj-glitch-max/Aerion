@@ -95,6 +95,21 @@ export async function update(
   }
 }
 
+/** Deletes the rows a PostgREST query matches. */
+export async function erase(fetch: Fetch, env: Env, query: string): Promise<boolean> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return false;
+  try {
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/${query}`, {
+      method: 'DELETE',
+      headers: headers(env),
+      signal: AbortSignal.timeout(BACKGROUND),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** §17.1 cron: delete rows past `delete_after` (and events past their window). */
 export async function purge(fetch: Fetch, env: Env, now: Date): Promise<number[]> {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return [];

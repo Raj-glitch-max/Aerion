@@ -55,11 +55,7 @@ function db(rows: Record<string, Row[]> = {}) {
   const calls: { method: string; url: string; body: unknown }[] = [];
   const fetch: Fetch = async (url, init) => {
     const method = init?.method ?? 'GET';
-    calls.push({
-      method,
-      url,
-      body: init?.body ? JSON.parse(String(init.body)) : null,
-    });
+    calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : null });
     if (method !== 'GET') return new Response(null, { status: 204 });
     return Response.json(rows[/v1\/(\w+)\?/.exec(url)?.[1] ?? ''] ?? []);
   };
@@ -156,15 +152,13 @@ test('the two crons in wrangler.jsonc are the two jobs the Worker runs', async (
         return Response.json([]);
       }) as typeof globalThis.fetch;
       const waits: Promise<unknown>[] = [];
-      await worker.scheduled({ cron }, ENV, {
-        waitUntil: (p) => void waits.push(p),
-      });
+      await worker.scheduled({ cron }, ENV, { waitUntil: (p) => void waits.push(p) });
       await Promise.all(waits);
     }
   } finally {
     globalThis.fetch = real;
   }
-  // one read per form
+  // one read per form; the purge deletes three tables and first reads which applications expired
   expect(methods[CRON_RETRY]).toEqual(['GET', 'GET', 'GET']);
-  expect(methods[CRON_PURGE]).toEqual(['DELETE', 'DELETE', 'DELETE']);
+  expect(methods[CRON_PURGE]).toEqual(['DELETE', 'DELETE', 'DELETE', 'GET']);
 });
