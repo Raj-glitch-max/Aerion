@@ -59,8 +59,8 @@ for (const { path, key, page: pageKey } of PAGES) {
       page,
     }) => {
       await page.goto(path);
-      await expect(page.locator('#price .tag').first()).toHaveText(/concept project/i);
-      await expect(page.locator('#price')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
+      await expect(page.locator('#project .tag').first()).toHaveText(/concept project/i);
+      await expect(page.locator('#project')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
       await expect(page.locator('#top .eb').first()).toHaveText(v.eyebrow);
       await expect(page.locator('#top .eb').first()).not.toContainText('Pune');
       await expect(page.locator('.v-proj-h')).toHaveText(v.proj.title);
