@@ -83,6 +83,18 @@ test.describe('nav (§7.2)', () => {
   });
 });
 
+test('sections without a heading of their own are named for screen readers', async ({ page }) => {
+  for (const [path, name] of [
+    ['/about', 'Principles'],
+    ['/contact', contactEmail ? 'Two ways to reach us' : 'Send us a message'],
+    ['/contact', 'Contact details'],
+    ['/free-audit', 'How the audit works'],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+  }
+});
+
 test.describe('mobile menu (§7.3)', () => {
   test('opens, traps focus, Esc closes and returns focus', async ({ page }) => {
     mobileOnly();
