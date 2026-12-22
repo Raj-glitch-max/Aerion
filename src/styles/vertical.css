@@ -135,8 +135,13 @@
   width: 26px;
   height: 26px;
 }
+.v-ph .ch-name {
+  font-size: 12px;
+  white-space: nowrap;
+}
 .v-ph .ch-status {
   font-size: 10px;
+  white-space: nowrap;
 }
 /* the mini header has no room beside the name: the glyph sits on the avatar's corner */
 .v-ph .ch {
@@ -439,6 +444,24 @@ html.motion .v-pop {
   }
   .v-ph .ps {
     height: 270px;
+  }
+  .v-ph .ch {
+    gap: 6px;
+    padding: 0 8px 0 10px;
+  }
+  .v-ph .ch-av {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .v-ph .ch-wa {
+    left: 24px;
+  }
+  .v-ph .ch-name {
+    font-size: 10px;
+  }
+  .v-ph .ch-status {
+    font-size: 9px;
   }
   .v-site-rows {
     max-width: 70%;

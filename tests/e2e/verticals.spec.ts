@@ -154,6 +154,35 @@ for (const { path, key, page: pageKey } of PAGES) {
   });
 }
 
+test('the small phone keeps its name and status on one line, inside the bar (§14.1)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    for (const width of [320, 390, 600, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const lines = await page.locator('.v-ph .ch').evaluate((bar) => {
+        const box = bar.getBoundingClientRect();
+        return ['.ch-name', '.ch-status'].map((sel) => {
+          const el = bar.querySelector(sel);
+          if (!el) return null;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          const size = parseFloat(getComputedStyle(el).fontSize);
+          return {
+            oneLine: text.height < size * 2,
+            inside: text.top >= box.top && text.bottom <= box.bottom && text.right <= box.right - 4,
+          };
+        });
+      });
+      const fine = { oneLine: true, inside: true };
+      expect(lines, `${path} at ${width}`).toEqual([fine, fine]);
+    }
+  }
+});
+
 test('“no-shows” never breaks at its hyphen', async ({ page }) => {
   await page.goto('/clinics');
   await expect(page.locator('#v-h1 .nw', { hasText: /\S/ })).toHaveText('no-shows.');
