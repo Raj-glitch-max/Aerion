@@ -1,13 +1,10 @@
 /**
- * §18 SEO data. `SITE_URL` stays a reserved `.example` host until the founders confirm the
- * production domain (LAUNCH_CHECKLIST); astro.config.mjs reads it for `site`.
+ * §18 SEO data. Every absolute URL comes from `SITE_URL` (src/lib/site.ts, Release 2 §4.1).
  */
 import founders from '@content/founders.json' with { type: 'json' };
-import { EMAIL } from '../lib/site';
+import { EMAIL, SITE_URL, abs } from '../lib/site';
 
-export const SITE_URL = 'https://aerion.example';
-
-export const abs = (path: string) => new URL(path, SITE_URL).href.replace(/\/$/, '');
+export { SITE_URL, abs };
 /** og image slug for a path: / → home, /work/smile-dental → work-smile-dental */
 export const ogSlug = (path: string) =>
   path === '/' || path === '' ? 'home' : path.replace(/^\//, '').replace(/\//g, '-');
@@ -24,7 +21,7 @@ export const organizationLd = (): Ld => ({
   '@type': 'Organization',
   '@id': `${SITE_URL}/#org`,
   name: 'AERION',
-  url: SITE_URL,
+  url: abs('/'),
   logo: `${SITE_URL}/icon-512.png`,
   founder,
   email: EMAIL,

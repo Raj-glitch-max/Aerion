@@ -1,7 +1,0 @@
-# §18: every crawler is welcome, AI crawlers included.
-User-agent: *
-Allow: /
-Disallow: /dev/
-Disallow: /api/
-
-Sitemap: https://aerion.example/sitemap-index.xml

@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
-const SITE = 'https://aerion.example';
+import { SITE_URL as SITE, abs } from '../../src/lib/site';
 
 type Ld = Record<string, unknown> & { '@type'?: string };
 async function head(request: import('@playwright/test').APIRequestContext, path: string) {
@@ -71,7 +71,7 @@ test('titles, descriptions, canonicals and share tags on every page (§18, §14.
     expect(h.description.length, `${p}: ${h.description}`).toBeGreaterThanOrEqual(140);
     expect(h.description.length, `${p}: ${h.description}`).toBeLessThanOrEqual(160);
     descs.add(h.description);
-    expect(h.canonical).toBe(p === '/' ? SITE : `${SITE}${p}`);
+    expect(h.canonical).toBe(abs(p));
     expect(h.meta('property', 'og:url')).toBe(h.canonical);
     expect(h.meta('name', 'twitter:card')).toBe('summary_large_image');
     const img = h.meta('property', 'og:image') ?? '';
@@ -95,7 +95,7 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
     const org = h.ld.find((x) => x['@type'] === 'Organization');
     expect(org, p).toMatchObject({
       name: 'AERION',
-      url: SITE,
+      url: abs('/'),
       email: 'careers.aerion@gmail.com',
       areaServed: { '@type': 'Country', name: 'India' },
       founder: [

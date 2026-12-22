@@ -1,12 +1,17 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import widows from './src/integrations/widows.mjs';
 import linkCheck from './src/integrations/link-check.mjs';
 
-// §18 canonical origin: a reserved .example host until [domain] is confirmed (src/data/seo.ts).
-const SITE = 'https://aerion.example';
+import site from './content/site.json' with { type: 'json' };
+
+// Release 2 §4.1: the same rule as src/lib/site.ts. PUBLIC_SITE_URL from the shell or a .env file
+// (read the way Vite reads it), otherwise content/site.json → url, without a trailing slash.
+const env = loadEnv(process.env['NODE_ENV'] ?? 'production', process.cwd(), 'PUBLIC_');
+const SITE = (env['PUBLIC_SITE_URL'] || site.url).trim().replace(/\/+$/, '');
 // noindex pages never enter the sitemap (§18, Phase 1/6 notes)
 const EXCLUDE = /\/(dev\/|404)/;
 

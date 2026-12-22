@@ -3,7 +3,7 @@
  * prices: every project is scoped in a written proposal. Contact is the form and the email only.
  */
 import type { APIRoute } from 'astro';
-import { SITE_URL } from '../data/seo';
+import { SITE_URL } from '../lib/site';
 import { AREA_SERVED, EMAIL, STATUS_LINE } from '../lib/site';
 
 export const GET: APIRoute = () => {
