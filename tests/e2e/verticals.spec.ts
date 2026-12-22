@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import verticals from '../../content/verticals.json' with { type: 'json' };
+import { contactEmail, mailtoHref } from '../../src/lib/emails';
 
 // Phase 8: /clinics and /coaching-institutes from one template (§14.1).
 const PAGES = [
@@ -136,8 +137,13 @@ for (const { path, key, page: pageKey } of PAGES) {
       const secondary = page.locator('#top .v-btns a').nth(1);
       await expect(secondary).toHaveText(v.hero.en.secondary);
       await expect(secondary).toHaveAttribute('href', `/work/${slug}`);
-      await expect(page.locator('#cta a[href="mailto:careers.aerion@gmail.com"]')).toHaveText(
-        /Email us/,
+      // Release 2 §5.1: "Email us" once the business email is set, "Contact us" until then
+      await expect(page.locator('#cta .cta-mail')).toHaveAttribute(
+        'href',
+        contactEmail ? mailtoHref(contactEmail) : '/contact',
+      );
+      await expect(page.locator('#cta .cta-mail')).toHaveText(
+        contactEmail ? /Email us/ : /Contact us/,
       );
       await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
       if (key === 'clinic') {

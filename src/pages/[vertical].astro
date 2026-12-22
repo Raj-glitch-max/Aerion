@@ -13,7 +13,7 @@ import VFaq from '../components/sections/vertical/VFaq.astro';
 import CtaBand from '../components/sections/CtaBand.astro';
 import Button from '../components/ui/Button.astro';
 import { VERTICAL_PAGES, V } from '../data/verticals';
-import { EMAIL_HREF } from '../lib/site';
+import EmailOrContact from '../components/sections/EmailOrContact.astro';
 
 export function getStaticPaths() {
   return VERTICAL_PAGES.map((p) => ({ params: { vertical: p.slug }, props: { meta: p } }));
@@ -72,8 +72,6 @@ const story = {
     >
       {v.ctaBtn}
     </Button>
-    <a class="ln cta-mail" href={EMAIL_HREF} data-event="email_click" data-section="cta">
-      Email us <span aria-hidden="true">→</span>
-    </a>
+    <EmailOrContact section="cta" />
   </CtaBand>
 </Base>
