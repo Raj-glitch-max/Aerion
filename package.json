@@ -12,6 +12,7 @@
     "preview": "node scripts/serve.mjs 4321",
     "typecheck": "astro check && tsc --noEmit",
     "lint": "eslint . && git ls-files -z -co --exclude-standard | xargs -0 prettier --check --ignore-unknown",
+    "check": "npm run typecheck && npm run lint && astro build && playwright test content --project=desktop",
     "format": "git ls-files -z -co --exclude-standard | xargs -0 prettier --write --ignore-unknown",
     "pretest": "astro build",
     "test": "playwright test e2e content motion visual",
