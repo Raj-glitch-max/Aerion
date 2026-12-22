@@ -1,0 +1,53 @@
+---
+/**
+ * Release 2 §3.3 /careers 03: one link per published role, its title sharing an element with the
+ * H1 of its page (`role:<slug>`), or a finished empty state while there is none.
+ */
+import Button from '../ui/Button.astro';
+import type { Role } from '../../data/roles';
+import careers from '@content/careers.json' with { type: 'json' };
+
+interface Props {
+  roles: Role[];
+  /** the open application, offered when no role is published */
+  openHref: string;
+}
+const { roles, openHref } = Astro.props;
+const { empty, viewLabel } = careers.roles;
+---
+
+{roles.length ? (
+  <ul class="car-list" role="list" data-role-list>
+    {roles.map(({ id, data }) => (
+      <li data-reveal="row">
+        <a class="car-row" href={`/careers/${id}`}>
+          <h3 class="car-row-t" data-vt-frame={`role:${id}`}>
+            {data.title}
+          </h3>
+          <span class="mono car-row-m">
+            {[data.team, data.type, data.location].map((f, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <span>{f}</span>
+              </>
+            ))}
+          </span>
+          <span class="car-row-go">
+            {viewLabel}
+            <span class="car-row-arr" aria-hidden="true">
+              →
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : (
+  <div class="car-empty" data-role-empty data-reveal="item">
+    <h3 class="h3">{empty.title}</h3>
+    <p>{empty.body}</p>
+    <Button href={openHref} arrow>
+      {empty.cta}
+    </Button>
+  </div>
+)}

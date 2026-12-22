@@ -4,11 +4,17 @@
  */
 import Base from '../../layouts/Base.astro';
 import Section from '../../components/layout/Section.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import RoleList from '../../components/careers/RoleList.astro';
+import { publishedRoles } from '../../data/roles';
 import { pad2 } from '../../lib/format';
 import careers from '@content/careers.json' with { type: 'json' };
 import '../../styles/careers.css';
 
-const { meta, hero, expect } = careers;
+const { meta, hero, expect, roles, open } = careers;
+const OPEN = `/careers/${careers.openApplication.slug}`;
+const published = await publishedRoles();
 ---
 
 <Base page="careers" title={`${meta.title} — AERION`} description={meta.description}>
@@ -18,6 +24,15 @@ const { meta, hero, expect } = careers;
       <!-- prettier-ignore -->
       <h1 class="d1" id="car-h1" data-split>{hero.h1a}<span class="sr">{hero.h1acc}</span>{hero.h1b}</h1>
       <p class="lead">{hero.lead}</p>
+      <div class="car-btns">
+        <Button href="#roles" magnetic>
+          {hero.ctaRoles}
+          <Icon name="arrow-down" size={18} />
+        </Button>
+        <Button href={OPEN} variant="secondary">
+          {open.cta}
+        </Button>
+      </div>
     </div>
   </Section>
 
@@ -43,5 +58,14 @@ const { meta, hero, expect } = careers;
         </li>
       ))}
     </ol>
+  </Section>
+
+  <Section id="roles" n={3} total={5} label="OPEN ROLES" class="car-roles" labelledby="car-ro-h">
+    <div class="car-head">
+      <p class="eb">{roles.eyebrow}</p>
+      <!-- prettier-ignore -->
+      <h2 class="h2" id="car-ro-h" data-split>{roles.h2a}<span class="sr">{roles.h2acc}</span>{roles.h2b}</h2>
+    </div>
+    <RoleList roles={published} openHref={OPEN} />
   </Section>
 </Base>
