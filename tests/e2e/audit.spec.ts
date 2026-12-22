@@ -129,3 +129,21 @@ test('no overflow at 360px', async ({ page }) => {
   await page.goto('/free-audit');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
+
+test('the sample mark reads whole across the report', async ({ page }) => {
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/free-audit');
+    const cut = await page.locator('.rm-mark text').evaluate((text: SVGTextElement) => {
+      const card = text.closest('.rm')?.getBoundingClientRect();
+      const toScreen = text.getScreenCTM();
+      if (!card || !toScreen) throw new Error('the mark is not on the page');
+      const { x, width: long } = text.getBBox();
+      // the line the letters stand on and the line their tops reach
+      return [124, 38]
+        .flatMap((y) => [x, x + long].map((at) => new DOMPoint(at, y).matrixTransform(toScreen)))
+        .filter((p) => p.x < card.left || p.x > card.right).length;
+    });
+    expect(cut, `corners outside the card at ${width}px`).toBe(0);
+  }
+});

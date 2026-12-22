@@ -1004,7 +1004,7 @@ html.motion .typing span:nth-child(3) {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 640px;
+  width: min(640px, 114%);
   max-width: none;
   transform: translate(-50%, -50%) rotate(-18deg);
   font: 600 120px var(--f-sans);
