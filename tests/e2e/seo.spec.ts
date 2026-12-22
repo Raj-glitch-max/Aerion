@@ -5,6 +5,7 @@ test.beforeEach(() => {
   test.skip(test.info().project.name !== 'desktop', 'static output: run once');
 });
 import { SITE_URL as SITE, abs } from '../../src/lib/site';
+import founders from '../../content/founders.json' with { type: 'json' };
 
 type Ld = Record<string, unknown> & { '@type'?: string };
 async function head(request: import('@playwright/test').APIRequestContext, path: string) {
@@ -97,11 +98,12 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
       url: abs('/'),
       email: 'careers.aerion@gmail.com',
       areaServed: { '@type': 'Country', name: 'India' },
-      founder: [
-        { '@type': 'Person', name: 'Pranav Magar' },
-        { '@type': 'Person', name: 'Raj' },
-      ],
+      logo: abs('/icon-512.png'),
     });
+    // name and job title only, from content/founders.json
+    expect(org?.['founder'], p).toEqual(
+      founders.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.designation })),
+    );
     // Release 2 §4.4: one business entity, and nothing it cannot back
     expect(
       h.ld.filter((x) => /Organization|Service|Business/.test(String(x['@type']))),

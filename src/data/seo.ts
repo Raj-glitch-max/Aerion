@@ -10,7 +10,12 @@ type Ld = Record<string, unknown>;
 const ctx = 'https://schema.org';
 /** FA §1.3: all of India, remotely */
 const areaServed = { '@type': 'Country', name: 'India' };
-const founder = founders.founders.map((f) => ({ '@type': 'Person', name: f.name }));
+/** Release 2 §4.4: each founder by name and job title only */
+const founder = founders.founders.map((f) => ({
+  '@type': 'Person',
+  name: f.name,
+  jobTitle: f.designation,
+}));
 
 /** On every page (§18). Never a legalName with a company-type suffix (§0.3). */
 export const organizationLd = (): Ld => ({
@@ -19,7 +24,7 @@ export const organizationLd = (): Ld => ({
   '@id': `${SITE_URL}/#org`,
   name: 'AERION',
   url: abs('/'),
-  logo: `${SITE_URL}/icon-512.png`,
+  logo: abs('/icon-512.png'),
   founder,
   email: EMAIL,
   areaServed,
