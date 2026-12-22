@@ -9,7 +9,6 @@ import founders from '../../content/founders.json' with { type: 'json' };
 /** Page keys drive the nav's active state and per-page CTA rules (§7.2). */
 export type PageKey =
   | 'home'
-  | 'pricing'
   | 'clinics'
   | 'coaching-institutes'
   | 'whatsapp-automation'
