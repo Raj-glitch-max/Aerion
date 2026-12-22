@@ -150,7 +150,11 @@ export function initApplyForm(form: HTMLFormElement): void {
     quiet = window.setTimeout(() => counter.setAttribute('aria-live', 'polite'), 800);
   };
   words?.addEventListener('input', recount);
-  if (words?.value) recount(); // the browser put the text back after a reload
+  // after a reload the browser may put the text and the file back
+  addEventListener('pageshow', () => {
+    recount();
+    if (file.files?.length) reading = choose();
+  });
 
   // A message that appears on blur moves the button, and the tap that caused the blur would miss
   // it. Submit checks every field anyway. On a touch screen the blur comes after pointerup.
