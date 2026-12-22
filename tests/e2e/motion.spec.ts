@@ -12,6 +12,7 @@ const PAGES = [
   '/free-audit',
   '/about',
   '/careers',
+  '/careers/open-application',
   '/contact',
   '/404',
   '/privacy',

@@ -47,3 +47,145 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* a role's page and the open application */
+.car-page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 88px);
+  padding-block: clamp(48px, 6vw, 88px);
+}
+.car-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.car-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.car-h1 {
+  max-width: 16ch;
+  overflow-wrap: break-word;
+}
+.car-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  margin: 0;
+}
+.car-facts dt,
+.car-card dt {
+  color: var(--ink-2);
+}
+.car-facts dt {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.car-facts dd {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.car-body {
+  align-items: start;
+}
+/* the card comes first in the page, where a phone shows it, and sits on the right from 901px */
+.car-card {
+  grid-column: 9 / 13;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  border: 1px solid var(--line);
+}
+.car-card dl {
+  margin: 0;
+}
+.car-card dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.car-card dl > div:first-child {
+  padding-top: 0;
+}
+.car-card dd {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.car-text {
+  grid-column: 1 / 9;
+  grid-row: 1;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+/* the size of .h3: the page keeps one H1, and a role's own headings come from Markdown */
+.car-text h2 {
+  margin: 48px 0 16px;
+  font-size: clamp(24px, 2.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.car-text h2:first-child {
+  margin-top: 0;
+}
+.car-text p {
+  margin: 0 0 16px;
+}
+.car-text ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+.car-text li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+.car-text li::marker {
+  color: var(--ink-3);
+}
+.car-text strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.car-text a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .car-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .car-card,
+  .car-text {
+    grid-row: auto;
+  }
+  .car-card {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  /* the same facts are right above, under the H1 (D-135) */
+  .car-card dl {
+    display: none;
+  }
+}

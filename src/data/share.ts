@@ -78,6 +78,12 @@ export const SHARES: Share[] = [
     label: careers.hero.eyebrow,
     headline: parts(careers.hero),
   },
+  {
+    slug: 'careers-open-application',
+    path: `/careers/${careers.openApplication.slug}`,
+    label: careers.hero.eyebrow,
+    headline: { a: careers.openApplication.title, acc: '', b: '' },
+  },
   { slug: 'contact', path: '/contact', label: label('/contact'), headline: parts(contact.hero) },
   {
     slug: 'free-audit',

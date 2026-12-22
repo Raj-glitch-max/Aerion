@@ -1,0 +1,80 @@
+---
+/**
+ * Release 2 §3.3: the page of one role, and of the open application, which is the same page without
+ * facts. No `.sec` here: the paper-to-night scrub (§8.9) starts while the end of the page is still
+ * being read, and that is a form.
+ */
+import Base from '../../layouts/Base.astro';
+import Button from '../ui/Button.astro';
+import type { Share } from '../../data/share';
+import careers from '@content/careers.json' with { type: 'json' };
+import '../../styles/careers.css';
+
+interface Props {
+  /** the last part of the page address */
+  slug: string;
+  title: string;
+  description: string;
+  summary: string;
+  /** a role's team, type, location and so on; the open application has none */
+  facts?: { label: string; value: string }[];
+  share?: Share;
+}
+const { slug, title, description, summary, facts = [], share } = Astro.props;
+const { role } = careers;
+const isRole = facts.length > 0;
+/** the list row on /careers has the same key, so the title moves between the two pages */
+const frame = isRole ? `role:${slug}` : undefined;
+---
+
+<Base page="careers" title={`${title} — AERION`} description={description} share={share}>
+  <div class="w car-page">
+    <header class="car-page-head" data-hero>
+      <a class="ln car-back" href="/careers" data-vt-key={frame}>
+        <span aria-hidden="true">←</span> {role.back}
+      </a>
+      <h1 class="d1 car-h1" data-vt-frame={frame}>
+        {title}
+      </h1>
+      {isRole ? (
+        <dl class="mono car-facts">
+          {facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p class="lead">{summary}</p>
+      )}
+    </header>
+
+    {isRole && (
+      <div class="g12 car-body">
+        <div class="car-card" data-reveal="item">
+          <dl>
+            {facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button href="#apply" block>
+            {role.applyCta}
+          </Button>
+        </div>
+        <div class="car-text">
+          <h2>{role.headings.about}</h2>
+          <p>{summary}</p>
+          <slot />
+        </div>
+      </div>
+    )}
+
+    <a class="ln car-back" href="/careers" data-vt-key={frame}>
+      <span aria-hidden="true">←</span> {role.back}
+    </a>
+  </div>
+</Base>

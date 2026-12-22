@@ -22,6 +22,7 @@ export const PAGES = [
   '/free-audit',
   '/about',
   '/careers',
+  '/careers/open-application',
   '/contact',
   '/privacy',
   '/terms',
