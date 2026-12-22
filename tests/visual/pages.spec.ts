@@ -13,6 +13,12 @@ test.describe.configure({ mode: 'parallel' });
 for (const path of PAGES) {
   test(`${path}`, async ({ page }) => {
     test.setTimeout(90_000);
+    // phones use the accent font only when it arrives at once; here it must not depend on luck
+    await page.route('**/*.css', async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text()).replaceAll('font-display:optional', 'font-display:block');
+      await route.fulfill({ response, body: css });
+    });
     await page.goto(path, { waitUntil: 'networkidle' });
     // every image loads now, not when a lazy threshold is crossed
     await page.evaluate(async () => {
