@@ -10,6 +10,7 @@ import DayChip from '../../mock/DayChip.astro';
 import Ticked from '../../mock/Ticked.astro';
 import Icon from '../../ui/Icon.astro';
 import { HERO } from './data';
+const h = HERO.h1;
 const c = HERO.chat;
 const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c.slots.join(', ')} / ${c.pick} / ${c.booked} ${c.bookedRest}`;
 ---
@@ -26,9 +27,8 @@ const label = `Illustrative WhatsApp chat at 11:04 pm: ${c.ask} / ${c.offer} ${c
 >
   <div class="wa-hero-text">
     <p class="eb">{HERO.eyebrow}</p>
-    <h1 class="d1" id="wa-h1" data-split>
-      Your WhatsApp, <span class="sr">answering</span> at <span class="nw">11 pm.</span>
-    </h1>
+    <!-- prettier-ignore -->
+    <h1 class="d1" id="wa-h1" data-split>{h.a}<span class="sr">{h.acc}</span>{h.b}<span class="nw">{h.keep}</span></h1>
     <p class="lead">{HERO.lead}</p>
     <div class="wa-btns">
       <a href="#demo" class="btn" data-magnetic>

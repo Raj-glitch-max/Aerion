@@ -4,6 +4,8 @@
  */
 export const HERO = {
   eyebrow: 'WhatsApp automation · for local business',
+  /** the H1: text, the serif accent, more text, then `keep`, which never breaks across lines */
+  h1: { a: 'Your WhatsApp, ', acc: 'answering', b: ' at ', keep: '11 pm.' },
   lead: 'An assistant that answers questions, books appointments, sends reminders and asks for reviews, and hands over to your staff when a human is needed.',
   micro: 'Works with your existing number · Hands over to a human anytime',
   chat: {
