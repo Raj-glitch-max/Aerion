@@ -102,15 +102,15 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
         { '@type': 'Person', name: 'Raj' },
       ],
     });
+    // Release 2 §4.4: one business entity, and nothing it cannot back
+    expect(
+      h.ld.filter((x) => /Organization|Service|Business/.test(String(x['@type']))),
+      p,
+    ).toHaveLength(1);
     const all = JSON.stringify(h.ld);
     expect(all).not.toMatch(
-      /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|Pune/,
+      /legalName|Pvt|LLP|"Review"|AggregateRating|telephone|address|openingHours|sameAs|priceRange|Offer|Pune/,
     );
-  }
-  for (const p of ['/', '/clinics', '/coaching-institutes']) {
-    const s = (await head(request, p)).ld.find((x) => x['@type'] === 'ProfessionalService');
-    expect(s, p).toMatchObject({ areaServed: { '@type': 'Country', name: 'India' } });
-    expect(s, p).not.toHaveProperty('priceRange');
   }
 });
 

@@ -25,20 +25,6 @@ export const organizationLd = (): Ld => ({
   areaServed,
 });
 
-/** Home and verticals (§18): no address, telephone or opening hours (FA §5). */
-export const professionalServiceLd = (path: string): Ld => ({
-  '@context': ctx,
-  '@type': 'ProfessionalService',
-  '@id': `${SITE_URL}/#service`,
-  name: 'AERION',
-  url: abs(path),
-  image: `${SITE_URL}/og/home.png`,
-  parentOrganization: { '@id': `${SITE_URL}/#org` },
-  founder,
-  email: EMAIL,
-  areaServed,
-});
-
 /** About (§18): one Person per founder, name and job title from content/founders.json */
 export const foundersLd = (): Ld[] =>
   founders.founders.map((f) => ({
