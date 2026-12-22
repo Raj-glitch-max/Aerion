@@ -318,7 +318,7 @@ test.describe('toast and consent (§7.20, §7.21)', () => {
     await page.goto(KS);
     await expect(page.locator('#toasts')).toHaveAttribute('role', 'status');
     await page.locator('#toast-demo').click();
-    await expect(page.locator('.toast')).toHaveText('Quote copied');
+    await expect(page.locator('.toast')).toHaveText('Email copied');
     await expect(page.locator('.toast')).toHaveCount(0, { timeout: 6000 });
   });
 

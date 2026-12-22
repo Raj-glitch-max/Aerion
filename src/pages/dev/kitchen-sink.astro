@@ -800,7 +800,7 @@ const tabs = home.TABS;
     e.preventDefault();
     toast('Form is valid (demo, nothing sent).');
   });
-  document.getElementById('toast-demo')?.addEventListener('click', () => toast('Quote copied'));
+  document.getElementById('toast-demo')?.addEventListener('click', () => toast('Email copied'));
   document.getElementById('consent-demo')?.addEventListener('click', () => {
     const bar = document.querySelector<HTMLElement>('[data-consent]');
     if (bar) bar.hidden = false;
