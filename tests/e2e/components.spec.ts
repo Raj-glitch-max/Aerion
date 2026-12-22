@@ -24,6 +24,28 @@ test.describe('nav (§7.2)', () => {
     await expect(nav).not.toHaveClass(/hide/);
   });
 
+  test('five links keep clear of the logo and the button at every desktop width', async ({
+    page,
+  }) => {
+    desktopOnly();
+    await page.goto('/careers');
+    for (const width of [901, 960, 1023, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 700 });
+      const gap = await page.evaluate(() => {
+        // a missing element gives NaN, which no comparison passes
+        const box = (e?: Element | null) => e?.getBoundingClientRect() ?? new DOMRect(NaN);
+        const links = [...document.querySelectorAll('.nav-c .nav-l')];
+        return {
+          links: box(links[1]).left - box(links[0]).right,
+          logo: box(links[0]).left - box(document.querySelector('.lockup-word')).right,
+          button: box(document.querySelector('.nav-r .btn')).left - box(links.at(-1)).right,
+        };
+      });
+      expect(gap.button, `button at ${width}`).toBeGreaterThanOrEqual(gap.links);
+      expect(gap.logo, `logo at ${width}`).toBeGreaterThanOrEqual(gap.links);
+    }
+  });
+
   test('mega panel by keyboard: ArrowDown opens, arrows move, Esc returns focus', async ({
     page,
   }) => {
