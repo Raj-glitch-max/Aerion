@@ -28,9 +28,18 @@ const contact = async (page: Page) => {
   await page.check('form[data-contact-form] [name="consent"]');
 };
 
+const application = async (page: Page) => {
+  await page.fill('form[data-apply-form] [name="name"]', 'Asha Rao');
+  await page.fill('form[data-apply-form] [name="email"]', 'asha@example.com');
+  await page.fill('form[data-apply-form] [name="link"]', 'https://github.com/asha');
+  await page.fill('form[data-apply-form] [name="message"]', 'I would like to build. '.repeat(3));
+  await page.check('form[data-apply-form] [name="consent"]');
+};
+
 for (const [path, api, fill] of [
   ['/free-audit', '/api/audit', audit],
   ['/contact', '/api/contact', contact],
+  ['/careers/open-application', '/api/careers/apply', application],
 ] as const) {
   test(`${path}: a failed send is retried with a new token`, async ({ page, baseURL }) => {
     const tokens: string[] = [];
