@@ -13,15 +13,19 @@ test.describe.configure({ mode: 'parallel' });
 for (const path of PAGES) {
   test(`${path}`, async ({ page }) => {
     test.setTimeout(90_000);
-    // phones use the accent font only when it arrives at once; here it must not depend on luck
-    await page.route('**/*.css', async (route) => {
-      const response = await route.fetch();
-      const css = (await response.text()).replaceAll('font-display:optional', 'font-display:block');
-      await route.fulfill({ response, body: css });
-    });
     await page.goto(path, { waitUntil: 'networkidle' });
     // every image loads now, not when a lazy threshold is crossed
     await page.evaluate(async () => {
+      // phones use the accent font only when it arrives at once; here it must not depend on luck
+      const rules = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .flatMap((rule) => (rule instanceof CSSMediaRule ? [...rule.cssRules] : [rule]));
+      const always = document.createElement('style');
+      always.textContent = rules
+        .filter((rule) => rule instanceof CSSFontFaceRule)
+        .map((rule) => rule.cssText.replace(/font-display:\s*optional/, 'font-display: block'))
+        .join('\n');
+      document.head.append(always);
       document
         .querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
         .forEach((i) => (i.loading = 'eager'));
