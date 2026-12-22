@@ -9,7 +9,6 @@
 import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
-// a named JSON import: only the address is bundled, not the whole site.json
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
