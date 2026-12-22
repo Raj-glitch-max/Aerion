@@ -6,9 +6,9 @@ const PAGES = ['/', '/clinics', '/whatsapp-automation', '/free-audit'];
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: 'node scripts/serve.mjs 4322',
+      startServerCommand: 'node scripts/serve.mjs 4323',
       startServerReadyPattern: 'serving',
-      url: PAGES.map((p) => `http://localhost:4322${p}`),
+      url: PAGES.map((p) => `http://localhost:4323${p}`),
       numberOfRuns: 3,
       settings: {
         ...(desktop ? { preset: 'desktop' } : {}),
