@@ -178,8 +178,10 @@ test('llms.txt, manifest and icons', async ({ request }) => {
   const t = await llms.text();
   expect(t).toMatch(/^# AERION\n\n> /);
   expect(t).not.toMatch(/₹|pricing|package/i);
-  for (const s of ['across India', '/free-audit', '/contact', 'careers.aerion@gmail.com'])
-    expect(t).toContain(s);
+  for (const s of ['across India', '/free-audit', '/contact']) expect(t).toContain(s);
+  // Release 2 §4.3: the business email only once it exists
+  if (contactEmail) expect(t).toContain(`- Email: ${contactEmail}`);
+  else expect(t).not.toContain('- Email:');
   // a bracket only as a Markdown link label, never a placeholder
   expect(t.replace(/\[[^\]]+\]\(http[^)]+\)/g, '')).not.toMatch(/Pune|Maharashtra|wa\.me|\+91|\[/);
   // Release 2 §4.3: the manifest names the site, opens in the browser and lists two icons

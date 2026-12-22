@@ -1,7 +1,7 @@
 /**
  * Release 2 §4.4 /llms.txt, built from the content the pages render: what AERION does, who it is
  * for, the pages with absolute URLs, how to start, and the sign-off. No prices, packages or day
- * counts. Contact is the forms and the email only.
+ * counts. Contact is the forms, and the business email once it is set (Release 2 §5.1).
  */
 import type { APIRoute } from 'astro';
 import about from '@content/about.json' with { type: 'json' };
@@ -11,7 +11,8 @@ import { HERO as WA } from '../components/sections/wa/data';
 import { FOOTER_COLS, menuLabel } from '../data/site';
 import { V, VERTICAL_PAGES } from '../data/verticals';
 import { WORK_HERO } from '../data/work';
-import { AREA_SERVED, EMAIL, SIGNOFF, SITE, STATUS_LINE, abs } from '../lib/site';
+import { contactEmail } from '../lib/emails';
+import { AREA_SERVED, SIGNOFF, SITE, STATUS_LINE, abs } from '../lib/site';
 
 const link = (href: string, label = menuLabel(href), note = '') =>
   `- [${label}](${abs(href)})${note ? `: ${note}` : ''}`;
@@ -45,8 +46,8 @@ export const GET: APIRoute = () => {
     [
       '## How to start',
       link('/free-audit', undefined, audit.COPY.lead),
-      link('/contact', contactForm, contact.hero.lead),
-      `- Email: ${EMAIL}`,
+      link('/contact', contactForm, contactEmail ? contact.hero.lead : contact.hero.leadForm),
+      ...(contactEmail ? [`- Email: ${contactEmail}`] : []),
     ].join('\n'),
     SIGNOFF,
   ].join('\n\n');
