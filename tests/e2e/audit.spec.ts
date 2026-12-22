@@ -138,10 +138,11 @@ test('the sample mark reads whole across the report', async ({ page }) => {
       const card = text.closest('.rm')?.getBoundingClientRect();
       const toScreen = text.getScreenCTM();
       if (!card || !toScreen) throw new Error('the mark is not on the page');
-      const { x, width: long } = text.getBBox();
+      const from = text.getStartPositionOfChar(0).x;
+      const to = text.getEndPositionOfChar('SAMPLE'.length - 1).x;
       // the line the letters stand on and the line their tops reach
       return [124, 38]
-        .flatMap((y) => [x, x + long].map((at) => new DOMPoint(at, y).matrixTransform(toScreen)))
+        .flatMap((y) => [from, to].map((x) => new DOMPoint(x, y).matrixTransform(toScreen)))
         .filter((p) => p.x < card.left || p.x > card.right).length;
     });
     expect(cut, `corners outside the card at ${width}px`).toBe(0);
