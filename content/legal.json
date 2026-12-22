@@ -31,6 +31,12 @@
               "body": [
                 "When we set up a WhatsApp assistant for a client, we handle booking details (a name, a phone number and an appointment time) on that client's behalf. The client decides what is collected and why. We don't store medical records."
               ]
+            },
+            {
+              "t": "From job applicants",
+              "body": [
+                "If you apply for a role, we collect your name, email address, a link to your work, the note you write and, if you choose to upload one, your resume. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask."
+              ]
             }
           ]
         },
@@ -61,7 +67,7 @@
         {
           "t": "Your rights",
           "body": [
-            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. Email {legalEmail} and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
+            "You can ask to see the details we hold about you, correct them, or have them erased, and you can raise a complaint with us. This includes applications and uploaded resumes. Email {legalEmail} and tell us what you'd like. If you are not satisfied with our response, you may approach the Data Protection Board of India where the law allows."
           ]
         },
         {
