@@ -9,9 +9,9 @@ import { test, expect } from '@playwright/test';
 test.describe('desktop structure', () => {
   test.skip(({ isMobile }) => isMobile, '≥901px structure');
 
-  test('five nav items, five mega compartments, four Home 06 options', async ({ page }) => {
+  test('four nav items, five mega compartments, four Home 06 options', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.nav .nav-l')).toHaveCount(5);
+    await expect(page.locator('.nav .nav-l')).toHaveCount(4);
     await expect(page.locator('[data-mega] .mega-item')).toHaveCount(5);
     await expect(page.locator('[data-who] [role=tab]')).toHaveCount(4);
   });

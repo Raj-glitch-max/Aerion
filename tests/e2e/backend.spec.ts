@@ -289,7 +289,7 @@ test.describe('worker routes (§17)', () => {
     const get = await worker.fetch(new Request('https://aerion.example/api/audit'), h.env, h.ctx);
     expect(get.status).toBe(405);
     const page = await worker.fetch(
-      new Request('https://aerion.example/pricing'),
+      new Request('https://aerion.example/about'),
       {
         ASSETS: { fetch: async () => new Response('page') },
       },
@@ -356,7 +356,7 @@ test.describe('site forms (§17.1)', () => {
       sent.push(r.request().postData() ?? '');
       return r.fulfill({ status: 204 });
     });
-    await page.goto('/pricing');
+    await page.goto('/about');
     await page
       .locator('[data-event="email_click"]')
       .first()
@@ -368,7 +368,7 @@ test.describe('site forms (§17.1)', () => {
     // Playwright cannot read a sendBeacon body in WebKit; the request itself is the check there
     if (browserName === 'webkit') return;
     const body = JSON.parse(sent[0] ?? '{}');
-    expect(body).toMatchObject({ name: 'email_click', path: '/pricing' });
+    expect(body).toMatchObject({ name: 'email_click', path: '/about' });
   });
 });
 

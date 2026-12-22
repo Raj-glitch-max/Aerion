@@ -73,7 +73,7 @@ test.describe('homepage structure', () => {
     // hero and demo buttons (FA §4)
     await expect(page.locator('.h-btns').first().locator('a')).toHaveText([
       /Get a free audit/,
-      'See pricing',
+      'See how it works',
     ]);
     const body = await page.locator('body').innerText();
     expect(body).not.toMatch(/Pvt\.? Ltd|LLP|Chat on WhatsApp|Book a call/);

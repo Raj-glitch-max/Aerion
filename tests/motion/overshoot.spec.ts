@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 import { sample } from './helpers';
 
 test('a button press and release never scales above 1', async ({ page }) => {
-  await page.goto('/about');
+  await page.goto('/work');
   const btn = page.locator('main .btn').first();
   await btn.scrollIntoViewIfNeeded();
   // keep the page: only the press is under test

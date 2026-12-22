@@ -66,7 +66,7 @@ for (const { path, key, page: pageKey } of PAGES) {
       await expect(page.locator('.v-proj-h')).toHaveText(v.proj.title);
       await expect(page.locator('.am-label')).toHaveText(v.beaconLabel);
       await expect(page.locator('.am')).toHaveAttribute('aria-hidden', 'true');
-      await expect(page.locator('a[href="/pricing"]', { hasText: 'Full pricing' })).toHaveCount(1);
+      await expect(page.locator('a[href="/pricing"]')).toHaveCount(0);
     });
 
     test('language switch re-renders the hero and sets lang, without a reload (§4.4, §14.1)', async ({

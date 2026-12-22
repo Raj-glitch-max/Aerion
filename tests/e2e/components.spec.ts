@@ -99,7 +99,6 @@ test.describe('mobile menu (§7.3)', () => {
       'Clinics',
       'Coaching institutes',
       'WhatsApp automation',
-      'Pricing',
       'Work',
       'Free audit',
       'About',
