@@ -357,8 +357,9 @@ test.describe('site forms (§17.1)', () => {
       return r.fulfill({ status: 204 });
     });
     await page.goto('/about');
+    // the free-audit link is on every page; email links only once the business email is set
     await page
-      .locator('[data-event="email_click"]')
+      .locator('[data-event="cta_audit_click"]')
       .first()
       .evaluate((a) => {
         a.addEventListener('click', (e) => e.preventDefault(), { once: true });
@@ -368,7 +369,7 @@ test.describe('site forms (§17.1)', () => {
     // Playwright cannot read a sendBeacon body in WebKit; the request itself is the check there
     if (browserName === 'webkit') return;
     const body = JSON.parse(sent[0] ?? '{}');
-    expect(body).toMatchObject({ name: 'email_click', path: '/about' });
+    expect(body).toMatchObject({ name: 'cta_audit_click', path: '/about' });
   });
 });
 
