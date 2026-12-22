@@ -76,12 +76,9 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
       const w = `${btn.getBoundingClientRect().width}px`;
       btn.dataset['w'] = w;
       btn.style.width = w;
-      void animate(label, [{ opacity: 1 }, { opacity: 0 }], {
-        duration: 120,
-        easing: EASE_OUT,
-        fill: 'forwards',
-      });
+      void animate(label, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: EASE_OUT });
       btn.classList.add('is-busy');
+      // the style keeps it hidden, so morphBack can undo it; a filled animation would stay
       label.style.opacity = '0';
       void animate(
         btn,

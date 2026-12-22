@@ -1,9 +1,10 @@
 ---
 /** §12.1 Hero (§9.13 layout). ≥768px: the poster (same pixels as the first live frame, §9.12)
  *  with HTML labels; ≥1024px on capable devices the live canvas mounts over it (motion/hero.ts).
- *  <768px: the isometric SVG (§10.1). */
+ *  <768px: the isometric SVG (§10.1). The button pauses whatever moves (motion/heroLife.ts). */
 import Section from '../../layout/Section.astro';
 import Button from '../../ui/Button.astro';
+import IconSwap from '../../ui/IconSwap.astro';
 import IsoMaquette from '../../maquette/IsoMaquette.astro';
 import poster from '../../../data/poster-labels.json';
 import home from '@content/home.json';
@@ -76,13 +77,24 @@ const ARIA =
       </picture>
       {poster.labels.map((l, k) => (
         <span
-          class:list={['maq-label', (l.side === 'left' || l.x > 75) && 'is-left']}
-          style={`left:${l.x}%;top:${l.y}%;--d:${(0.4 + k * 2 * 0.45).toFixed(2)}s`}
+          class="maq-label"
+          style={`left:${l.x}%;top:${l.y}%;--d:${(0.4 + l.beacon * 0.45).toFixed(2)}s`}
+          data-tag={k}
         >
+          <i class="maq-wave" data-wave={k} />
           <span>{l.text}</span>
         </span>
       ))}
     </div>
     <span class="coords h-coords">ILLUSTRATIVE VIEW</span>
   </div>
+  <button
+    type="button"
+    class="ib h-hero-pause"
+    aria-label="Pause the animation"
+    data-hero-pause
+    hidden
+  >
+    <IconSwap a="pause" b="play" />
+  </button>
 </Section>

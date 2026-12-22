@@ -206,6 +206,49 @@ test('hero labels on phones stay apart, on screen and next to their beacons', as
   }
 });
 
+// D-154: phones and tablets show a drawing or a picture; its beacons light up one after another
+test('the hero lights up its labels in turn, and its button stops it', async ({ page }) => {
+  // the desktop project looks at the tablet's still picture; hero3d.spec.ts at the live scene
+  if (test.info().project.name === 'desktop')
+    await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/');
+  const button = page.locator('[data-hero-pause]');
+  await button.scrollIntoViewIfNeeded();
+  const lit = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.is-lit')]
+        .filter((e) => e.checkVisibility())
+        .map((e) => e.textContent?.trim().split(' ')[0])
+        .join(),
+    );
+  for (const name of ['CLINIC', 'COACHING', 'PHYSIO'])
+    await expect.poll(lit, { timeout: 12_000, intervals: [100] }).toBe(name);
+
+  await expect(button).toHaveAccessibleName('Pause the animation');
+  await button.click();
+  await expect(button).toHaveAccessibleName('Play the animation');
+  expect(await lit()).toBe('');
+  // longer than one beacon takes to follow another
+  await page.waitForTimeout(3000);
+  expect(await lit()).toBe('');
+  await button.click();
+  await expect(button).toHaveAccessibleName('Pause the animation');
+  await expect.poll(lit, { timeout: 5000, intervals: [100] }).not.toBe('');
+});
+
+test('without JavaScript or motion the hero stands still and shows no button', async ({
+  browser,
+}) => {
+  for (const options of [{ javaScriptEnabled: false }, { reducedMotion: 'reduce' as const }]) {
+    const ctx = await browser.newContext(options);
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('.h-hero-host')).toBeVisible();
+    await expect(page.locator('[data-hero-pause]')).toBeHidden();
+    await ctx.close();
+  }
+});
+
 test('the promises keep their distance from the row of businesses (§12.2)', async ({ page }) => {
   await page.goto('/');
   const gap = await page.evaluate(() => {
@@ -227,6 +270,21 @@ test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({
     'srcset',
     /1024w.*1600w/,
   );
+});
+
+test('without a graphics card the picture stays and the 3D code never loads (D-154)', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'desktop', 'this browser draws WebGL in software');
+  const scripts: string[] = [];
+  page.on('request', (r) => r.resourceType() === 'script' && scripts.push(r.url()));
+  await page.goto('/');
+  await page.waitForFunction(() => '__hero' in window);
+  await page.waitForTimeout(2500);
+  await expect(page.locator('.maq')).toHaveAttribute('data-mode', 'poster');
+  await expect(page.locator('.maq canvas')).toHaveCount(0);
+  await expect(page.locator('.maq-poster img')).toBeVisible();
+  expect(scripts.some((u) => u.includes('maquette'))).toBe(false);
 });
 
 test('phones get the SVG and never download the poster (§10.1)', async ({ page }, info) => {

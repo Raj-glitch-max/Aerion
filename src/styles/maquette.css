@@ -65,6 +65,10 @@
   font: 500 11px/1 var(--f-mono);
   letter-spacing: 0.06em;
   white-space: nowrap;
+  transition: border-color 280ms var(--ease-out);
+}
+.mq-label.is-lit {
+  border-color: var(--signal);
 }
 .mq-label.is-left {
   translate: -100% 0;
@@ -275,6 +279,16 @@ html.motion .mq-label {
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* the wave a labelled beacon sends out when its turn comes (motion/heroLife.ts) */
+.bcn-wave {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  visibility: hidden;
   transform-box: fill-box;
   transform-origin: center;
 }
