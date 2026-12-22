@@ -1,6 +1,4 @@
 {
-  "RATE": 0.115,
-  "inr": "[fn] (n, d) => \"₹\" + n.toLocaleString(\"en-IN\", { minimumFractionDigits: d, maximumFractionDigits: d })",
   "USES": [
     {
       "icon": "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
@@ -176,13 +174,5 @@
       "What does it cost to run?",
       "Setup is a one-time fixed price. Meta charges per message, around 12 paise plus GST per reminder at the current India rate."
     ]
-  ],
-  "META": {
-    "utilityInr": 0.115,
-    "gstPercent": 18,
-    "checked": "December 2026",
-    "sourceLabel": "Meta: WhatsApp Business Platform pricing",
-    "sourceUrl": "https://developers.facebook.com/docs/whatsapp/pricing",
-    "note": "Rate per delivered utility message in India, before GST. Meta sets and can change it."
-  }
+  ]
 }

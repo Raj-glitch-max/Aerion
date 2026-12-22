@@ -1,0 +1,35 @@
+---
+/**
+ * Release 2 §2.5 What Meta charges, split 4/8: the heading and lead left, three short paragraphs
+ * right, plain text. No rate and no calculator: Meta sets its prices and changes them.
+ */
+import Section from '../../layout/Section.astro';
+import { META } from './data';
+---
+
+<Section id="meta" n={5} total={9} label="WHAT META CHARGES" class="wa-meta" labelledby="meta-h">
+  <div class="wa-meta-l">
+    <h2 class="h2" id="meta-h" data-split>
+      What Meta <span class="sr">charges</span>.
+    </h2>
+    <p class="lead" data-reveal="lead">
+      {META.lead}
+    </p>
+  </div>
+  <div class="wa-meta-r">
+    {META.paras.map((p) => (
+      <p class="t20" data-reveal="row">
+        {p}
+      </p>
+    ))}
+    <a
+      class="ln wa-meta-link"
+      href={META.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-reveal="cta"
+    >
+      Meta's current rates →<span class="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  </div>
+</Section>

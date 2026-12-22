@@ -11,7 +11,6 @@ export const EMAIL_HREF = `mailto:${site.email}`;
 export const AREA_SERVED = site.areaServed;
 export const STATUS_LINE = site.statusLine;
 export const SIGNOFF = site.signoff;
-export const META_RATE = site.metaRate;
 export const DPDP = site.dpdp;
 export const copyright = (year = new Date().getFullYear()) =>
   site.footer.copyright.replace('{year}', String(year));

@@ -123,13 +123,5 @@
     "line": "Designed for DPDP readiness ahead of May 2027.",
     "sourceLabel": "DPDP Rules, 2025 (PIB)",
     "sourceUrl": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf"
-  },
-  "metaRate": {
-    "utilityInr": 0.115,
-    "gstPercent": 18,
-    "checked": "December 2026",
-    "sourceLabel": "Meta: WhatsApp Business Platform pricing",
-    "sourceUrl": "https://developers.facebook.com/docs/whatsapp/pricing",
-    "note": "Rate per delivered utility message in India, before GST. Meta sets and can change it."
   }
 }
