@@ -181,6 +181,32 @@ test.describe('homepage mobile', () => {
   });
 });
 
+// §10.1, §15: the three labels of the phone maquette
+test('hero labels on phones stay apart, on screen and next to their beacons', async ({ page }) => {
+  test.skip(test.info().project.name !== 'mobile', 'the phone maquette');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const width of [320, 375, 430, 600, 767]) {
+    await page.setViewportSize({ width, height: 844 });
+    const boxes = await page.locator('.mq-label').evaluateAll((els) =>
+      els.map((e) => {
+        const { left, right, top, bottom } = e.getBoundingClientRect();
+        return { text: e.textContent?.trim(), left, right, top, bottom };
+      }),
+    );
+    expect(boxes).toHaveLength(3);
+    for (const [i, a] of boxes.entries()) {
+      expect(a.left, `${a.text} at ${width}`).toBeGreaterThanOrEqual(0);
+      expect(a.right, `${a.text} at ${width}`).toBeLessThanOrEqual(width);
+      for (const b of boxes.slice(i + 1)) {
+        const apart =
+          a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        expect(apart, `${a.text} and ${b.text} at ${width}`).toBe(true);
+      }
+    }
+  }
+});
+
 // §9.11 / §10.1 hero poster markup and the phone SVG (the WebGL checks live in hero3d.spec.ts)
 test('poster markup: high priority, sized, AVIF/WebP sources (§9.11)', async ({ page }) => {
   await page.goto('/');

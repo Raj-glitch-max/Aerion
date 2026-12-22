@@ -56,6 +56,8 @@
 }
 .mq-label {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
   padding: 6px 8px;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -67,13 +69,19 @@
 .mq-label.is-left {
   translate: -100% 0;
 }
-/* Below 768px the maquette spans the screen: far-right labels hang left so none is cut off. */
+/* Below 768px the maquette spans the screen: far-right labels hang left so none is cut off, and
+   the label of the beacon at the right edge sits above it, clear of the other two. */
 @media (max-width: 767px) {
   .mq-label {
     padding: 4px 6px;
     font-size: 9px;
   }
   .mq-label.is-far {
+    translate: -100% 0;
+  }
+  .mq-label.is-above {
+    left: 98%;
+    top: calc(var(--y) - 8%);
     translate: -100% 0;
   }
 }

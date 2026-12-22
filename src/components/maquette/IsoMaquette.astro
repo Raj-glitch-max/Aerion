@@ -15,6 +15,8 @@ const { labels = true, uid = 'iso', class: cls } = Astro.props;
 const v = iso();
 const f = (n: number) => n.toFixed(1);
 const delay = (n: number) => `${(0.4 + n * 0.45).toFixed(2)}s`;
+/** the beacon a label belongs to stands near the right edge */
+const atEdge = (beacon: number) => (v.beacons[beacon]?.x ?? 0) > 500;
 ---
 
 <div class:list={['mq-iso', cls]}>
@@ -73,9 +75,9 @@ const delay = (n: number) => `${(0.4 + n * 0.45).toFixed(2)}s`;
         class:list={[
           'mq-label',
           l.side === 'left' && 'is-left',
-          l.side !== 'left' && l.left > 55 && 'is-far',
+          l.side !== 'left' && l.left > 55 && (atEdge(l.beacon) ? 'is-above' : 'is-far'),
         ]}
-        style={`left:${l.left.toFixed(1)}%;top:${l.top.toFixed(1)}%;--d:${delay(l.beacon)}`}
+        style={`--x:${l.left.toFixed(1)}%;--y:${l.top.toFixed(1)}%;--d:${delay(l.beacon)}`}
       >
         {l.text}
       </span>
