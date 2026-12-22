@@ -88,29 +88,25 @@ export const FOUNDERS = founders.founders;
 export const FOUNDER_SPLIT = founders.split;
 
 /** §7.17 / §12.8 / §14.5 the four steps, shared by home 08 and /about 04. */
-export const HOW_STEPS = [
+export const HOW_STEPS: { n: string; when?: string; title: string; body: string }[] = [
   {
     n: '01',
-    when: 'DAY 0',
-    title: 'Free audit',
-    body: 'We check your Google profile, website and WhatsApp setup and send a one-page report.',
+    title: 'Audit',
+    body: 'We check your Google profile, website and WhatsApp setup and email you a one-page report within 24 hours.',
   },
   {
     n: '02',
-    when: 'WITHIN 24 HOURS',
-    title: 'Fixed quote',
-    body: 'One price, written scope, no hidden extras. 50% to start.',
+    title: 'Proposal',
+    body: 'We talk through what you need, then send a written proposal with scope, timeline and fees. Nothing starts until you agree to it.',
   },
   {
     n: '03',
-    when: 'DAY 1–7',
-    title: 'Live in 7 days',
-    body: 'We build, you review once, we launch. The balance is due on launch.',
+    title: 'Build',
+    body: 'We build it, you review it once, and we launch when you approve.',
   },
   {
     n: '04',
-    when: 'EVERY MONTH',
-    title: 'Care',
-    body: 'Updates, backups, reminders running, and a one-page report.',
+    title: 'Support',
+    body: 'After launch we can keep it running: updates, backups, checks on the reminders and a short monthly report. What this covers is agreed in your proposal.',
   },
 ];

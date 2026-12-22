@@ -2,7 +2,7 @@
 /** §7.17 Timeline: four compartments under a connecting rule with a travelling beacon.
  *  `--p` (0–1) is scrubbed in Phase 3; without motion the rule is fully drawn (`--p: 1`). */
 interface Props {
-  steps: { n: string; when: string; title: string; body: string }[];
+  steps: { n: string; when?: string; title: string; body: string }[];
   class?: string;
 }
 const { steps, class: cls } = Astro.props;
@@ -15,9 +15,7 @@ const { steps, class: cls } = Astro.props;
   <ol class="cols tl-steps" role="list">
     {steps.map((s) => (
       <li class="tl-step cp on">
-        <span class="tl-n">
-          {s.n} · {s.when}
-        </span>
+        <span class="tl-n">{s.when ? `${s.n} · ${s.when}` : s.n}</span>
         <h3 class="t20">{s.title}</h3>
         <p class="tl-body">{s.body}</p>
       </li>
