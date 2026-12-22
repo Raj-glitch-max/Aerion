@@ -28,6 +28,9 @@ export interface Env {
   RESEND_API_KEY?: string;
   NOTIFY_TO?: string;
   NOTIFY_FROM?: string;
+  /** the mail relay's web app URL and shared secret (ops/mail-relay, Release 2 §5.3) */
+  MAIL_RELAY_URL?: string;
+  MAIL_RELAY_SECRET?: string;
 }
 
 /** External calls go through this so tests can replace them. */
