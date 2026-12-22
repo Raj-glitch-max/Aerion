@@ -173,6 +173,32 @@ test.describe('desktop (live)', () => {
     expect(diff / a.length).toBeLessThan(0.005);
   });
 
+  test('a lost graphics context leaves the picture, its labels in place (§9.10)', async ({
+    page,
+  }) => {
+    await live(page);
+    await page.locator('.maq-canvas').evaluate((c: HTMLCanvasElement) => {
+      c.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+    });
+    await expect(page.locator('.maq-poster')).toHaveCSS('visibility', 'visible');
+    // on the picture each label stands at the place written in the markup
+    const off = await page.locator('.maq-label').evaluateAll((els) =>
+      els.map((e) => {
+        const l = e as HTMLElement;
+        const box = l.offsetParent?.getBoundingClientRect();
+        const r = l.getBoundingClientRect();
+        if (!box) return 999;
+        return Math.hypot(
+          r.left - box.left - (parseFloat(l.style.left) / 100) * box.width,
+          r.top - box.top - (parseFloat(l.style.top) / 100) * box.height,
+        );
+      }),
+    );
+    expect(Math.max(...off)).toBeLessThan(2);
+    // and the beacons keep lighting up
+    await expect.poll(() => page.locator('.maq-label.is-lit').count(), { timeout: 5000 }).toBe(1);
+  });
+
   test('beacons are the exact signal orange (§20.2 3)', async ({ page }) => {
     await live(page);
     const shot = await page.locator('.maq').screenshot();

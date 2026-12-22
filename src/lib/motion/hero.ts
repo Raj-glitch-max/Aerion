@@ -115,6 +115,7 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
   });
 
   let running = false;
+  let lost = false;
   const tick = (_t: number, dtMs: number) => {
     const dt = Math.min(dtMs / 1000, 0.1);
     maq.life.v += dt * pace.v;
@@ -130,7 +131,7 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
     });
   };
   const start = () => {
-    if (running) return;
+    if (running || lost) return;
     running = true;
     gsap.ticker.add(tick);
   };
@@ -215,8 +216,12 @@ async function mount(host: HTMLElement, box: HTMLElement): Promise<void> {
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     stop();
+    lost = true;
     if (poster) poster.style.visibility = '';
+    // the labels go back to their places on the picture (without entering again), where the
+    // beacons keep lighting up
     box.classList.remove('is-live');
+    labels.forEach((l) => Object.assign(l.style, { transform: '', animation: 'none' }));
     gsap.to(canvas, { opacity: 0, duration: 0.3, ease: 'aInOut' });
   });
   addEventListener(
