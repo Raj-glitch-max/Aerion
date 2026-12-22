@@ -49,7 +49,7 @@
         {
           "t": "Who we share it with",
           "body": [
-            "We use Cloudflare to host this site and to run our form endpoints and spam protection, Supabase to store form submissions in India (Mumbai), and an email service to tell us about new submissions. They process data for us. We don't sell your data or share it for advertising."
+            "We use Cloudflare to host this site and to run our form endpoints and spam protection, Supabase to store form submissions and uploaded resumes in India (Mumbai), and Google's Gmail to send us notifications about new submissions and to send you a confirmation when you apply for a role. They process data for us. We don't sell your data or share it for advertising."
           ]
         },
         {
