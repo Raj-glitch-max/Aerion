@@ -130,9 +130,33 @@
   font: 500 11px/1.2 var(--f-mono);
   letter-spacing: 0.08em;
   white-space: nowrap;
+  transition: border-color 280ms var(--ease-out);
+}
+.maq-label.is-lit > span {
+  border-color: var(--signal);
 }
 .maq-label.is-wait {
   opacity: 0;
+}
+/* the wave a beacon sends out when its turn comes: flat, like a ring on the ground */
+.maq-wave {
+  position: absolute;
+  left: -52px;
+  top: -32px;
+  width: 104px;
+  height: 64px;
+  border: 2px solid var(--signal);
+  border-radius: var(--r-circle);
+  visibility: hidden;
+}
+/* the button that pauses it all: there only while something moves by itself (WCAG 2.2.2) */
+.h-hero-pause {
+  grid-column: 12 / 13;
+  grid-row: 2;
+  place-self: end;
+  z-index: 2;
+  border-color: var(--line);
+  color: var(--ink-2);
 }
 html.motion .maq:not(.is-live) .maq-label {
   animation: bcn-label 280ms var(--ease-out) calc(var(--d) + 500ms) backwards;
@@ -1081,8 +1105,12 @@ html.motion .maq:not(.is-live) .maq-label {
   grid-row: 2;
 }
 @media (max-width: 900px) {
-  .h-hero-host {
+  .h-hero-host,
+  .h-hero-pause {
     grid-row: 3;
+  }
+  .h-hero-pause {
+    margin-bottom: 24px;
   }
 }
 .h-done:target {
