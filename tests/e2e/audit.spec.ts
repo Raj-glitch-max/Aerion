@@ -34,7 +34,9 @@ test('5 sections, headings and copy (§14.4)', async ({ page }) => {
   );
   await expect(page.locator('.fa-dl')).toContainText(fa.COPY.data.howLong);
   await expect(page.locator('.fa-dl a[href="/privacy"]')).toBeAttached();
-  await expect(page.locator(`.fa-dl a[href="mailto:${site.email}"]`)).toHaveText(site.email);
+  await expect(page.locator(`.fa-dl a[href="mailto:${site.emails.careers}"]`)).toHaveText(
+    site.emails.careers,
+  );
 });
 
 test('the form: fields, helpers, hairline compartment (§14.4)', async ({ page }) => {
@@ -100,7 +102,9 @@ for (const motion of ['reduce', 'no-preference'] as const) {
     const done = page.locator('[data-form-done]');
     await expect(done).toBeVisible({ timeout: 5000 });
     await expect(done).toContainText(fa.COPY.success);
-    await expect(done.locator(`a[href="mailto:${site.email}"]`)).toHaveText(site.email);
+    await expect(done.locator(`a[href="mailto:${site.emails.careers}"]`)).toHaveText(
+      site.emails.careers,
+    );
     await expect(done.locator('[tabindex="-1"]')).toBeFocused();
     expect(body).toContain('free-audit');
     expect(body).toContain('owner@example.com');

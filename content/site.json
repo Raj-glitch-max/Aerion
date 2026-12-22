@@ -1,7 +1,10 @@
 {
   "name": "AERION",
   "url": "https://aerion.aerion-site.workers.dev",
-  "email": "careers.aerion@gmail.com",
+  "emails": {
+    "careers": "careers.aerion@gmail.com",
+    "contact": ""
+  },
   "taglineHero": "Get found. Get booked.",
   "signoff": "Building what's next.",
   "areaServed": "Serving businesses across India. We work remotely with startups, small and medium-sized businesses and organizations throughout the country.",
@@ -108,7 +111,7 @@
       },
       {
         "h": "Contact",
-        "email": "careers.aerion@gmail.com",
+        "email": true,
         "links": [
           [
             "Contact form",

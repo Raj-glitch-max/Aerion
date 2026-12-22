@@ -25,7 +25,7 @@ test('3 sections, two routes, details: Area served and Email (FA §4)', async ({
   const dt = (await page.locator('.ct-dl dt').allTextContents()).map(norm);
   expect(dt).toEqual(contact.details.map((d) => d.label));
   await expect(page.locator('.ct-dl')).toContainText(site.areaServed);
-  await expect(page.locator('.ct-dl a')).toHaveAttribute('href', `mailto:${site.email}`);
+  await expect(page.locator('.ct-dl a')).toHaveAttribute('href', `mailto:${site.emails.careers}`);
   // nothing from V1: no WhatsApp, phone, scheduler, hours, map
   await expect(page.locator('a[href*="wa.me"], a[href^="tel:"], iframe, dialog')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/Hours|Book a|Call|WhatsApp us/);
@@ -124,14 +124,14 @@ test('copy email: icon swap, pulse, toast (MP §5.1, §5.3)', async ({
   ).toHaveCount(1);
   await expect(page.locator('.toast')).toHaveText(contact.email.copied);
   if (browserName === 'chromium')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.email);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.emails.careers);
   await expect(first).toHaveClass(/is-on/, { timeout: 3000 });
 });
 
 test('email links fire email_click with no address in the event (FA §5)', async ({ page }) => {
   await page.goto('/contact');
   const a = page.locator('.ct-addr');
-  await expect(a).toHaveAttribute('href', `mailto:${site.email}`);
+  await expect(a).toHaveAttribute('href', `mailto:${site.emails.careers}`);
   await a.evaluate((el) => el.addEventListener('click', (e) => e.preventDefault()));
   await a.click();
   const ev = await events(page);

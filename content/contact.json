@@ -38,7 +38,6 @@
   },
   "email": {
     "label": "Email",
-    "value": "careers.aerion@gmail.com",
     "hint": "Replies within one working day.",
     "copy": "Copy email",
     "copied": "Email copied"
@@ -50,7 +49,7 @@
     },
     {
       "label": "Email",
-      "value": "careers.aerion@gmail.com"
+      "value": "{email}"
     }
   ]
 }

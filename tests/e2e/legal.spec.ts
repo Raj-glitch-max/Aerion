@@ -52,7 +52,9 @@ test('eyebrow stays 12px inside .doc (§14.8)', async ({ page }) => {
 test('grievance: the email, how to raise it, no officer name (FA §3 item 10)', async ({ page }) => {
   await page.goto('/grievance');
   const doc = page.locator('.lg-doc');
-  await expect(doc.locator(`section a[href="mailto:${site.email}"]`).first()).toBeVisible();
+  await expect(
+    doc.locator(`section a[href="mailto:${site.emails.careers}"]`).first(),
+  ).toBeVisible();
   await expect(doc).toContainText('one working day');
   await expect(doc).not.toContainText(/Grievance Officer:/);
 });

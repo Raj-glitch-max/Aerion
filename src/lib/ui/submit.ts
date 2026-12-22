@@ -10,7 +10,7 @@ import { animate, reduced, EASE_OUT, EASE_INOUT } from './motion-lite';
 import { toast } from './toast';
 import { track } from '../analytics';
 // a named JSON import: only the address is bundled, not the whole site.json
-import { email } from '../../../content/site.json';
+import { emails } from '../../../content/site.json';
 import { show } from './validate';
 import { initTurnstile } from './turnstile';
 import { pulse } from '../motion/micro';
@@ -140,7 +140,7 @@ export function initSubmit(form: HTMLFormElement, opts: SubmitOpts = {}): void {
         return;
       }
       toast("Couldn't send. Please try again, or", 8000, {
-        href: `mailto:${email}`,
+        href: `mailto:${emails.careers}`,
         label: 'email us instead.',
       });
       return;

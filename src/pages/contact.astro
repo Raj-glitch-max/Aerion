@@ -164,9 +164,9 @@ const field = (n: string) => form.fields.find((f) => f.name === n);
         <div>
           <dt class="eb">{d.label}</dt>
           <dd>
-            {d.value === EMAIL ? (
+            {d.value === '{email}' ? (
               <a class="ln" href={EMAIL_HREF} data-event="email_click" data-section="contact">
-                {d.value}
+                {EMAIL}
               </a>
             ) : (
               d.value

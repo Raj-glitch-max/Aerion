@@ -5,6 +5,7 @@
 import home from '../../content/home.json';
 import site from '../../content/site.json' with { type: 'json' };
 import founders from '../../content/founders.json' with { type: 'json' };
+import { EMAIL } from '../lib/site';
 
 /** Page keys drive the nav's active state and per-page CTA rules (§7.2). */
 export type PageKey =
@@ -85,7 +86,7 @@ export const FOOTER_COLS: {
   links: { label: string; href: string }[];
 }[] = site.footer.columns.map((c) => ({
   head: c.h,
-  ...('email' in c && c.email ? { email: c.email } : {}),
+  ...('email' in c && c.email ? { email: EMAIL } : {}),
   links: c.links.map(([label, href]) => ({ label: label ?? '', href: href ?? '' })),
 }));
 

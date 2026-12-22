@@ -21,7 +21,7 @@ const BRACKET = /\[[^\]\n]{1,80}\]/;
 const CHANNEL_COPY =
   /\b((send|message|text|ping|write|reach|contact|tell)( it| this)?( to)? us (on|via|over|through) WhatsApp|WhatsApp us|chat (with us )?on WhatsApp|call us|book a (\d+-min )?call)\b/i;
 
-test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailto is the one address', () => {
+test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailto is a site address', () => {
   const bad: string[] = [];
   for (const f of builtFiles()) {
     const s = readFileSync(f, 'utf8');
@@ -29,7 +29,7 @@ test('contact channels: no wa.me, tel: or +91 anywhere in the build; every mailt
       if (re.test(s)) bad.push(`${f}: ${re}`);
     // a script builds its mailto from the bundled address (`mailto:${email}`): only literals are checked
     for (const m of s.matchAll(/mailto:([^"'?\s<>)`$]+)/g))
-      if (decodeURIComponent(m[1] ?? '') !== site.email) bad.push(`${f}: mailto:${m[1]}`);
+      if (!Object.values(site.emails).includes(decodeURIComponent(m[1] ?? ''))) bad.push(`${f}: mailto:${m[1]}`);
   }
   expect(bad).toEqual([]);
 });
