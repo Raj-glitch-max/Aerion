@@ -46,7 +46,7 @@ const SMILE_FLOW: Flow = {
 
 const SMILE: CaseStudy = {
   tags: ['CONCEPT PROJECT', 'CLINIC', 'WHATSAPP BOOKING'],
-  lead: 'A two-doctor dental clinic we invented to show what a 7-day Clinic Growth Kit looks like, end to end.',
+  lead: "A two-doctor dental clinic we invented to show what a clinic's website, Google profile and WhatsApp booking look like together, end to end.",
   noun: 'clinic',
   business:
     'Smile Dental is a concept: two dentists, one chair each, a receptionist, and a street-facing clinic. Most patients live within three kilometres and find a dentist by searching on their phone.',
@@ -66,7 +66,7 @@ const SMILE: CaseStudy = {
 /** a concept without written case-study copy: its lead says only what the concept is */
 const concept = (tags: string[], noun: string, what: string): CaseStudy => ({
   tags,
-  lead: `A ${what} we invented to show what the AERION kit looks like for a ${noun}.`,
+  lead: `A ${what} we invented to show what a ${noun}'s website, Google profile and WhatsApp booking look like together.`,
   noun,
 });
 
