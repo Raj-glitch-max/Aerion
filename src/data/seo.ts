@@ -2,7 +2,6 @@
  * §18 SEO data. `SITE_URL` stays a reserved `.example` host until the founders confirm the
  * production domain (LAUNCH_CHECKLIST); astro.config.mjs reads it for `site`.
  */
-import pricing from '@content/pricing.json' with { type: 'json' };
 import founders from '@content/founders.json' with { type: 'json' };
 import { EMAIL } from '../lib/site';
 
@@ -32,9 +31,6 @@ export const organizationLd = (): Ld => ({
   areaServed,
 });
 
-const prices = pricing.BASE;
-const priceRange = `₹${Math.min(...prices).toLocaleString('en-IN')}–₹${Math.max(...prices).toLocaleString('en-IN')}`;
-
 /** Home and verticals (§18): no address, telephone or opening hours (FA §5). */
 export const professionalServiceLd = (path: string): Ld => ({
   '@context': ctx,
@@ -46,7 +42,6 @@ export const professionalServiceLd = (path: string): Ld => ({
   parentOrganization: { '@id': `${SITE_URL}/#org` },
   founder,
   email: EMAIL,
-  priceRange,
   areaServed,
 });
 

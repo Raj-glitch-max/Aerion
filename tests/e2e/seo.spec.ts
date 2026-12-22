@@ -109,10 +109,8 @@ test('JSON-LD: Organization everywhere, honest, and the page types §18 lists', 
   }
   for (const p of ['/', '/clinics', '/coaching-institutes']) {
     const s = (await head(request, p)).ld.find((x) => x['@type'] === 'ProfessionalService');
-    expect(s, p).toMatchObject({
-      priceRange: '₹9,999–₹37,999',
-      areaServed: { '@type': 'Country', name: 'India' },
-    });
+    expect(s, p).toMatchObject({ areaServed: { '@type': 'Country', name: 'India' } });
+    expect(s, p).not.toHaveProperty('priceRange');
   }
 });
 
@@ -153,15 +151,8 @@ test('llms.txt, manifest and icons', async ({ request }) => {
   expect(llms.headers()['content-type']).toContain('text/plain');
   const t = await llms.text();
   expect(t).toMatch(/^# AERION\n\n> /);
-  for (const s of [
-    '₹9,999',
-    '₹21,999',
-    '₹37,999',
-    'across India',
-    '/free-audit',
-    '/contact',
-    'careers.aerion@gmail.com',
-  ])
+  expect(t).not.toMatch(/₹|pricing|package/i);
+  for (const s of ['across India', '/free-audit', '/contact', 'careers.aerion@gmail.com'])
     expect(t).toContain(s);
   // a bracket only as a Markdown link label, never a placeholder
   expect(t.replace(/\[[^\]]+\]\(http[^)]+\)/g, '')).not.toMatch(/Pune|Maharashtra|wa\.me|\+91|\[/);
