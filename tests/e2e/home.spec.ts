@@ -7,14 +7,14 @@ import home from '../../content/home.json' with { type: 'json' };
 test.describe('homepage structure', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('14 section indexes in order, one h1, ids for every anchor', async ({ page }) => {
+  test('13 section indexes in order, one h1, ids for every anchor', async ({ page }) => {
     await page.goto('/');
     const idx = await page
       .locator('.idx > span:first-of-type, .idx > span:first-child')
       .allTextContents();
-    const nums = idx.map((t) => t.trim()).filter((t) => /^\d\d \/ 14$/.test(t));
+    const nums = idx.map((t) => t.trim()).filter((t) => /^\d\d \/ 13$/.test(t));
     expect(nums).toEqual(
-      Array.from({ length: 14 }, (_, i) => `${String(i + 1).padStart(2, '0')} / 14`),
+      Array.from({ length: 13 }, (_, i) => `${String(i + 1).padStart(2, '0')} / 13`),
     );
     await expect(page.locator('h1')).toHaveCount(1);
     for (const id of [
