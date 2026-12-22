@@ -23,7 +23,7 @@ test('FAQ row clicked 6 times in 200ms ends closed and settled', async ({ page }
 
 test('segmented control alternated 3 times ends on the last choice', async ({ page }) => {
   await page.goto('/');
-  const seg = page.locator('#kit-size');
+  const seg = page.locator('#setup-size');
   await seg.scrollIntoViewIfNeeded();
   const b = seg.locator('button');
   for (const i of [1, 0, 1]) await b.nth(i).dispatchEvent('click');

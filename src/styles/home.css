@@ -286,11 +286,11 @@ html.motion .maq:not(.is-live) .maq-label {
   }
 }
 
-/* 05 Kit (§12.5) */
-.h-kit-h {
+/* 05 What we set up (§12.5) */
+.h-setup-h {
   grid-column: 1 / 9;
 }
-.h-kit-sub {
+.h-setup-sub {
   grid-column: 1 / 9;
   margin-top: -8px;
 }

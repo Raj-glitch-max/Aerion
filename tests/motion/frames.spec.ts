@@ -14,7 +14,7 @@ type Seg = { page: string; name: string; from: string; px: number };
 const SEGMENTS: Seg[] = [
   { page: '/', name: 'Home, whole page', from: 'body', px: 0 },
   { page: '/', name: 'Home 04 pinned story', from: '[data-story]', px: 3200 },
-  { page: '/', name: 'Home 05 exploded view', from: '#kit', px: 900 },
+  { page: '/', name: 'Home 05 exploded view', from: '#setup', px: 900 },
   { page: '/', name: 'Home 09 Work track', from: '#work', px: 2400 },
 ];
 

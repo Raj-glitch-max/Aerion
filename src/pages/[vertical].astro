@@ -6,7 +6,7 @@ import '../styles/maquette.css';
 import '../styles/vertical.css';
 import VHero from '../components/sections/vertical/VHero.astro';
 import VProblems from '../components/sections/vertical/VProblems.astro';
-import VKit from '../components/sections/vertical/VKit.astro';
+import VSetup from '../components/sections/vertical/VSetup.astro';
 import Story from '../components/sections/Story.astro';
 import VCare from '../components/sections/vertical/VCare.astro';
 import VProject from '../components/sections/vertical/VProject.astro';
@@ -59,7 +59,7 @@ const story = {
 >
   <VHero v={v} page={meta.page} secondaryHref={meta.secondaryHref} />
   <VProblems v={v} />
-  <VKit v={v} />
+  <VSetup v={v} />
   <Story n={4} total={8} label={v.storyEb.toUpperCase()} steps={steps} data={story}>
     <!-- prettier-ignore -->
     <Fragment slot="title">From invisible to <span class="sr">booked</span>, in five moments.</Fragment>

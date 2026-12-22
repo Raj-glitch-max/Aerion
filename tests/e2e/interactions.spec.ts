@@ -235,21 +235,21 @@ test.describe('CTA pin drop (§8.16)', () => {
   });
 });
 
-test.describe('kit bento (§8.17)', () => {
+test.describe('setup bento (§8.17)', () => {
   test('motion: tiles end in their final state (stars, checks, spark)', async ({ page }) => {
     await page.goto('/');
     await ready(page);
-    await page.locator('#kit .t-f').scrollIntoViewIfNeeded();
+    await page.locator('#setup .t-f').scrollIntoViewIfNeeded();
     await page.waitForTimeout(2200);
-    await expect(page.locator('[data-kit-stars] .ic').last()).toHaveCSS(
+    await expect(page.locator('[data-setup-stars] .ic').last()).toHaveCSS(
       'color',
       'rgb(217, 64, 14)',
     );
     const off = await page
-      .locator('[data-kit-checks] .ic path')
+      .locator('[data-setup-checks] .ic path')
       .first()
       .evaluate((p) => getComputedStyle(p).strokeDashoffset);
     expect(off).toMatch(/^0(px)?$/);
-    await expect(page.locator('#kit [data-counter="142"]')).toHaveText('142');
+    await expect(page.locator('#setup [data-counter="142"]')).toHaveText('142');
   });
 });

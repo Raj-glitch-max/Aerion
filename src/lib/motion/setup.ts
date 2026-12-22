@@ -1,5 +1,5 @@
 /**
- * §8.17 Kit bento micro-animations. Each tile plays once on entry, then once per hover with a
+ * §8.17 Setup bento micro-animations. Each tile plays once on entry, then once per hover with a
  * 1.5s cooldown; nothing loops. Tile C plays twice in total. Counters in tile F count up through
  * the shared counter pass on entry and replay here on hover.
  */
@@ -24,12 +24,12 @@ const PLAYS: Record<string, Play> = {
     gsap
       .timeline()
       .fromTo(
-        t.querySelectorAll('[data-kit-checks] .ic path'),
+        t.querySelectorAll('[data-setup-checks] .ic path'),
         { strokeDashoffset: 24 },
         { strokeDashoffset: 0, duration: 0.3, stagger: 0.25, ease: 'aOut' },
       ),
   't-c': (t) =>
-    gsap.timeline().from(t.querySelectorAll('[data-kit-chat] .bub'), {
+    gsap.timeline().from(t.querySelectorAll('[data-setup-chat] .bub'), {
       y: 12,
       opacity: 0,
       duration: 0.4,
@@ -37,7 +37,7 @@ const PLAYS: Record<string, Play> = {
       ease: 'aOut',
     }),
   't-d': (t) =>
-    gsap.timeline().from(t.querySelectorAll('[data-kit-reminders] li'), {
+    gsap.timeline().from(t.querySelectorAll('[data-setup-reminders] li'), {
       y: 16,
       opacity: 0,
       duration: 0.5,
@@ -46,7 +46,7 @@ const PLAYS: Record<string, Play> = {
     }),
   't-e': (t) =>
     gsap.timeline().fromTo(
-      t.querySelectorAll('[data-kit-stars] .ic'),
+      t.querySelectorAll('[data-setup-stars] .ic'),
       { color: cssVar('--line') },
       {
         color: cssVar('--signal-ink'),
@@ -57,7 +57,7 @@ const PLAYS: Record<string, Play> = {
       },
     ),
   't-f': (t) => {
-    const line = t.querySelector<SVGPolylineElement>('[data-kit-spark]');
+    const line = t.querySelector<SVGPolylineElement>('[data-setup-spark]');
     const len = line?.getTotalLength?.() ?? 400;
     const tl = gsap.timeline();
     if (line)
@@ -75,7 +75,7 @@ const PLAYS: Record<string, Play> = {
   },
 };
 
-export function initKit(): void {
+export function initSetup(): void {
   document.querySelectorAll<HTMLElement>('.h-bento .tile').forEach((tile) => {
     const key = Object.keys(PLAYS).find((k) => tile.classList.contains(k));
     const play = key ? PLAYS[key] : undefined;

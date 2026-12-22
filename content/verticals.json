@@ -21,7 +21,6 @@
       "eyebrow": "For clinics",
       "beaconLabel": "YOUR CLINIC · FOUND ON MAPS",
       "noun": "clinic",
-      "kitName": "Clinic Growth Kit",
       "storyEb": "How a clinic gets booked",
       "careFor": "healthcare",
       "careNote": "Designed for DPDP readiness ahead of May 2027.",
@@ -119,7 +118,7 @@
           "d": "Old hours on Google and no website, so patients guess, or don't come."
         }
       ],
-      "kit": [
+      "setup": [
         {
           "icon": "M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10",
           "t": "Doctor profiles",
@@ -292,7 +291,7 @@
         "bg": "#F5F3EE",
         "fg": "#0B0B0A"
       },
-      "kitRows": [
+      "setupRows": [
         "5–7 pages with doctor profiles",
         "Google profile optimised",
         "WhatsApp booking + reminders",
@@ -341,7 +340,6 @@
       "eyebrow": "For coaching institutes",
       "beaconLabel": "YOUR INSTITUTE · DEMO CLASS BOOKED",
       "noun": "institute",
-      "kitName": "Coaching Growth Kit",
       "storyEb": "How an institute fills a batch",
       "careFor": "students",
       "careNote": "",
@@ -445,7 +443,7 @@
           "d": "Nobody wants to chase parents, so instalments slip by weeks."
         }
       ],
-      "kit": [
+      "setup": [
         {
           "icon": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
           "t": "Courses and batches",
@@ -609,7 +607,7 @@
         "bg": "#0B0B0A",
         "fg": "#F2EFE8"
       },
-      "kitRows": [
+      "setupRows": [
         "5–7 pages with course and batch pages",
         "Google profile optimised",
         "Demo-class booking + fee reminders",

@@ -31,12 +31,12 @@ for (const { path, key, page: pageKey } of PAGES) {
         norm(v.probH.a + v.probH.acc + v.probH.b),
       );
       await expect(page.locator('.v-prob-t')).toHaveText(v.problems.map((p) => p.t));
-      await expect(page.locator('.v-kit-t')).toHaveText(v.kit.map((k) => k.t));
-      await expect(page.locator('#kit .eb')).toHaveText(`What the ${v.kitName} includes`);
+      await expect(page.locator('.v-setup-t')).toHaveText(v.setup.map((k) => k.t));
+      await expect(page.locator('#setup .eb')).toHaveText(`What we set up for your ${v.noun}`);
       await expect(page.locator('#care h2')).toHaveText(`Built carefully for ${v.careFor}.`);
       await expect(page.locator('.v-care-list p')).toHaveText(v.care.map((c) => c.t));
       await expect(page.locator('.v-care-note')).toHaveCount(v.careNote ? 1 : 0);
-      await expect(page.locator('.v-kitcol-rows li')).toHaveText(v.kitRows);
+      await expect(page.locator('.v-setup-col-rows li')).toHaveText(v.setupRows);
       await expect(page.locator('#questions .faq-q')).toHaveCount(6);
       await expect(page.locator('#cta h2')).toHaveText(`Let's put your ${v.noun} on the map.`);
       await expect(page.locator('#cta .lead')).toHaveText(v.ctaSub);

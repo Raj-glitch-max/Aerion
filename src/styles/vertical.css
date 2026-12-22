@@ -213,21 +213,21 @@ html.motion .v-pop {
   font-size: 13px;
 }
 .v-prob-t,
-.v-kit-t {
+.v-setup-t {
   margin: 0;
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 .v-prob-c p,
-.v-kit-c p {
+.v-setup-c p {
   margin: 0;
   color: var(--ink-2);
   line-height: 1.55;
 }
 
-/* 03 Kit */
-.v-kit-head {
+/* 03 What we set up */
+.v-setup-head {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
@@ -235,22 +235,22 @@ html.motion .v-pop {
   align-items: flex-end;
   gap: 24px;
 }
-.v-kit-cols {
+.v-setup-cols {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
 }
-.v-kit-c {
+.v-setup-c {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 200px;
   padding: 28px;
 }
-.v-kit-t {
+.v-setup-t {
   font-size: 18px;
 }
-.v-kit-c p {
+.v-setup-c p {
   font-size: 15px;
   line-height: 1.5;
 }
@@ -296,7 +296,7 @@ html.motion .v-pop {
   line-height: 1.45;
 }
 
-/* 06 Concept project + kit column */
+/* 06 Concept project + what is in it */
 .v-proj-l {
   grid-column: 1 / 8;
   display: flex;
@@ -354,7 +354,7 @@ html.motion .v-pop {
   letter-spacing: -0.01em;
 }
 .v-proj-link,
-.v-kitcol-link {
+.v-setup-col-link {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -362,7 +362,7 @@ html.motion .v-pop {
   min-height: 44px;
   font-weight: 500;
 }
-.v-kitcol {
+.v-setup-col {
   grid-column: 8 / 13;
   display: flex;
   flex-direction: column;
@@ -371,29 +371,29 @@ html.motion .v-pop {
   padding: 32px;
   background: var(--ink);
 }
-.v-kitcol-name {
+.v-setup-col-name {
   margin: 0;
 }
-.v-kitcol-rows {
+.v-setup-col-rows {
   margin: 0;
   padding: 0;
 }
-.v-kitcol-rows li {
+.v-setup-col-rows li {
   display: flex;
   gap: 12px;
   padding: 11px 0;
   border-top: 1px solid var(--night-line);
   font-size: 15px;
 }
-.v-kitcol-rows .ic {
+.v-setup-col-rows .ic {
   flex: none;
   margin-top: 2px;
   color: var(--on-night); /* the inverted column's ticks, as on /pricing (D-116) */
 }
-.v-kitcol-btn {
+.v-setup-col-btn {
   margin-top: auto;
 }
-.v-kitcol-link {
+.v-setup-col-link {
   align-self: center;
   font-size: 15px;
   color: var(--on-night);
@@ -409,9 +409,9 @@ html.motion .v-pop {
   }
 }
 
-/* tablet: kit 2 columns, care 2 columns */
+/* tablet: setup 2 columns, care 2 columns */
 @media (max-width: 1100px) {
-  .v-kit-cols {
+  .v-setup-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -422,12 +422,12 @@ html.motion .v-pop {
   .v-visual {
     padding-bottom: 48px;
   }
-  .v-kitcol {
+  .v-setup-col {
     padding: 24px;
   }
 }
 @media (max-width: 600px) {
-  .v-kit-cols {
+  .v-setup-cols {
     grid-template-columns: minmax(0, 1fr);
   }
   .v-br {

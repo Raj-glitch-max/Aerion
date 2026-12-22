@@ -46,20 +46,20 @@ const dark = v.proj.bg === '#0B0B0A';
       See the build <Icon name="arrow" size={16} />
     </a>
   </article>
-  <div class="nt v-kitcol" data-reveal="visual">
-    <h3 class="t20 v-kitcol-name">What's in it</h3>
-    <ul class="v-kitcol-rows" role="list">
-      {v.kitRows.map((r) => (
+  <div class="nt v-setup-col" data-reveal="visual">
+    <h3 class="t20 v-setup-col-name">What's in it</h3>
+    <ul class="v-setup-col-rows" role="list">
+      {v.setupRows.map((r) => (
         <li>
           <Icon name="check" size={18} />
           {r}
         </li>
       ))}
     </ul>
-    <a class="btn v-kitcol-btn" href="#cta" data-event="cta_audit_click" data-section="project">
+    <a class="btn v-setup-col-btn" href="#cta" data-event="cta_audit_click" data-section="project">
       {v.hero.en.cta}
     </a>
-    <a class="ln v-kitcol-link" href={`/work/${slug(v.proj.title)}`}>
+    <a class="ln v-setup-col-link" href={`/work/${slug(v.proj.title)}`}>
       See the concept build →
     </a>
   </div>

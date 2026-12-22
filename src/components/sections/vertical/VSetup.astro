@@ -8,20 +8,20 @@ interface Props {
 const { v } = Astro.props;
 ---
 
-<Section id="kit" n={3} total={8} label="WHAT WE SET UP" class="v-kit" labelledby="kit-h">
-  <div class="v-kit-head">
+<Section id="setup" n={3} total={8} label="WHAT WE SET UP" class="v-setup" labelledby="setup-h">
+  <div class="v-setup-head">
     <div class="v-head">
       <p class="eb" data-reveal="lead">
         What we set up for your {v.noun}
       </p>
-      <h2 class="h2" id="kit-h" data-split>
+      <h2 class="h2" id="setup-h" data-split>
         Eight things, set up <span class="sr">together</span>.
       </h2>
     </div>
   </div>
-  <ul class="cols v-kit-cols v-full" role="list">
-    {v.kit.map((k) => (
-      <li class="cp v-kit-c" data-reveal="item">
+  <ul class="cols v-setup-cols v-full" role="list">
+    {v.setup.map((k) => (
+      <li class="cp v-setup-c" data-reveal="item">
         <svg
           width="24"
           height="24"
@@ -35,7 +35,7 @@ const { v } = Astro.props;
         >
           <path d={k.icon} />
         </svg>
-        <h3 class="v-kit-t">{k.t}</h3>
+        <h3 class="v-setup-t">{k.t}</h3>
         <p>{k.d}</p>
       </li>
     ))}

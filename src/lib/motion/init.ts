@@ -12,7 +12,7 @@ import { initMagnetic } from './magnetic';
 import { initTransitions } from './transitions';
 import { initStoryPin } from './story';
 import { initWorkTrack } from './work';
-import { initKit } from './kit';
+import { initSetup } from './setup';
 import { initPinDrop } from './pinDrop';
 import { initHero } from './hero';
 import { initFlow } from './flow';
@@ -36,7 +36,7 @@ export async function init(): Promise<void> {
   initNightScrub();
   initReveals();
   initCounters();
-  initKit();
+  initSetup();
   initExploded();
   initPinDrop();
   initFlow();

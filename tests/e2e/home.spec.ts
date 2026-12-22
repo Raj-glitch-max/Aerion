@@ -21,7 +21,7 @@ test.describe('homepage structure', () => {
       'top',
       'problem',
       'story',
-      'kit',
+      'setup',
       'for',
       'demo',
       'how',
@@ -54,7 +54,7 @@ test.describe('homepage structure', () => {
     await page.goto('/');
     await expect(page.locator('#work .tag')).toHaveCount(home.WORK.length);
     await expect(page.locator('#work')).not.toContainText(/LIGHTHOUSE|LCP|CLS/);
-    await expect(page.locator('#kit')).toContainText('All numbers are sample');
+    await expect(page.locator('#setup')).toContainText('All numbers are sample');
     await expect(page.locator('#demo')).toContainText('CONCEPT');
     // founders from founders.json, line verbatim
     for (const f of founders.founders) {
@@ -112,11 +112,11 @@ test.describe('homepage structure', () => {
     await expect(page.locator('#who-panel-1')).toContainText(tab1.h);
   });
 
-  test('kit preview toggle switches the browser to mobile width', async ({ page }) => {
+  test('setup preview toggle switches the browser to mobile width', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#kit').scrollIntoViewIfNeeded();
-    await page.locator('#kit').getByRole('button', { name: 'Mobile' }).click();
-    await expect(page.locator('#kit-browser')).toHaveClass(/is-mobile/);
+    await page.locator('#setup').scrollIntoViewIfNeeded();
+    await page.locator('#setup').getByRole('button', { name: 'Mobile' }).click();
+    await expect(page.locator('#setup-browser')).toHaveClass(/is-mobile/);
   });
 
   test('FAQPage JSON-LD lists every question', async ({ page }) => {

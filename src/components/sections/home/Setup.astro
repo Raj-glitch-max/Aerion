@@ -1,5 +1,5 @@
 ---
-/** §12.5 Kit bento. Tiles carry mocks of comparable weight; §8.17 animations come in Phase 5. */
+/** §12.5 Setup bento. Tiles carry mocks of comparable weight; §8.17 animations come in Phase 5. */
 import Section from '../../layout/Section.astro';
 import Segmented from '../../ui/Segmented.astro';
 import Browser from '../../mock/Browser.astro';
@@ -8,11 +8,11 @@ import Counter from '../../Counter.astro';
 import Exploded from './Exploded.astro';
 ---
 
-<Section id="kit" n={5} total={13} label="WHAT YOU GET" labelledby="kit-h">
-  <h2 class="h2 h-kit-h" id="kit-h" data-split>
+<Section id="setup" n={5} total={13} label="WHAT YOU GET" labelledby="setup-h">
+  <h2 class="h2 h-setup-h" id="setup-h" data-split>
     Website. Google. <span class="sr">WhatsApp.</span>
   </h2>
-  <p class="lead h-kit-sub" data-reveal="lead">
+  <p class="lead h-setup-sub" data-reveal="lead">
     Three parts that work together, set up once and kept running.
   </p>
   <Exploded />
@@ -22,13 +22,13 @@ import Exploded from './Exploded.astro';
         <h3 class="t20">A fast, clear website</h3>
         <Segmented
           label="Preview size"
-          id="kit-size"
+          id="setup-size"
           options={[{ label: 'Desktop' }, { label: 'Mobile' }]}
         />
       </div>
       <p class="t-p">Doctor and service pages, timings, map, click-to-call. Built to load fast.</p>
       <div class="t-a-stage">
-        <Browser class="t-a-br" id="kit-browser">
+        <Browser class="t-a-br" id="setup-browser">
           <div class="mk-site">
             <div class="mk-site-top">
               <b>Smile Dental</b>
@@ -53,7 +53,7 @@ import Exploded from './Exploded.astro';
       <h3 class="t20">Google profile, set up right</h3>
       <div class="t-gbp">
         <b>Smile Dental · Dentist</b>
-        <ul role="list" data-kit-checks>
+        <ul role="list" data-setup-checks>
           {['Category', 'Hours', 'Photos', 'Services'].map((x) => (
             <li>
               {x}
@@ -65,14 +65,14 @@ import Exploded from './Exploded.astro';
     </div>
     <div class="tile cp t-c" data-reveal="item">
       <h3 class="t20">Booking on WhatsApp</h3>
-      <div class="t-chat" data-kit-chat>
+      <div class="t-chat" data-setup-chat>
         <div class="bub bot">Slot tomorrow evening?</div>
         <div class="bub me">5:00 or 6:30 with Dr. Mehta?</div>
       </div>
     </div>
     <div class="tile cp t-d" data-reveal="item">
       <h3 class="t20">Automatic reminders</h3>
-      <ul class="t-rem" role="list" data-kit-reminders>
+      <ul class="t-rem" role="list" data-setup-reminders>
         <li>
           <b>Tomorrow 11:30</b> · Dr. Mehta
         </li>
@@ -102,7 +102,7 @@ import Exploded from './Exploded.astro';
             fill-rule="evenodd"
           ></path>
         </svg>
-        <span class="t-stars" role="img" aria-label="Five stars" data-kit-stars>
+        <span class="t-stars" role="img" aria-label="Five stars" data-setup-stars>
           {[0, 1, 2, 3, 4].map(() => (
             <Icon name="star" size={22} />
           ))}
@@ -118,7 +118,7 @@ import Exploded from './Exploded.astro';
       <svg class="t-spark" viewBox="0 0 300 70" aria-hidden="true" preserveAspectRatio="none">
         <polyline
           points="0,60 40,54 80,56 120,42 160,44 200,30 240,24 300,10"
-          data-kit-spark
+          data-setup-spark
         ></polyline>
         <line x1="0" y1="69" x2="300" y2="69"></line>
       </svg>
@@ -149,8 +149,8 @@ import Exploded from './Exploded.astro';
 
 <script>
   // Desktop/Mobile preview toggle for tile A (§12.5).
-  document.getElementById('kit-size')?.addEventListener('seg:change', (e) => {
+  document.getElementById('setup-size')?.addEventListener('seg:change', (e) => {
     const { index } = (e as CustomEvent<{ index: number }>).detail;
-    document.getElementById('kit-browser')?.classList.toggle('is-mobile', index === 1);
+    document.getElementById('setup-browser')?.classList.toggle('is-mobile', index === 1);
   });
 </script>
