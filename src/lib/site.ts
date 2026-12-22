@@ -24,8 +24,6 @@ export const abs = (path = '/'): string => {
   const p = path.startsWith('/') ? path : `/${path}`;
   return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p.replace(/\/+$/, '')}`;
 };
-export const EMAIL = site.emails.careers;
-export const EMAIL_HREF = `mailto:${EMAIL}`;
 export const AREA_SERVED = site.areaServed;
 export const STATUS_LINE = site.statusLine;
 export const SIGNOFF = site.signoff;
