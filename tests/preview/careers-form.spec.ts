@@ -267,13 +267,35 @@ test('the whole form works by keyboard alone', async ({ page, isMobile }) => {
   await expect(page.locator('[data-apply-done] h2')).toBeFocused();
 });
 
-test('the text and the file a reload puts back are counted and sent', async ({ page }) => {
+test('the text and the file a reload puts back are counted, shown and sent', async ({ page }) => {
+  // a browser puts them back after the script has run, before `pageshow`, with no input event
+  await page.addInitScript((message) => {
+    addEventListener('DOMContentLoaded', () => {
+      const files = new DataTransfer();
+      const text = '%PDF-1.7\n'.padEnd(319_488, ' ');
+      files.items.add(new File([text], 'asha-rao.pdf', { type: 'application/pdf' }));
+      const resume = document.querySelector<HTMLInputElement>('#f-resume');
+      const words = document.querySelector<HTMLTextAreaElement>('#f-message');
+      if (resume) resume.files = files.files;
+      if (words) words.value = message;
+    });
+  }, GOOD.message);
+  let body: FormData | undefined;
+  await page.route(API, async (route) => {
+    body = await sent(route);
+    await route.fulfill({ json: { ok: true } });
+  });
   await open(page);
-  await field(page, 'message').fill(GOOD.message);
-  await page.reload();
-  await expect(page.locator('[data-apply-form][data-ready]')).toBeAttached();
-  const n = (await field(page, 'message').inputValue()).length;
-  await expect(page.locator('#f-message-count')).toHaveText(`${n} / 1,500`);
+  await expect(page.locator('#f-message-count')).toHaveText(`${GOOD.message.length} / 1,500`);
+  await expect(page.locator('[data-file-name]')).toHaveText('asha-rao.pdf, 312 KB');
+  await field(page, 'name').fill(GOOD.name);
+  await field(page, 'email').fill(GOOD.email);
+  await page.locator('input[name="consent"]').check();
+  // no link: the resume that came back is enough
+  await submit(page).click();
+  await expect(page.locator('[data-apply-done] h2')).toBeVisible();
+  expect((body?.get('resume') as File).name).toBe('asha-rao.pdf');
+  expect(body?.get('message')).toBe(GOOD.message);
 });
 
 test.describe('without JavaScript', () => {
