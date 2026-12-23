@@ -5,7 +5,7 @@ import { render } from 'astro:content';
 import ApplyPage from '../../components/careers/ApplyPage.astro';
 import { publishedRoles, roleShare } from '../../data/roles';
 import { jobPostingLd } from '../../data/seo';
-import { roleDescription, roleFacts } from '../../lib/careers';
+import { roleAsks, roleDescription, roleFacts } from '../../lib/careers';
 
 export async function getStaticPaths() {
   return (await publishedRoles()).map((role) => ({ params: { slug: role.id }, props: { role } }));
@@ -20,6 +20,7 @@ const { Content } = await render(role);
   summary={role.data.summary}
   description={roleDescription(role.data)}
   facts={roleFacts(role.data)}
+  asks={roleAsks(role.data)}
   share={roleShare(role)}
   ld={[jobPostingLd(role.id, role.data, role.rendered?.html ?? '')]}
 >

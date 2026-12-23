@@ -44,7 +44,8 @@
    "title": "No open roles right now.",
    "body": "We hire when there is real work for someone. You can still send an open application. We keep it on file for 12 months and write to you if there is a fit.",
    "cta": "Send an open application"
-  }
+  },
+  "status": "Applications open"
  },
  "process": {
   "index": "04 / 05",
@@ -60,18 +61,18 @@
    ],
    [
     "02",
-    "Conversation",
-    "A short call with a founder about you and the role."
+    "Assignment",
+    "If you are shortlisted, you may get a small task close to the real work."
    ],
    [
     "03",
-    "Practical exercise",
-    "A small task close to the real work, so we can both see how it goes."
+    "Conversation",
+    "An online conversation with the founders about you and the role."
    ],
    [
     "04",
     "Decision",
-    "We tell you either way."
+    "We tell you either way. If you join, we send your onboarding steps."
    ]
   ]
  },
@@ -101,15 +102,15 @@
   "back": "All roles",
   "applyCta": "Apply for this role",
   "factLabels": {
-   "team": "Team",
+   "team": "Department",
    "type": "Type",
    "location": "Location",
+   "duration": "Duration",
+   "openings": "Open positions",
+   "experience": "Experience",
    "posted": "Posted",
    "reportsTo": "Reports to",
    "compensation": "Compensation"
-  },
-  "headings": {
-   "about": "About the role"
   }
  },
  "form": {
@@ -144,6 +145,46 @@
    "messageOpen": {
     "label": "What would you like to work on?",
     "counter": "{n} / 1,500"
+   },
+   "phone": {
+    "label": "Phone number",
+    "autocomplete": "tel"
+   },
+   "city": {
+    "label": "Current city and state"
+   },
+   "college": {
+    "label": "College or university"
+   },
+   "course": {
+    "label": "Course or degree"
+   },
+   "year": {
+    "label": "Current year of study",
+    "choose": "Choose one"
+   },
+   "linkedin": {
+    "label": "LinkedIn profile",
+    "hint": "Optional"
+   },
+   "portfolio": {
+    "label": "GitHub or portfolio",
+    "hint": "Optional"
+   },
+   "resumeNeeded": {
+    "label": "Resume (PDF, up to 2 MB)"
+   },
+   "messageIntern": {
+    "label": "Why are you interested in this role?",
+    "counter": "{n} / 1,500"
+   },
+   "skills": {
+    "label": "Relevant skills or experience",
+    "hint": "Coursework and college projects count."
+   },
+   "availability": {
+    "label": "Availability and weekly commitment",
+    "hint": "For example: from 5 January, 15 hours a week."
    }
   },
   "consent": "I agree that AERION may use these details to consider my application and contact me about it.",
@@ -166,12 +207,38 @@
    "messageLong": "That is over 1,500 characters. Please shorten it.",
    "consent": "Please tick the box so we can use your details.",
    "rate": "Too many attempts. Please try again in a while.",
-   "generic": "Could not submit. Please try again, or email {email}."
+   "generic": "Could not submit. Please try again, or email {email}.",
+   "phone": "Enter a phone number with at least 10 digits.",
+   "city": "Enter your city and state.",
+   "college": "Enter your college or university.",
+   "course": "Enter your course or degree.",
+   "year": "Choose your year of study.",
+   "needResume": "Add your resume as a PDF.",
+   "skillsShort": "Tell us a little more (at least 10 characters).",
+   "skillsLong": "That is over 1,000 characters. Please shorten it.",
+   "availability": "Tell us when you can start and how many hours a week you have.",
+   "unpaid": "Please tick the box to confirm that you know this internship is unpaid."
   },
   "successPlain": {
    "title": "Application received.",
    "body": "Thanks. A confirmation is on its way to your email. A founder will read your application and write to you there."
-  }
+  },
+  "groups": {
+   "you": "About you",
+   "studies": "Your studies",
+   "work": "Your work",
+   "role": "This role"
+  },
+  "years": [
+   "First year",
+   "Second year",
+   "Third year",
+   "Fourth year",
+   "Fifth year",
+   "Postgraduate",
+   "Recently completed"
+  ],
+  "unpaid": "I understand that this is an unpaid academic internship, with no stipend or salary."
  },
  "data": {
   "retentionMonths": 12,

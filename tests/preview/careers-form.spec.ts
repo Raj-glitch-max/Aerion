@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import careers from '../../content/careers.json' with { type: 'json' };
 import { careersEmail } from '../../src/lib/emails';
-import { expectNoViolations, OPEN, ROLE } from './roles';
+import { expectNoViolations, INTERN, OPEN } from './roles';
 
 // Release 2 §3.4, §7.4: the application form in the browser, with the endpoint mocked.
 const { form } = careers;
@@ -26,7 +26,7 @@ const submit = (page: Page) => page.locator('[data-apply-form] button[type="subm
 const events = (page: Page) =>
   page.evaluate(() => (window.__aerionEvents ?? []).map((e) => ({ name: e.name, props: e.props })));
 
-async function open(page: Page, path = ROLE) {
+async function open(page: Page, path = OPEN) {
   await page.goto(path);
   await expect(page.locator('[data-apply-form][data-ready]')).toBeAttached();
 }
@@ -172,14 +172,15 @@ for (const motion of ['no-preference', 'reduce'] as const)
     got[0]?.delete('resume');
     expect(Object.fromEntries(got[0] ?? [])).toEqual({
       ...GOOD,
-      role: ROLE.split('/').pop(),
+      role: 'open-application',
+      area: careers.openApplication.areas[0],
       company_website: '',
       consent: 'on',
     });
     // §17.5: that it began, and the role; nothing about the person
     expect((await events(page)).filter((e) => e.name.startsWith('careers_'))).toEqual([
       { name: 'careers_apply_start', props: {} },
-      { name: 'careers_apply_success', props: { role: ROLE.split('/').pop() } },
+      { name: 'careers_apply_success', props: { role: 'open-application' } },
     ]);
   });
 
@@ -244,9 +245,6 @@ test('the whole form works by keyboard alone', async ({ page, isMobile }) => {
     }
     throw new Error(`${selector} was not reached with Tab`);
   };
-  await tabTo('.car-card a');
-  await page.keyboard.press('Enter');
-  await expect(page.locator('#apply-h')).toBeInViewport();
   for (const name of ['name', 'email', 'link'] as const) {
     await tabTo(`#f-${name}`);
     await page.keyboard.type(GOOD[name]);
@@ -298,6 +296,95 @@ test('the text and the file a reload puts back are counted, shown and sent', asy
   expect(body?.get('message')).toBe(GOOD.message);
 });
 
+const STUDENT = {
+  name: 'Asha Rao',
+  email: 'asha@example.com',
+  phone: '98765 43210',
+  city: 'Nagpur, Goa',
+  college: 'City College',
+  course: 'BCom',
+  message: GOOD.message,
+  skills: 'Spreadsheets, interviews and one college survey.',
+  availability: 'From 5 January, 15 hours a week',
+};
+
+test('an internship asks for studies, the resume and the unpaid box, and sends them all', async ({
+  page,
+}) => {
+  const got: FormData[] = [];
+  await page.route(API, async (route) => {
+    got.push(await sent(route));
+    await route.fulfill({ json: { ok: true } });
+  });
+  await open(page, INTERN);
+  await expect(page.locator('.car-for')).toContainText(await page.locator('h1').innerText());
+  await submit(page).click();
+  for (const [name, code] of [
+    ['name', 'name'],
+    ['email', 'email'],
+    ['phone', 'phone'],
+    ['city', 'city'],
+    ['college', 'college'],
+    ['course', 'course'],
+    ['year', 'year'],
+    ['resume', 'needResume'],
+    ['message', 'messageShort'],
+    ['skills', 'skillsShort'],
+    ['availability', 'availability'],
+    ['unpaid', 'unpaid'],
+    ['consent', 'consent'],
+  ] as const)
+    await expect(error(page, name), name).toHaveText(says(code));
+  await expect(field(page, 'name')).toBeFocused();
+  await expect(error(page, 'link')).toBeHidden();
+  await expect(error(page, 'portfolio')).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expectNoViolations(page, 'the internship form with every message shown');
+  expect(got).toHaveLength(0);
+
+  for (const [k, v] of Object.entries(STUDENT)) await field(page, k).fill(v);
+  await field(page, 'resume').setInputFiles(pdf());
+  await expect(error(page, 'resume')).toBeHidden();
+  await field(page, 'year').selectOption('Second year');
+  await expect(error(page, 'year')).toBeHidden();
+  await page.locator('input[name="unpaid"]').check();
+  await expect(error(page, 'unpaid')).toBeHidden();
+  await page.locator('input[name="consent"]').check();
+  await submit(page).click();
+  await expect(page.locator('[data-apply-done] h2')).toBeFocused();
+  expect(got).toHaveLength(1);
+  expect(got[0]?.get('resume') instanceof File).toBe(true);
+  got[0]?.delete('resume');
+  expect(Object.fromEntries(got[0] ?? [])).toEqual({
+    ...STUDENT,
+    role: INTERN.split('/').pop(),
+    company_website: '',
+    link: '',
+    portfolio: '',
+    year: 'Second year',
+    unpaid: 'on',
+    consent: 'on',
+  });
+});
+
+test('from the card beside a role, the keyboard goes on into its form', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!!isMobile, 'a desktop keyboard');
+  await open(page, INTERN);
+  await page.locator('.car-card a').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#apply-h')).toBeInViewport();
+  for (const name of ['name', 'email', 'phone', 'city', 'college', 'course', 'year', 'link']) {
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      if (await field(page, name).evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(field(page, name)).toBeFocused();
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -307,7 +394,7 @@ test.describe('without JavaScript', () => {
       got = await sent(route);
       await route.fulfill({ status: 303, headers: { Location: '/careers/applied' } });
     });
-    await page.goto(ROLE);
+    await page.goto(OPEN);
     await fill(page);
     await field(page, 'resume').setInputFiles(pdf());
     await submit(page).click();
@@ -315,16 +402,16 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('h1')).toHaveText(form.successPlain.title);
     await expect(page.locator('main')).toContainText(form.successPlain.body);
     await expect(page.locator('main a')).toHaveAttribute('href', '/careers');
-    expect(got?.get('role')).toBe(ROLE.split('/').pop());
+    expect(got?.get('role')).toBe('open-application');
     expect(got?.get('resume') instanceof File).toBe(true);
   });
 
   test('each code in the address shows its message above the form', async ({ page }) => {
-    await page.goto(ROLE);
+    await page.goto(OPEN);
     for (const code of Object.keys(form.errors) as Code[])
       await expect(page.locator(`#apply-${code}`)).toBeHidden();
     for (const code of Object.keys(form.errors) as Code[]) {
-      await page.goto(`${ROLE}?error=${code}#apply-${code}`);
+      await page.goto(`${OPEN}?error=${code}#apply-${code}`);
       await expect(page.locator(`#apply-${code}`)).toBeVisible();
       await expect(page.locator(`#apply-${code}`)).toHaveText(says(code));
     }

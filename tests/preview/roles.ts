@@ -17,12 +17,17 @@ const read = (dir: string): Role[] =>
       const lines = (readFileSync(`${dir}/${f}`, 'utf8').split(/^---$/m)[1] ?? '').split('\n');
       const pairs = lines.flatMap((l) => {
         const m = /^(\w+): (.+)$/.exec(l);
-        return m ? [[m[1] ?? '', m[2] ?? '']] : [];
+        return m ? [[m[1] ?? '', (m[2] ?? '').replace(/^"(.*)"$/, '$1')]] : [];
       });
       return { slug: f.slice(0, -3), front: Object.fromEntries(pairs) as Record<string, string> };
     });
 export const roles: Role[] = [...read(DIR), ...read(`${DIR}/_drafts`)];
-export const ROLE = `/careers/${roles[0]?.slug ?? ''}`;
+/** an unpaid internship: its form asks for more than the one of the open application */
+export const INTERN = `/careers/${
+  roles.find(
+    (r) => r.front['type'] === 'Internship' && /^Unpaid/.test(r.front['compensation'] ?? ''),
+  )?.slug ?? ''
+}`;
 export const OPEN = '/careers/open-application';
 
 /** True once nothing on screen is fading in: axe would judge colours that last for a moment. */

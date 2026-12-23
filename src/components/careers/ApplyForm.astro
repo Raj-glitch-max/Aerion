@@ -14,7 +14,17 @@ import Field from '../ui/Field.astro';
 import Honeypot from '../ui/Honeypot.astro';
 import Icon from '../ui/Icon.astro';
 import Select from '../ui/Select.astro';
-import { HONEYPOT, MESSAGE, NAME, OPEN_SLUG } from '../../lib/careers-schema';
+import {
+  AVAILABILITY,
+  HONEYPOT,
+  LINK_MAX,
+  MESSAGE,
+  NAME,
+  OPEN_SLUG,
+  SHORT,
+  SKILLS,
+  type Ask,
+} from '../../lib/careers-schema';
 import { TURNSTILE_SITE_KEY } from '../../lib/ui/turnstile';
 import careers from '@content/careers.json' with { type: 'json' };
 
@@ -23,12 +33,18 @@ interface Props {
   slug: string;
   /** the role's title; also the subject of an email sent instead */
   title: string;
+  /** a student's details and the unpaid confirmation, for the roles that need them */
+  asks?: Ask[];
 }
-const { slug, title } = Astro.props;
+const { slug, title, asks = [] } = Astro.props;
 const { form, openApplication, data } = careers;
 const { fields } = form;
 const open = slug === OPEN_SLUG;
-const message = open ? fields.messageOpen : fields.message;
+const student = asks.includes('student');
+const unpaid = asks.includes('unpaid');
+const message = open ? fields.messageOpen : student ? fields.messageIntern : fields.message;
+const link = student ? fields.linkedin : fields.link;
+const resume = student ? { ...fields.resumeNeeded, hint: undefined } : fields.resume;
 ---
 
 <div class="car-apply" id="apply" data-hide-mbar data-apply>
@@ -64,6 +80,7 @@ const message = open ? fields.messageOpen : fields.message;
     >
       <input type="hidden" name="role" value={slug} />
       <Honeypot id="hp-apply" name={HONEYPOT} />
+      {student && <h3 class="mono car-group">{form.groups.you}</h3>}
       <Field
         label={fields.name.label}
         name="name"
@@ -81,6 +98,53 @@ const message = open ? fields.messageOpen : fields.message;
         autocomplete={fields.email.autocomplete as 'email'}
         enterkeyhint="next"
       />
+      {student && (
+        <>
+          <Field
+            label={fields.phone.label}
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            required
+            autocomplete={fields.phone.autocomplete as 'tel'}
+            enterkeyhint="next"
+          />
+          <Field
+            label={fields.city.label}
+            name="city"
+            required
+            minlength={SHORT.min}
+            maxlength={SHORT.max}
+            enterkeyhint="next"
+          />
+          <h3 class="mono car-group">{form.groups.studies}</h3>
+          <Field
+            label={fields.college.label}
+            name="college"
+            class="car-wide"
+            required
+            minlength={SHORT.min}
+            maxlength={SHORT.max}
+            enterkeyhint="next"
+          />
+          <Field
+            label={fields.course.label}
+            name="course"
+            required
+            minlength={SHORT.min}
+            maxlength={SHORT.max}
+            enterkeyhint="next"
+          />
+          <Select
+            label={fields.year.label}
+            name="year"
+            options={form.years}
+            placeholder={fields.year.choose}
+            required
+          />
+          <h3 class="mono car-group">{form.groups.work}</h3>
+        </>
+      )}
       {open && (
         <Select
           label={fields.area.label}
@@ -91,17 +155,28 @@ const message = open ? fields.messageOpen : fields.message;
         />
       )}
       <Field
-        label={fields.link.label}
-        helper={fields.link.hint}
+        label={link.label}
+        helper={link.hint}
         name="link"
         type="url"
         inputmode="url"
         enterkeyhint="next"
       />
-      <div class="lbl">
+      {student && (
+        <Field
+          label={fields.portfolio.label}
+          helper={fields.portfolio.hint}
+          name="portfolio"
+          type="url"
+          inputmode="url"
+          maxlength={LINK_MAX}
+          enterkeyhint="next"
+        />
+      )}
+      <div class:list={['lbl', student && 'car-wide']}>
         <label for="f-resume">
-          {fields.resume.label}
-          <span class="help">{fields.resume.hint}</span>
+          {resume.label}
+          {resume.hint && <span class="help">{resume.hint}</span>}
         </label>
         <div class="car-file" data-file>
           <input
@@ -110,6 +185,7 @@ const message = open ? fields.messageOpen : fields.message;
             id="f-resume"
             name="resume"
             accept="application/pdf,.pdf"
+            required={student}
             aria-describedby="f-resume-name f-resume-err"
           />
           <label class="btn btn2 btn-sm" for="f-resume" data-file-choose hidden>
@@ -125,6 +201,7 @@ const message = open ? fields.messageOpen : fields.message;
           <span class="err-t"></span>
         </span>
       </div>
+      {student && <h3 class="mono car-group">{form.groups.role}</h3>}
       <div class="lbl car-wide">
         <label for="f-message">{message.label}</label>
         <textarea
@@ -150,6 +227,51 @@ const message = open ? fields.messageOpen : fields.message;
           <span class="err-t"></span>
         </span>
       </div>
+      {student && (
+        <>
+          <div class="lbl car-wide">
+            <label for="f-skills">
+              {fields.skills.label}
+              <span class="help">{fields.skills.hint}</span>
+            </label>
+            <textarea
+              class="fld car-ta is-short"
+              id="f-skills"
+              name="skills"
+              required
+              minlength={SKILLS.min}
+              rows="4"
+              enterkeyhint="enter"
+              aria-describedby="f-skills-err"
+            />
+            <span class="err" id="f-skills-err" hidden>
+              <Icon name="alert" size={16} />
+              <span class="err-t" />
+            </span>
+          </div>
+          <Field
+            label={fields.availability.label}
+            helper={fields.availability.hint}
+            name="availability"
+            class="car-wide"
+            required
+            minlength={AVAILABILITY.min}
+            maxlength={AVAILABILITY.max}
+            enterkeyhint="next"
+          />
+        </>
+      )}
+      {unpaid && (
+        <div class="car-wide car-consent">
+          <Checkbox name="unpaid" required aria-describedby="f-unpaid-err">
+            <span>{form.unpaid}</span>
+          </Checkbox>
+          <span class="err" id="f-unpaid-err" hidden>
+            <Icon name="alert" size={16} />
+            <span class="err-t" />
+          </span>
+        </div>
+      )}
       <div class="car-wide car-consent">
         <Checkbox name="consent" required aria-describedby="f-consent-err">
           <!-- prettier-ignore -->

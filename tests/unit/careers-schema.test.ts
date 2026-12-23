@@ -8,6 +8,7 @@ import {
   firstCode,
   line,
   link,
+  phone,
   text,
   validate,
   type Application,
@@ -73,6 +74,48 @@ for (const [what, over, expected] of CASES)
     expect(errors(over)).toEqual(expected);
   });
 
+const INTERN: Partial<Application> = {
+  link: '',
+  phone: '+91 98765 43210',
+  city: 'Nagpur, Goa',
+  college: 'City College',
+  course: 'BCom',
+  year: 'Second year',
+  skills: 'x'.repeat(10),
+  availability: 'From January',
+  unpaid: true,
+};
+const INTERN_CASES: [string, Partial<Application>, Errors][] = [
+  ['everything valid', {}, {}],
+  ['a phone number without its country code', { phone: '(98765) 432-10' }, {}],
+  ['a phone number of 9 digits', { phone: '987654321' }, { phone: 'phone' }],
+  ['a phone number of 16 digits', { phone: '9'.repeat(16) }, { phone: 'phone' }],
+  ['words for a phone number', { phone: 'call me maybe' }, { phone: 'phone' }],
+  ['no city', { city: ' ' }, { city: 'city' }],
+  ['a college of 121 characters', { college: 'x'.repeat(121) }, { college: 'college' }],
+  ['no course', { course: '' }, { course: 'course' }],
+  ['no year', { year: '' }, { year: 'year' }],
+  ['a made-up year', { year: 'Ninth year' }, { year: 'year' }],
+  ['an http portfolio', { portfolio: 'http://x.com' }, { portfolio: 'link' }],
+  ['a link and no resume', { link: 'https://x.com', resume: null }, { resume: 'needResume' }],
+  ['9 characters of skills', { skills: 'x'.repeat(9) }, { skills: 'skillsShort' }],
+  ['1,001 characters of skills', { skills: 'x'.repeat(1001) }, { skills: 'skillsLong' }],
+  ['no availability', { availability: '' }, { availability: 'availability' }],
+  ['the unpaid box left empty', { unpaid: false }, { unpaid: 'unpaid' }],
+];
+const INTERN_LISTS = { ...LISTS, years: careers.form.years, asks: ['student', 'unpaid'] as const };
+for (const [what, over, expected] of INTERN_CASES)
+  test(`an internship, ${what}: ${JSON.stringify(expected)}`, () => {
+    expect(validate({ ...GOOD, ...INTERN, ...over }, INTERN_LISTS)).toEqual(expected);
+  });
+
+test('a paid internship has no unpaid box; an open application asks for no studies', () => {
+  const paid = { ...INTERN_LISTS, asks: ['student'] as const };
+  expect(validate({ ...GOOD, ...INTERN, unpaid: false }, paid)).toEqual({});
+  const open = { ...GOOD, role: OPEN_SLUG, area: 'Engineering' };
+  expect(validate(open, INTERN_LISTS)).toEqual({});
+});
+
 test('several problems come back together, and the first one in form order leads', () => {
   const e = errors({ message: '', email: 'x', consent: false });
   expect(e).toEqual({ email: 'email', message: 'messageShort', consent: 'consent' });
@@ -89,13 +132,16 @@ test('values are cleaned the same way everywhere', () => {
   expect(email(' Asha@Example.COM ')).toBe('asha@example.com');
   // a pasted link cannot carry a line break into the mail
   expect(link(' https://x.com/a\nb ')).not.toMatch(/\s/);
+  expect(phone(' +91 (98765) 432-10 ')).toBe('+919876543210');
   expect(text('one\r\ntwo\u0000')).toBe('one\ntwo');
   // Postgres counts characters, not UTF-16 units
   expect(count('👋🏽 नमस्ते')).toBe([...'👋🏽 नमस्ते'].length);
 });
 
 test('every code the form can show has its text, and area falls back to the general one', () => {
-  const codes = CASES.flatMap(([, , e]) => Object.values(e)).filter((c) => c !== 'area');
+  const codes = [...CASES, ...INTERN_CASES]
+    .flatMap(([, , e]) => Object.values(e))
+    .filter((c) => c !== 'area');
   for (const c of new Set([...codes, 'rate', 'generic']))
     expect(careers.form.errors, c).toHaveProperty(c);
 });

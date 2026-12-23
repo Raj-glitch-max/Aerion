@@ -4,7 +4,7 @@ import { SITE_URL, abs } from '../../src/lib/site';
 // Release 2 §3.2, §3.7: what every role page must be, in the build that ships and in the preview.
 
 /** what a role's Markdown may become; its page keeps a single H1 */
-const BODY_TAGS = ['a', 'em', 'h2', 'li', 'p', 'strong', 'ul'];
+const BODY_TAGS = ['a', 'em', 'h2', 'h3', 'li', 'ol', 'p', 'strong', 'ul'];
 const tagsIn = (html: string) => new Set([...html.matchAll(/<([a-z][a-z0-9]*)/g)].map((m) => m[1]));
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 

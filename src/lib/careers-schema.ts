@@ -14,6 +14,10 @@ export const NAME = { min: 2, max: 100 };
 export const EMAIL_MAX = 254;
 export const LINK_MAX = 300;
 export const MESSAGE = { min: 40, max: 1500 };
+/** city, college and course */
+export const SHORT = { min: 2, max: 120 };
+export const SKILLS = { min: 10, max: 1000 };
+export const AVAILABILITY = { min: 3, max: 200 };
 /** 2 MiB */
 export const RESUME_MAX = 2_097_152;
 /** the first bytes of a PDF: %PDF- */
@@ -25,27 +29,49 @@ export const FIELDS = [
   'role',
   'name',
   'email',
+  'phone',
+  'city',
+  'college',
+  'course',
+  'year',
   'area',
   'link',
+  'portfolio',
   'resume',
   'message',
+  'skills',
+  'availability',
+  'unpaid',
   'consent',
 ] as const;
 export type Field = (typeof FIELDS)[number];
 export type Code =
   | 'name'
   | 'email'
+  | 'phone'
+  | 'city'
+  | 'college'
+  | 'course'
+  | 'year'
   | 'area'
   | 'link'
   | 'needResumeOrLink'
+  | 'needResume'
   | 'resumeType'
   | 'resumeSize'
   | 'messageShort'
   | 'messageLong'
+  | 'skillsShort'
+  | 'skillsLong'
+  | 'availability'
+  | 'unpaid'
   | 'consent'
   | 'rate'
   | 'generic';
 export type Errors = Partial<Record<Field, Code>>;
+
+/** What a role asks for beyond the basic form: a student's details, and that no pay is understood. */
+export type Ask = 'student' | 'unpaid';
 
 export interface Resume {
   size: number;
@@ -63,6 +89,17 @@ export interface Application {
   message: string;
   consent: boolean;
   resume: Resume | null;
+  /** only on a form that asks for a student's details */
+  phone?: string;
+  city?: string;
+  college?: string;
+  course?: string;
+  year?: string;
+  portfolio?: string;
+  skills?: string;
+  availability?: string;
+  /** only on the form of an unpaid role */
+  unpaid?: boolean;
 }
 
 /** length in characters as Postgres counts them, so an emoji is one and not two */
@@ -77,6 +114,8 @@ export const text = (v: string): string =>
     .replace(/[^\P{Cc}\n\t]/gu, '')
     .trim();
 export const email = (v: string): string => line(v).toLowerCase();
+/** digits, with the plus of a country code when there is one; spaces and punctuation go */
+export const phone = (v: string): string => line(v).replace(/[\s().-]/g, '');
 /** the address as a browser would open it, with nothing left that could break a line of the mail */
 export const link = (v: string): string => {
   const raw = line(v);
@@ -95,6 +134,14 @@ const nameError = (v: string): Code | undefined => {
 const emailError = (v: string): Code | undefined => {
   const e = email(v);
   return e.length > EMAIL_MAX || !EMAIL_RE.test(e) ? 'email' : undefined;
+};
+const within = (v: string | undefined, { min, max }: { min: number; max: number }): boolean => {
+  const n = count(line(v ?? ''));
+  return n >= min && n <= max;
+};
+const skillsError = (v = ''): Code | undefined => {
+  const n = count(text(v));
+  return n < SKILLS.min ? 'skillsShort' : n > SKILLS.max ? 'skillsLong' : undefined;
 };
 const linkError = (v: string): Code | undefined => {
   const href = link(v);
@@ -126,19 +173,38 @@ export interface Lists {
   areas: readonly string[];
   /** published role slugs; the form leaves it out, because its role is fixed by the page */
   roles?: readonly string[];
+  /** form.years, for the forms that ask for a student's details */
+  years?: readonly string[];
+  asks?: readonly Ask[];
 }
 
 /** Every field with a problem, and its code. An empty object means the application can be sent. */
 export function validate(a: Application, lists: Lists): Errors {
   const open = a.role === OPEN_SLUG;
+  const student = !open && !!lists.asks?.includes('student');
+  const unpaid = !open && !!lists.asks?.includes('unpaid');
+  const asked = (ok: boolean, code: Code) => (student && !ok ? code : undefined);
   const found: [Field, Code | undefined][] = [
     ['role', lists.roles && !open && !lists.roles.includes(a.role) ? 'generic' : undefined],
     ['name', nameError(a.name)],
     ['email', emailError(a.email)],
+    ['phone', asked(/^\+?\d{10,15}$/.test(phone(a.phone ?? '')), 'phone')],
+    ['city', asked(within(a.city, SHORT), 'city')],
+    ['college', asked(within(a.college, SHORT), 'college')],
+    ['course', asked(within(a.course, SHORT), 'course')],
+    ['year', asked(!!lists.years?.includes(a.year ?? ''), 'year')],
     ['area', open && !lists.areas.includes(a.area) ? 'area' : undefined],
-    ['link', linkError(a.link) ?? (!line(a.link) && !a.resume ? 'needResumeOrLink' : undefined)],
-    ['resume', a.resume ? resumeError(a.resume) : undefined],
+    [
+      'link',
+      linkError(a.link) ??
+        (!student && !line(a.link) && !a.resume ? 'needResumeOrLink' : undefined),
+    ],
+    ['portfolio', student ? linkError(a.portfolio ?? '') : undefined],
+    ['resume', a.resume ? resumeError(a.resume) : asked(false, 'needResume')],
     ['message', messageError(a.message)],
+    ['skills', student ? skillsError(a.skills) : undefined],
+    ['availability', asked(within(a.availability, AVAILABILITY), 'availability')],
+    ['unpaid', unpaid && !a.unpaid ? 'unpaid' : undefined],
     ['consent', a.consent ? undefined : 'consent'],
   ];
   return Object.fromEntries(found.filter(([, code]) => code));

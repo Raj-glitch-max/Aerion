@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { LINK_MAX, MESSAGE, NAME, RESUME_MAX } from '../../src/lib/careers-schema';
-import { handleApply, purgeApplications } from '../../worker/src/careers';
+import {
+  AVAILABILITY,
+  LINK_MAX,
+  MESSAGE,
+  NAME,
+  RESUME_MAX,
+  SHORT,
+  SKILLS,
+} from '../../src/lib/careers-schema';
+import { handleApply, purgeApplications, type Roles } from '../../worker/src/careers';
 import type { Env, Fetch } from '../../worker/src/env';
 import worker from '../../worker/src/index';
 import type { MailMessage, MailResult } from '../../worker/src/mail/types';
@@ -15,10 +23,11 @@ test.beforeEach(() => {
 
 const SITE = 'https://site.test';
 const NOW = new Date('2026-12-22T10:00:00Z');
-const ROLES = {
-  'frontend-developer': 'Frontend Developer',
-  'operations-associate': 'Operations Associate',
-  'content-lead': 'Content Lead',
+const ROLES: Roles = {
+  'frontend-developer': { title: 'Frontend Developer', asks: [] },
+  'operations-associate': { title: 'Operations Associate', asks: [] },
+  'content-lead': { title: 'Content Lead', asks: [] },
+  'research-intern': { title: 'Research Intern', asks: ['student', 'unpaid'] },
 };
 const UUID = /^[0-9a-f-]{36}$/;
 const pdf = (size = 900, head = '%PDF-1.7\n') =>
@@ -255,6 +264,77 @@ test('an open application carries its area; a link alone is enough', async () =>
   // a role page has no area field; one that is sent anyway is not kept
   await apply(b, { area: 'Content', email: 'b@example.com' });
   expect(b.rows[1]?.['area']).toBeNull();
+});
+
+const INTERN: Fields = {
+  role: 'research-intern',
+  link: '',
+  phone: '+91 98765-43210',
+  city: ' Nagpur,  Goa ',
+  college: 'City College',
+  course: 'BCom',
+  year: 'Second year',
+  portfolio: '',
+  skills: 'Spreadsheets and\r\ninterviews.',
+  availability: 'From 5 January, 15 hours a week',
+  unpaid: 'on',
+};
+
+test('an internship application carries the study details to the row and the mail', async () => {
+  const b = backend();
+  expect(await apply(b, INTERN)).toEqual(OK);
+  expect(b.rows[0]).toMatchObject({
+    role_title: 'Research Intern',
+    link: null,
+    phone: '+919876543210',
+    city: 'Nagpur, Goa',
+    college: 'City College',
+    course: 'BCom',
+    study_year: 'Second year',
+    portfolio: null,
+    skills: 'Spreadsheets and\ninterviews.',
+    availability: 'From 5 January, 15 hours a week',
+    unpaid_ack_at: NOW.toISOString(),
+  });
+  const notice = b.mail[0];
+  const mail = notice?.kind === 'notify' ? notice.text : '';
+  expect(mail).toContain(`Email:     asha@example.com
+Phone:     +919876543210
+City:      Nagpur, Goa
+College:   City College
+Course:    BCom, Second year
+Available: From 5 January, 15 hours a week
+Link:      none
+Resume:    `);
+  expect(mail).toContain('\n\nSkills and experience\nSpreadsheets and\ninterviews.');
+  // the other forms do not ask for these; what is sent anyway is not kept
+  await apply(b, { ...INTERN, role: 'content-lead' });
+  expect(Object.keys(b.rows[1] ?? {})).not.toEqual(expect.arrayContaining(['phone']));
+  expect(b.rows[1]).not.toHaveProperty('unpaid_ack_at');
+});
+
+test('an internship needs every detail, the resume and the unpaid box', async () => {
+  const b = backend();
+  const none = Object.fromEntries(Object.keys(INTERN).map((k) => [k, null]));
+  const missing = { ...none, role: 'research-intern', resume: null };
+  expect(await apply(b, missing)).toEqual(
+    failed(422, {
+      phone: 'phone',
+      city: 'city',
+      college: 'college',
+      course: 'course',
+      year: 'year',
+      resume: 'needResume',
+      skills: 'skillsShort',
+      availability: 'availability',
+      unpaid: 'unpaid',
+    }),
+  );
+  expect(b.calls).toEqual([]);
+  // without JavaScript: the first of them, in the order of the form
+  expect((await apply(b, missing, { script: false })).location).toBe(
+    '/careers/research-intern?error=phone#apply-phone',
+  );
 });
 
 test('requests from elsewhere, of another kind or too large are refused unread', async () => {
@@ -514,5 +594,17 @@ test('the database and the bucket enforce the same limits as the form', () => {
     'enable row level security',
   ])
     expect(sql).toContain(rule);
+  const intern = readFileSync('supabase/migrations/20261223090000_intern_applications.sql', 'utf8');
+  const between = (c: string, l: { min: number; max: number }) =>
+    `char_length(${c}) between ${l.min} and ${l.max}`;
+  for (const rule of [
+    between('city', SHORT),
+    between('college', SHORT),
+    between('course', SHORT),
+    between('skills', SKILLS),
+    between('availability', AVAILABILITY),
+    `char_length(portfolio) <= ${LINK_MAX}`,
+  ])
+    expect(intern).toContain(rule);
   expect(sql).not.toMatch(/create policy/i);
 });

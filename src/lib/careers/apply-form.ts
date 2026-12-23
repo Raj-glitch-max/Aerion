@@ -23,6 +23,7 @@ import {
   type Code,
   type Errors,
   type Field,
+  type Lists,
   type Resume,
 } from '../careers-schema';
 
@@ -35,6 +36,8 @@ interface Reply {
 /** a 2 MB resume on a slow phone connection takes a while; after this the person can try again */
 const SEND_LIMIT = 120_000;
 const MB = 1_048_576;
+/** a choice is checked when it is made, not only when the field is left */
+const LIVE: Field[] = ['year', 'area', 'unpaid', 'consent'];
 /** 312 KB or 1.4 MB, counted as the 2 MB limit counts */
 const fileSize = (n: number): string =>
   n < MB ? `${num(Math.max(1, Math.round(n / 1024)))} KB` : `${(n / MB).toFixed(1)} MB`;
@@ -55,7 +58,19 @@ export function initApplyForm(form: HTMLFormElement): void {
 
   const control = (f: Field) => form.elements.namedItem(f) as Control | null;
   const area = control('area');
-  const areas = area instanceof HTMLSelectElement ? [...area.options].map((o) => o.value) : [];
+  const values = (el: Control | null) =>
+    el instanceof HTMLSelectElement
+      ? [...el.options].flatMap((o) => (o.value ? [o.value] : []))
+      : [];
+  /** the page asks for what the role needs, so its fields say which rules hold */
+  const lists: Lists = {
+    areas: values(area),
+    years: values(control('year')),
+    asks: [
+      ...(control('college') ? (['student'] as const) : []),
+      ...(control('unpaid') ? (['unpaid'] as const) : []),
+    ],
+  };
 
   let resume: Resume | null = null;
   let reading: Promise<void> = Promise.resolve();
@@ -76,6 +91,15 @@ export function initApplyForm(form: HTMLFormElement): void {
       message: of('message'),
       consent: data.has('consent'),
       resume,
+      phone: of('phone'),
+      city: of('city'),
+      college: of('college'),
+      course: of('course'),
+      year: of('year'),
+      portfolio: of('portfolio'),
+      skills: of('skills'),
+      availability: of('availability'),
+      unpaid: data.has('unpaid'),
     };
   };
 
@@ -126,7 +150,7 @@ export function initApplyForm(form: HTMLFormElement): void {
     resume = code ? null : next;
     showFile(resume ? f : null);
     put('resume', code);
-    if (resume && validate(read(), { areas }).link === undefined) put('link');
+    if (resume && validate(read(), lists).link === undefined) put('link');
   };
   file.addEventListener('change', () => {
     reading = choose();
@@ -166,13 +190,13 @@ export function initApplyForm(form: HTMLFormElement): void {
   form.addEventListener('focusout', (e) => {
     const f = fieldOf(e);
     if (!f || f === 'resume' || pressing || pending) return;
-    const code = validate(read(), { areas })[f];
+    const code = validate(read(), lists)[f];
     // "a resume or a link" waits for submit: the resume comes after the link
     if (code !== 'needResumeOrLink') put(f, code);
   });
   form.addEventListener('change', (e) => {
     const f = fieldOf(e);
-    if (f === 'consent' || f === 'area') put(f, validate(read(), { areas })[f]);
+    if (f && LIVE.includes(f)) put(f, validate(read(), lists)[f]);
   });
   form.addEventListener('focusin', () => track('careers_apply_start'), { once: true });
 
@@ -209,7 +233,7 @@ export function initApplyForm(form: HTMLFormElement): void {
     general(null);
     await reading;
     const a = read();
-    if (place(validate(a, { areas }))) {
+    if (place(validate(a, lists))) {
       pending = false;
       return;
     }

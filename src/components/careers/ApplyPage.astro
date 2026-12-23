@@ -9,6 +9,7 @@ import Button from '../ui/Button.astro';
 import ApplyForm from './ApplyForm.astro';
 import type { Share } from '../../data/share';
 import type { Fact } from '../../lib/careers';
+import type { Ask } from '../../lib/careers-schema';
 import careers from '@content/careers.json' with { type: 'json' };
 import '../../styles/careers.css';
 
@@ -20,11 +21,13 @@ interface Props {
   summary: string;
   /** a role's team, type, location and so on; the open application has none */
   facts?: Fact[];
+  /** what the form asks for beyond the basic fields */
+  asks?: Ask[];
   share?: Share;
   ld?: Record<string, unknown>[];
 }
-const { slug, title, description, summary, facts = [], share, ld } = Astro.props;
-const { role, form } = careers;
+const { slug, title, description, summary, facts = [], asks = [], share, ld } = Astro.props;
+const { role, roles, form } = careers;
 const isRole = facts.length > 0;
 /** the list row on /careers has the same key, so the title moves between the two pages */
 const frame = isRole ? `role:${slug}` : undefined;
@@ -43,10 +46,12 @@ const frame = isRole ? `role:${slug}` : undefined;
       <a class="ln car-back" href="/careers" data-vt-key={frame}>
         <span aria-hidden="true">←</span> {role.back}
       </a>
-      <h1 class="d1 car-h1" data-vt-frame={frame}>
+      {isRole && <p class="mono car-open">{roles.status}</p>}
+      <h1 class:list={['d1 car-h1', isRole && 'is-role']} data-vt-frame={frame}>
         {title}
       </h1>
-      {isRole ? (
+      <p class="lead">{summary}</p>
+      {isRole && (
         <dl class="mono car-facts">
           {facts.map((f) => (
             <div>
@@ -55,8 +60,6 @@ const frame = isRole ? `role:${slug}` : undefined;
             </div>
           ))}
         </dl>
-      ) : (
-        <p class="lead">{summary}</p>
       )}
     </header>
 
@@ -76,14 +79,12 @@ const frame = isRole ? `role:${slug}` : undefined;
           </Button>
         </div>
         <div class="car-text">
-          <h2>{role.headings.about}</h2>
-          <p>{summary}</p>
           <slot />
         </div>
       </div>
     )}
 
-    <ApplyForm slug={slug} title={title} />
+    <ApplyForm slug={slug} title={title} asks={asks} />
 
     <a class="ln car-back" href="/careers" data-vt-key={frame}>
       <span aria-hidden="true">←</span> {role.back}

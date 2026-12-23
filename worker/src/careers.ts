@@ -15,9 +15,11 @@ import {
   firstCode,
   line,
   link,
+  phone,
   text,
   validate,
   type Application,
+  type Ask,
   type Code,
   type Field,
 } from '../../src/lib/careers-schema';
@@ -34,8 +36,8 @@ const HOUR = 3_600_000;
 const BODY_MAX = 3 * 1024 * 1024;
 const PER_HOUR = 3;
 
-/** Published roles: slug → title. The build writes the real one (roles.generated.ts). */
-export type Roles = Readonly<Record<string, string>>;
+/** Published roles by slug. The build writes the real one (roles.generated.ts). */
+export type Roles = Readonly<Record<string, { title: string; asks: readonly Ask[] }>>;
 
 export interface ApplicationRow extends Record<string, unknown> {
   id: string;
@@ -48,6 +50,14 @@ export interface ApplicationRow extends Record<string, unknown> {
   link: string | null;
   resume_path: string | null;
   message: string;
+  phone?: string | null;
+  city?: string | null;
+  college?: string | null;
+  course?: string | null;
+  study_year?: string | null;
+  portfolio?: string | null;
+  skills?: string | null;
+  availability?: string | null;
   notified_at?: string | null;
   confirmed_at?: string | null;
   notify_attempts?: number;
@@ -163,9 +173,25 @@ export async function handleApply(
       type: pdf.type,
       head: new Uint8Array(await pdf.slice(0, HEAD_BYTES).arrayBuffer()),
     },
+    phone: of('phone'),
+    city: of('city'),
+    college: of('college'),
+    course: of('course'),
+    year: of('year'),
+    portfolio: of('portfolio'),
+    skills: of('skills'),
+    availability: of('availability'),
+    unpaid: of('unpaid') !== '',
   };
+  const role = Object.hasOwn(roles, slug) ? roles[slug] : undefined;
+  const asks = role?.asks ?? [];
   const { slug: openSlug, title: openTitle, areas } = careers.openApplication;
-  const errors = validate(application, { areas, roles: Object.keys(roles) });
+  const errors = validate(application, {
+    areas,
+    years: careers.form.years,
+    roles: Object.keys(roles),
+    asks,
+  });
   if (Object.keys(errors).length) return fail(422, errors);
 
   // 5: a browser without JavaScript cannot run Turnstile; the limits below still hold for it
@@ -207,7 +233,7 @@ export async function handleApply(
     created_at: now.toISOString(),
     delete_after: monthsLater(now),
     role_slug: slug,
-    role_title: slug === openSlug ? openTitle : (roles[slug] ?? slug),
+    role_title: slug === openSlug ? openTitle : (role?.title ?? slug),
     area: slug === openSlug ? application.area : null,
     name: line(application.name),
     email: address,
@@ -216,6 +242,17 @@ export async function handleApply(
     message: text(application.message),
     consent_at: now.toISOString(),
     ip_hash: hash,
+    ...(asks.includes('student') && {
+      phone: phone(of('phone')),
+      city: line(of('city')),
+      college: line(of('college')),
+      course: line(of('course')),
+      study_year: of('year'),
+      portfolio: link(of('portfolio')) || null,
+      skills: text(of('skills')),
+      availability: line(of('availability')),
+    }),
+    ...(asks.includes('unpaid') && { unpaid_ack_at: now.toISOString() }),
   };
   if (!(await save(fetch, env, row))) {
     if (path) await remove(fetch, env, [path]);
@@ -249,7 +286,17 @@ export const applicationMail = (row: ApplicationRow, resume: string) => ({
     `Role:      ${row.role_title}`,
     `Name:      ${row.name}`,
     `Email:     ${row.email}`,
+    ...(row.college
+      ? [
+          `Phone:     ${row.phone ?? ''}`,
+          `City:      ${row.city ?? ''}`,
+          `College:   ${row.college}`,
+          `Course:    ${row.course ?? ''}, ${row.study_year ?? ''}`,
+          `Available: ${row.availability ?? ''}`,
+        ]
+      : []),
     `Link:      ${row.link ?? 'none'}`,
+    ...(row.portfolio ? [`Portfolio: ${row.portfolio}`] : []),
     ...(row.area ? [`Area:      ${row.area}`] : []),
     `Resume:    ${resume}`,
     `Received:  ${received(row.created_at)}`,
@@ -257,6 +304,7 @@ export const applicationMail = (row: ApplicationRow, resume: string) => ({
     '',
     'Message',
     row.message,
+    ...(row.skills ? ['', 'Skills and experience', row.skills] : []),
   ].join('\n'),
 });
 

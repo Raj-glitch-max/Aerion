@@ -65,7 +65,7 @@
 .car-row {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 4fr) auto;
-  align-items: baseline;
+  align-items: start;
   gap: 12px 32px;
   padding: clamp(24px, 2.6vw, 40px) 0;
   color: inherit;
@@ -80,14 +80,32 @@
   letter-spacing: -0.03em;
   transition: transform 240ms var(--ease-out);
 }
+.car-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.car-row-s {
+  max-width: 48ch;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
 .car-row-m {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
   font-size: 12px;
   line-height: 1.6;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
+.car-row-m .car-open {
+  margin-bottom: 8px;
+}
 .car-row-go {
+  padding-top: 2px;
   display: inline-flex;
   gap: 6px;
   font-weight: 500;
@@ -135,6 +153,26 @@
   }
 }
 
+/* a role that takes applications: the beacon's dot and the words */
+.car-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.car-open::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+}
+
 /* a role's page and the open application */
 .car-page {
   display: flex;
@@ -160,10 +198,18 @@
   max-width: 16ch;
   overflow-wrap: break-word;
 }
+/* a role's title can be long, and its facts and text matter more than its size */
+.car-h1.is-role {
+  max-width: 18ch;
+  font-size: clamp(38px, 5.4vw, 76px);
+}
+.car-page-head .lead {
+  max-width: 44ch;
+}
+/* on phones; from 901px the card beside the text has them */
 .car-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px 40px;
+  display: none;
+  gap: 20px;
   margin: 0;
 }
 .car-facts dt,
@@ -226,14 +272,71 @@
 /* the size of .h3: the page keeps one H1, and a role's own headings come from Markdown */
 .car-text h2 {
   margin: 48px 0 16px;
-  font-size: clamp(24px, 2.2vw, 32px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(22px, 1.9vw, 27px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
   color: var(--ink);
 }
-.car-text h2:first-child {
+.car-text > h2:first-child {
   margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+/* groups of tasks and the steps of the selection: a number beside the words */
+.car-text {
+  --num: 40px;
+  counter-reset: group;
+}
+.car-text h3,
+.car-text ol > li {
+  position: relative;
+  padding-left: var(--num);
+}
+.car-text h3::before,
+.car-text ol > li::before {
+  position: absolute;
+  left: 0;
+  font: 500 12px/1 var(--f-mono);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+}
+.car-text h3 {
+  counter-increment: group;
+  margin: 32px 0 12px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.car-text h3::before {
+  content: counter(group, decimal-leading-zero);
+  top: 7px;
+}
+.car-text h3 + ul {
+  padding-left: calc(var(--num) + 20px);
+}
+.car-text ol {
+  counter-reset: step;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.car-text ol > li {
+  counter-increment: step;
+  margin: 0;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.car-text ol > li:first-child {
+  border-top: 1px solid var(--line);
+}
+.car-text ol > li::before {
+  content: counter(step, decimal-leading-zero);
+  top: 22px;
 }
 .car-text p {
   margin: 0 0 16px;
@@ -242,7 +345,7 @@
   margin: 0 0 16px;
   padding-left: 20px;
 }
-.car-text li {
+.car-text ul > li {
   margin-bottom: 8px;
   padding-left: 4px;
 }
@@ -258,6 +361,12 @@
   text-underline-offset: 3px;
 }
 @media (max-width: 900px) {
+  .car-text {
+    --num: 32px;
+  }
+  .car-text h3 + ul {
+    padding-left: 20px;
+  }
   .car-facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -320,12 +429,31 @@
 .car-wide {
   grid-column: 1 / -1;
 }
+/* the parts of a long form */
+.car-group {
+  grid-column: 1 / -1;
+  margin: 24px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.car-group:first-of-type {
+  margin-top: 0;
+}
 .car-ta {
   height: auto;
   min-height: 180px;
   padding-block: 12px;
   line-height: 1.5;
   resize: vertical;
+}
+.car-ta.is-short {
+  min-height: 120px;
 }
 .car-count {
   align-self: flex-end;
