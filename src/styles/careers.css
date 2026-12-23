@@ -247,7 +247,7 @@
 }
 .car-card dl > div {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(112px, 2fr) minmax(0, 3fr);
   gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
@@ -401,8 +401,13 @@
   margin: 0;
   line-height: 1.5;
 }
+.car-for {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
 .car-for .mono {
-  margin-right: 8px;
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
