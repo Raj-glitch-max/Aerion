@@ -190,6 +190,8 @@
   "consent": "I agree that AERION may use these details to consider my application and contact me about it.",
   "privacyLinkLabel": "Privacy policy",
   "emailLine": "Prefer email? Write to {email}.",
+  "emailLineRole": "Prefer email? Send your resume and a short introduction to {email}.",
+  "emailSubject": "Application: {title}",
   "submit": "Submit application",
   "pending": "Submitting",
   "success": {

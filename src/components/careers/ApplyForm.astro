@@ -40,6 +40,7 @@ const { slug, title, asks = [] } = Astro.props;
 const { form, openApplication, data } = careers;
 const { fields } = form;
 const open = slug === OPEN_SLUG;
+const subject = open ? title : form.emailSubject.replace('{title}', title);
 const student = asks.includes('student');
 const unpaid = asks.includes('unpaid');
 const message = open ? fields.messageOpen : student ? fields.messageIntern : fields.message;
@@ -60,13 +61,13 @@ const resume = student ? { ...fields.resumeNeeded, hint: undefined } : fields.re
         </p>
       )}
       <p class="car-mail">
-        <EmailText text={form.emailLine} subject={title} />
+        <EmailText text={open ? form.emailLine : form.emailLineRole} subject={subject} />
       </p>
     </div>
 
     {Object.entries(form.errors).map(([code, text]) => (
       <p class="form-nojs-err" id={`apply-${code}`} role="alert">
-        <EmailText text={text} subject={title} />
+        <EmailText text={text} subject={subject} />
       </p>
     ))}
 
