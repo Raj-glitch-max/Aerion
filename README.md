@@ -68,7 +68,7 @@ Each role is a Markdown file. Files in `content/careers/roles/_drafts` never rea
 3. Move the file up one folder: `git mv content/careers/roles/_drafts/<role>.md content/careers/roles/`.
 4. Run `npm run check`, merge, then build and deploy.
 
-The file name becomes the address of the page. To take a role down, move the file back and deploy. A role with a `closes` date disappears at the first deploy after that day. While no role is published the build warns that the `roles` collection is empty. That is expected.
+An application for an `Internship` also asks for study details, and pay that starts with "Unpaid" adds a box the applicant ticks to confirm it. The file name becomes the address of the page. To take a role down, move the file back and deploy. A role with a `closes` date disappears at the first deploy after that day. While no role is published the build warns that the `roles` collection is empty. That is expected.
 
 ## Settings and secrets
 
@@ -102,7 +102,7 @@ The relay sends from a free Gmail account, which allows 100 recipients a day. An
 Nothing deploys by itself. When a release adds a file to `supabase/migrations`, apply it first, either in the SQL editor of the Supabase dashboard or with:
 
 ```
-npx supabase db push
+npx supabase db push --remote
 ```
 
 Then build and deploy the site and the Worker together:

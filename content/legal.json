@@ -1,6 +1,6 @@
 {
-  "UPDATED": "22 December 2026",
-  "VERSION": "1.1",
+  "UPDATED": "23 December 2026",
+  "VERSION": "1.2",
   "DOCS": [
     {
       "key": "privacy",
@@ -35,7 +35,7 @@
             {
               "t": "From job applicants",
               "body": [
-                "If you apply for a role, we collect your name, email address, a link to your work, the note you write and, if you choose to upload one, your resume. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask. To limit repeat applications we also store a code made from your IP address, not the address itself."
+                "If you apply for a role, we collect your name, email address, links to your work, what you write in the form and your resume, if you upload one. For an internship we also ask for your phone number, your city and state, your college, course and year of study, and when you are available. We use them only to consider your application and to contact you about it. Only the founders see them. We keep applications for up to 12 months, or delete them sooner if you ask. To limit repeat applications we also store a code made from your IP address, not the address itself."
               ]
             }
           ]

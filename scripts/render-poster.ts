@@ -2,14 +2,14 @@
  * §9.12 Poster renderer. Opens /dev/poster in headless Chromium (WebGL through SwiftShader),
  * reads the first frame, and writes:
  *   public/hero/maquette-poster-{1600,1024}.{avif,webp}
- *   src/data/poster-labels.json (label anchors at tilt 0, as % of the 1600 × 1300 box)
+ *   src/data/poster-labels.json (label anchors at rest, as % of the 1600 × 1300 box)
  * Needs a build (`npm run build`). Run after any change to src/lib/three/**, commit the outputs.
  */
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import sharp from 'sharp';
-import { buildModel } from '../src/lib/three/model';
+import { LABELS, LABELLED_3D } from '../src/lib/three/model';
 
 const PORT = 4398;
 if (
@@ -52,10 +52,9 @@ try {
       .toFile(`public/hero/maquette-poster-${w}.avif`);
     await img.clone().webp({ quality: 75 }).toFile(`public/hero/maquette-poster-${w}.webp`);
   }
-  const model = buildModel();
-  const labels = model.labels.map((l, k) => ({
-    text: l.text,
-    side: l.side,
+  const labels = LABELS.map((text, k) => ({
+    text,
+    beacon: LABELLED_3D[k],
     x: +(((info.labels[k]?.x ?? 0) / 1600) * 100).toFixed(2),
     y: +(((info.labels[k]?.y ?? 0) / 1300) * 100).toFixed(2),
   }));

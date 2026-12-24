@@ -1,8 +1,9 @@
 ---
 /**
  * §10.1 Isometric day maquette, generated at build time from model.ts. Mobile hero and the
- * no-WebGL fallback. Beacons and labels play once via CSS under html.motion (§8.12); without
- * motion they are drawn lit. Decorative: the host carries the role="img" label.
+ * no-WebGL fallback. Beacons and labels play once via CSS under html.motion (§8.12), then the
+ * labelled ones light up in turn (motion/heroLife.ts); without motion they are drawn lit.
+ * Decorative: the host carries the role="img" label.
  */
 import { iso } from '../../lib/three/model';
 interface Props {
@@ -15,6 +16,11 @@ const { labels = true, uid = 'iso', class: cls } = Astro.props;
 const v = iso();
 const f = (n: number) => n.toFixed(1);
 const delay = (n: number) => `${(0.4 + n * 0.45).toFixed(2)}s`;
+/** the label a beacon carries, if any */
+const tagOf = (beacon: number) => {
+  const k = v.labels.findIndex((l) => l.beacon === beacon);
+  return k < 0 ? undefined : k;
+};
 /** the beacon a label belongs to stands near the right edge */
 const atEdge = (beacon: number) => (v.beacons[beacon]?.x ?? 0) > 500;
 ---
@@ -64,14 +70,32 @@ const atEdge = (beacon: number) => (v.beacons[beacon]?.x ?? 0) > 500;
       <g class:list={['bcn', n === 0 && 'bcn-first']} style={`--d:${delay(n)}`}>
         <circle cx={f(b.x)} cy={f(b.ty - 4)} r="30" fill={`url(#${uid}-gl)`} class="bcn-glow" />
         {n === 0 && <circle cx={f(b.x)} cy={f(b.sy + 5)} r="9" class="bcn-ring" />}
+        {tagOf(n) !== undefined && (
+          <ellipse
+            cx={f(b.x)}
+            cy={f(b.sy + 5)}
+            rx="46"
+            ry="27"
+            class="bcn-wave"
+            data-wave={tagOf(n)}
+          />
+        )}
         <line x1={f(b.x)} y1={f(b.y)} x2={f(b.x)} y2={f(b.ty)} class="bcn-stem" />
-        <rect x={f(b.sx)} y={f(b.sy)} width="10" height="10" class="bcn-head" />
+        <rect
+          x={f(b.sx)}
+          y={f(b.sy)}
+          width="10"
+          height="10"
+          class="bcn-head"
+          data-head={tagOf(n)}
+        />
       </g>
     ))}
   </svg>
   {labels &&
-    v.labels.map((l) => (
+    v.labels.map((l, k) => (
       <span
+        data-tag={k}
         class:list={[
           'mq-label',
           l.side === 'left' && 'is-left',

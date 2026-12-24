@@ -3,6 +3,7 @@
  * pages, the structured data and the tests share them.
  */
 import careers from '../../content/careers.json' with { type: 'json' };
+import type { Ask } from './careers-schema';
 
 export const ROLE_TYPES = ['Full-time', 'Part-time', 'Internship', 'Contract'] as const;
 export type RoleType = (typeof ROLE_TYPES)[number];
@@ -17,7 +18,20 @@ export interface RoleData {
   summary: string;
   reportsTo?: string | undefined;
   compensation?: string | undefined;
+  duration?: string | undefined;
+  openings?: string | undefined;
+  experience?: string | undefined;
 }
+
+/** "Unpaid …", which the list says too; an amount stays on the role's own page. */
+export const unpaid = (r: RoleData): string | undefined =>
+  /^unpaid\b/i.test(r.compensation ?? '') ? r.compensation : undefined;
+
+/** What the form of this role asks for: an internship is for students, and an unpaid one says so. */
+export const roleAsks = (r: RoleData): Ask[] => [
+  ...(r.type === 'Internship' ? (['student'] as const) : []),
+  ...(unpaid(r) ? (['unpaid'] as const) : []),
+];
 
 /** a front matter date as YYYY-MM-DD (YAML reads a date as midnight UTC) */
 export const isoDay = (d: Date): string => d.toISOString().slice(0, 10);
@@ -42,13 +56,16 @@ export interface Fact {
   /** what the job pays: marked in the page, because the site shows no other amount (§2.7) */
   pay?: true;
 }
-/** §3.3 the facts row and the card. "Reports to" and "Compensation" only when the role has them. */
+/** §3.3 the facts row and the card; the optional ones only when the role has them. */
 export const roleFacts = (r: RoleData): Fact[] => {
   const l = careers.role.factLabels;
   const all: [string, string | undefined, true?][] = [
     [l.team, r.team],
     [l.type, r.type],
     [l.location, r.location],
+    [l.duration, r.duration],
+    [l.openings, r.openings],
+    [l.experience, r.experience],
     [l.posted, longDate.format(r.posted)],
     [l.reportsTo, r.reportsTo],
     [l.compensation, r.compensation, true],

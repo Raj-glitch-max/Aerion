@@ -109,8 +109,15 @@ test.describe('audit form submit (§8.13)', () => {
       );
     }
     await expect(f.getByLabel('Business name')).toHaveValue('Smile Dental');
-    await expect(f.getByRole('button', { name: /Get my free audit/ })).toBeVisible();
+    // toBeVisible ignores opacity, and a label left faded out makes an empty button
+    await expect(f.locator('button[type=submit] .btn-l')).toHaveCSS('opacity', '1');
     await expect(page.locator('[data-form-done]')).toBeHidden();
+
+    // the second try goes through
+    await page.unroute('**/api/audit');
+    await page.route('**/api/audit', (r) => r.fulfill({ status: 200, body: '{"ok":true}' }));
+    await f.getByRole('button', { name: /Get my free audit/ }).click();
+    await expect(page.locator('[data-form-done]')).toBeVisible();
   });
 
   test('reduced motion: the button reads "Sending…" while pending', async ({ page }) => {

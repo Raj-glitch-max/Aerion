@@ -79,7 +79,7 @@
   -webkit-mask-image: radial-gradient(ellipse 78% 74% at 58% 46%, var(--ink) 52%, transparent 100%);
   mask-image: radial-gradient(ellipse 78% 74% at 58% 46%, var(--ink) 52%, transparent 100%);
 }
-/* §9.2 the poster and the canvas share one box and one mask, so they melt into the page */
+/* §9.2 the poster and the canvas share one box; the whole model stands free in it (D-154) */
 .maq {
   position: absolute;
   top: 50%;
@@ -97,21 +97,7 @@
   width: 100%;
   height: 100%;
 }
-.maq-poster,
-.maq-canvas {
-  /* §9.2 mask plus a vertical fade (D-055): the fitted camera crops the model top and bottom */
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0, var(--ink) 24%),
-    radial-gradient(130% 110% at 68% 42%, var(--ink) 52%, transparent 86%),
-    linear-gradient(to bottom, transparent 0, var(--ink) 14%, var(--ink) 86%, transparent 100%);
-  -webkit-mask-composite: source-in, source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0, var(--ink) 24%),
-    radial-gradient(130% 110% at 68% 42%, var(--ink) 52%, transparent 86%),
-    linear-gradient(to bottom, transparent 0, var(--ink) 14%, var(--ink) 86%, transparent 100%);
-  mask-composite: intersect;
-}
-/* §9.8 labels: an anchor on the beacon head, a 1px leader, the card beside it */
+/* §9.8 labels: an anchor on the beacon head, a 1px leader, the card above it */
 .maq-label {
   position: absolute;
   z-index: 1;
@@ -126,17 +112,17 @@
 .maq-label::before {
   content: '';
   position: absolute;
-  top: 0;
+  bottom: 8px;
   left: 0;
-  width: 14px;
-  height: 1px;
+  width: 1px;
+  height: 8px;
   background: var(--ink-3);
 }
 .maq-label > span {
   position: absolute;
-  top: 0;
-  left: 14px;
-  translate: 0 -50%;
+  bottom: 16px;
+  left: 0;
+  translate: -50% 0;
   padding: 4px 8px;
   border: 1px solid var(--line);
   background: var(--paper);
@@ -144,16 +130,33 @@
   font: 500 11px/1.2 var(--f-mono);
   letter-spacing: 0.08em;
   white-space: nowrap;
+  transition: border-color 280ms var(--ease-out);
 }
-.maq-label.is-left::before {
-  left: -14px;
-}
-.maq-label.is-left > span {
-  left: auto;
-  right: 14px;
+.maq-label.is-lit > span {
+  border-color: var(--signal);
 }
 .maq-label.is-wait {
   opacity: 0;
+}
+/* the wave a beacon sends out when its turn comes: flat, like a ring on the ground */
+.maq-wave {
+  position: absolute;
+  left: -52px;
+  top: -32px;
+  width: 104px;
+  height: 64px;
+  border: 2px solid var(--signal);
+  border-radius: var(--r-circle);
+  visibility: hidden;
+}
+/* the button that pauses it all: there only while something moves by itself (WCAG 2.2.2) */
+.h-hero-pause {
+  grid-column: 12 / 13;
+  grid-row: 2;
+  place-self: end;
+  z-index: 2;
+  border-color: var(--line);
+  color: var(--ink-2);
 }
 html.motion .maq:not(.is-live) .maq-label {
   animation: bcn-label 280ms var(--ease-out) calc(var(--d) + 500ms) backwards;
@@ -1102,8 +1105,12 @@ html.motion .maq:not(.is-live) .maq-label {
   grid-row: 2;
 }
 @media (max-width: 900px) {
-  .h-hero-host {
+  .h-hero-host,
+  .h-hero-pause {
     grid-row: 3;
+  }
+  .h-hero-pause {
+    margin-bottom: 24px;
   }
 }
 .h-done:target {

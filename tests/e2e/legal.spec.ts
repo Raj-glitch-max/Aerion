@@ -26,7 +26,7 @@ for (const doc of legal.DOCS) {
       `LAST UPDATED ${legal.UPDATED.toUpperCase()} · VERSION ${legal.VERSION}`,
     );
     await expect(page.locator('.lg-meta')).toHaveText(
-      'LAST UPDATED 22 DECEMBER 2026 · VERSION 1.1',
+      'LAST UPDATED 23 DECEMBER 2026 · VERSION 1.2',
     );
     await expect(page.locator('.phd, .lg-officer')).toHaveCount(0);
     const h2 = (await page.locator('.lg-doc h2').allTextContents()).map(norm);

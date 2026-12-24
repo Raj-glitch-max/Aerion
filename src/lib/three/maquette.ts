@@ -1,7 +1,7 @@
 /**
  * §9 The architectural maquette. Same neighbourhood as the SVG (model.ts), extruded:
- * one instanced board mesh, one merged ground, instanced trees, stems and heads, one Points
- * glow: 6 draw calls, three materials. Renders on demand; GSAP only ever writes plain numbers
+ * one instanced board mesh, one merged ground, instanced trees, cars, stems and heads, one Points
+ * glow: 7 draw calls, three materials. Renders on demand; GSAP only ever writes plain numbers
  * (tilt, beacon states) that the loop reads. The canvas never carries text: labels are HTML,
  * positioned by projecting each beacon head.
  */
@@ -42,7 +42,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildModel, COLS, ROWS, PX, ROAD_ROW, ROAD_COL, type Block } from './model';
+import { buildModel, COLS, ROWS, PX, ROAD_ROW, ROAD_COL, LABELLED_3D, type Block } from './model';
 import { aoTexture, AO_CLEAR_UV } from './aoTexture';
 
 export interface BeaconState {
@@ -66,8 +66,12 @@ export interface Maquette {
   canvas: HTMLCanvasElement;
   renderer: WebGLRenderer;
   beacons: BeaconState[];
-  /** 0 (almost straight down) … 1 (50° from vertical) */
+  /** the beacons that carry the labels, in label order */
+  labelled: readonly number[];
+  /** 0 (at rest) … 1 (the hero has scrolled away: lower, more from the side) */
   tilt: { v: number };
+  /** seconds the scene has moved by itself: the slow turn and the cars follow this one number */
+  life: { v: number };
   /** pointer parallax target, −1…1 */
   pointer: { x: number; y: number };
   requestRender(): void;
@@ -86,6 +90,31 @@ const GROUND = 0xe3ded4;
 const SIGNAL = 0xff5a1f;
 const STEM_H = 1.5;
 const DEG = Math.PI / 180;
+/** thickness of the board the model stands on */
+const SLAB = 0.32;
+
+/** The camera, at rest and scrolled away: degrees from straight above and around the model, and
+ *  how much of the distance that fits the whole model. At rest it looks at the near corner. */
+const REST = { phi: 52, theta: 32, dist: 0.82 };
+const AWAY = { phi: 66, theta: 42, dist: 0.8 };
+const LOOK = new Vector3(6.4, -0.4, 4.7);
+/** how far the pointer moves it, in degrees */
+const REACH = { phi: 3, theta: 5 };
+/** the slow turn: so many degrees and back in so many seconds, from rest to rest */
+const TURN = { deg: 10, secs: 24 };
+
+/** Cars keep left. Each sets off once a round, `at` seconds in, timed to pass clear of the others. */
+const CAR = 0x55534e; // --ink-2
+const ROUND = 18;
+const SPEED = 0.9;
+const CARS: { along: 'x' | 'z'; dir: 1 | -1; at: number }[] = [
+  { along: 'x', dir: 1, at: 11.7 },
+  { along: 'x', dir: -1, at: 3 },
+  { along: 'x', dir: 1, at: 5.7 },
+  { along: 'z', dir: 1, at: 0 },
+  { along: 'z', dir: -1, at: 6 },
+  { along: 'z', dir: 1, at: 12 },
+];
 
 function groundGeometry(): BufferGeometry {
   const parts: BufferGeometry[] = [];
@@ -101,9 +130,11 @@ function groundGeometry(): BufferGeometry {
   rect(ROAD_COL + 1, 0, COLS, ROAD_ROW, 0);
   rect(0, ROAD_ROW + 1, ROAD_COL, ROWS, 0);
   rect(ROAD_COL + 1, ROAD_ROW + 1, COLS, ROWS, 0);
-  rect(0, ROAD_ROW, COLS, ROAD_ROW + 1, R);
-  rect(ROAD_COL, 0, ROAD_COL + 1, ROAD_ROW, R);
-  rect(ROAD_COL, ROAD_ROW + 1, ROAD_COL + 1, ROWS, R);
+  // the roads reach a little under the kerbs, so no gap shows from a low camera
+  const K = 0.08;
+  rect(0, ROAD_ROW - K, COLS, ROAD_ROW + 1 + K, R);
+  rect(ROAD_COL - K, 0, ROAD_COL + 1 + K, ROAD_ROW, R);
+  rect(ROAD_COL - K, ROAD_ROW + 1, ROAD_COL + 1 + K, ROWS, R);
   // logo plan quarter-disc plots, raised 1/34, facing the centre (§9.1)
   for (const p of [
     { cx: 8.94, cz: 3.06, sx: -1, sz: 1 },
@@ -125,15 +156,30 @@ function groundGeometry(): BufferGeometry {
     g.translate(p.cx, H(1), p.cz);
     parts.push(g);
   }
+  // the two edges of the board that face the camera, a step lower where a road runs out
+  const edge = (x0: number, z0: number, x1: number, z1: number, y: number) => {
+    const g = new PlaneGeometry(Math.hypot(x1 - x0, z1 - z0), SLAB + y);
+    if (x0 === x1) g.rotateY(Math.PI / 2);
+    g.translate((x0 + x1) / 2, (y - SLAB) / 2, (z0 + z1) / 2);
+    parts.push(g);
+  };
+  edge(COLS, 0, COLS, ROAD_ROW, 0);
+  edge(COLS, ROAD_ROW, COLS, ROAD_ROW + 1, R);
+  edge(COLS, ROAD_ROW + 1, COLS, ROWS, 0);
+  edge(0, ROWS, ROAD_COL, ROWS, 0);
+  edge(ROAD_COL, ROWS, ROAD_COL + 1, ROWS, R);
+  edge(ROAD_COL + 1, ROWS, COLS, ROWS, 0);
   const norm = parts.map((g) => (g.index ? g.toNonIndexed() : g));
   const merged = mergeGeometries(norm, false);
   if (!merged) throw new Error('maquette: ground merge failed');
   // AO uv: world x/z mapped onto the 12 × 9 canvas (flipY: v = 1 − z/9)
   const pos = merged.getAttribute('position');
+  const up = merged.getAttribute('normal');
   const uv = new Float32Array(pos.count * 2);
   for (let k = 0; k < pos.count; k++) {
-    uv[k * 2] = pos.getX(k) / COLS;
-    uv[k * 2 + 1] = 1 - pos.getZ(k) / ROWS;
+    const flat = up.getY(k) > 0.5; // the edges take no contact shadow
+    uv[k * 2] = flat ? pos.getX(k) / COLS : AO_CLEAR_UV[0];
+    uv[k * 2 + 1] = flat ? 1 - pos.getZ(k) / ROWS : AO_CLEAR_UV[1];
   }
   merged.setAttribute('uv', new BufferAttribute(uv, 2));
   return merged;
@@ -214,9 +260,11 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
   const blockMesh = new InstancedMesh(boxGeo, board, blocks.length);
   const o = new Object3D();
   blocks.forEach((b, k) => {
+    // a little taller than drawn, so the rounded foot sits below the ground
     const h = H(b.h);
-    o.position.set(b.a + b.w / 2, h / 2, b.b + b.w / 2);
-    o.scale.set(b.w, h, b.w);
+    const tall = h * 1.04;
+    o.position.set(b.a + b.w / 2, h - tall / 2, b.b + b.w / 2);
+    o.scale.set(b.w, tall, b.w);
     o.updateMatrix();
     blockMesh.setMatrixAt(k, o.matrix);
   });
@@ -248,6 +296,39 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
   treeMesh.count = trees.length;
   treeMesh.castShadow = treeMesh.receiveShadow = true;
   scene.add(treeMesh);
+
+  // cars: a body and a cabin each, on the board's material
+  const carMesh = new InstancedMesh(boxGeo, board, CARS.length * 2);
+  const paint = new Color(CAR);
+  const base = new Color(BOARD); // the material multiplies it back in
+  paint.setRGB(paint.r / base.r, paint.g / base.g, paint.b / base.b);
+  for (let k = 0; k < CARS.length * 2; k++) carMesh.setColorAt(k, paint);
+  carMesh.receiveShadow = true;
+  carMesh.frustumCulled = false;
+  scene.add(carMesh);
+  const life = { v: 0 };
+  const placeCars = () => {
+    CARS.forEach((c, k) => {
+      const len = c.along === 'x' ? COLS : ROWS;
+      const s = MathUtils.euclideanModulo(life.v - c.at, ROUND) * SPEED;
+      const way = c.dir > 0 ? s : len - s;
+      const x = c.along === 'x' ? way : ROAD_COL + 0.5 + c.dir * 0.2;
+      const z = c.along === 'x' ? ROAD_ROW + 0.5 - c.dir * 0.2 : way;
+      // it grows out of one edge of the board and shrinks into the other
+      const size = Math.max(1e-4, Math.min(1, Math.min(s, len - s) / 0.4));
+      o.rotation.set(0, c.along === 'x' ? 0 : Math.PI / 2, 0);
+      o.position.set(x, 0.05 * size, z);
+      o.scale.set(0.34, 0.09, 0.17).multiplyScalar(size);
+      o.updateMatrix();
+      carMesh.setMatrixAt(k * 2, o.matrix);
+      o.position.y = 0.125 * size;
+      o.scale.set(0.18, 0.08, 0.14).multiplyScalar(size);
+      o.updateMatrix();
+      carMesh.setMatrixAt(k * 2 + 1, o.matrix);
+    });
+    o.rotation.set(0, 0, 0);
+    carMesh.instanceMatrix.needsUpdate = true;
+  };
 
   // beacons
   const roofs = model.beacons.map((b) => new Vector3(b.a + b.w / 2, H(b.h), b.b + b.w / 2));
@@ -297,42 +378,38 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
     glowGeo.getAttribute('position').needsUpdate = true;
     glowGeo.getAttribute('color').needsUpdate = true;
   };
-  applyBeacons();
 
   // bounds
-  const bbox = new Box3(new Vector3(0, -0.02, 0), new Vector3(COLS, 0, ROWS));
+  const bbox = new Box3(new Vector3(0, -SLAB, 0), new Vector3(COLS, 0, ROWS));
   blocks.forEach((b) => bbox.expandByPoint(new Vector3(b.a + b.w, H(b.h), b.b + b.w)));
   roofs.forEach((r) => bbox.expandByPoint(new Vector3(r.x, r.y + STEM_H + 0.16, r.z)));
   const sphere = bbox.getBoundingSphere(new Sphere());
 
-  // camera (§9.3)
+  // camera (§9.3): a corner view at rest
   const camera = new PerspectiveCamera(30, 1, 1, 120);
-  const R0 = (sphere.radius / Math.sin((30 * DEG) / 2)) * 0.92;
+  const R0 = sphere.radius / Math.sin((30 * DEG) / 2);
   const tilt = { v: 0 };
   const pointer = { x: 0, y: 0 };
   const par = { x: 0, y: 0 };
-  const T0 = new Vector3(6, 0, 4.5);
-  const T1 = new Vector3(7.4, 0, 4.5);
-  const target = new Vector3();
   const placeCamera = () => {
-    const t = tilt.v;
-    target.lerpVectors(T0, T1, t);
-    const phi = (MathUtils.lerp(6, 50, t) + par.y * 2) * DEG;
-    const theta = (45 + par.x * 2) * DEG;
-    const r = R0 * MathUtils.lerp(1, 0.92, t);
+    const at = (k: keyof typeof REST) => MathUtils.lerp(REST[k], AWAY[k], tilt.v);
+    const turn = (TURN.deg / 2) * (1 - Math.cos((2 * Math.PI * life.v) / TURN.secs));
+    const phi = (at('phi') + par.y * REACH.phi) * DEG;
+    const theta = (at('theta') + turn + par.x * REACH.theta) * DEG;
+    const r = R0 * at('dist');
     camera.position.set(
-      target.x + r * Math.sin(phi) * Math.cos(theta),
-      target.y + r * Math.cos(phi),
-      target.z + r * Math.sin(phi) * Math.sin(theta),
+      LOOK.x + r * Math.sin(phi) * Math.cos(theta),
+      LOOK.y + r * Math.cos(phi),
+      LOOK.z + r * Math.sin(phi) * Math.sin(theta),
     );
     camera.up.set(0, 1, 0);
-    camera.lookAt(target);
+    camera.lookAt(LOOK);
     camera.updateMatrixWorld();
   };
 
-  // key light (§9.4): low on −x, slightly −z, shadows rake toward +x
+  // key light (§9.4): on −x, slightly −z, high enough to light the streets between the walls
   const key = new DirectionalLight(0xfff1e0, 2.2);
-  const e = 28 * DEG;
+  const e = 50 * DEG;
   const a = 190 * DEG;
   const dir = new Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a));
   const centre = bbox.getCenter(new Vector3());
@@ -388,8 +465,8 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
 
   const v = new Vector3();
   const labelPoints = () =>
-    model.labels.map((l) => {
-      v.copy(headPos[l.beacon] ?? centre).project(camera);
+    LABELLED_3D.map((n) => {
+      v.copy(headPos[n] ?? centre).project(camera);
       return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h };
     });
   const placeLabels = () => {
@@ -402,6 +479,8 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
 
   let dirty = true;
   let lastTilt = -1;
+  let lastLife = -1;
+  let waited = 0;
   const fine =
     matchMedia('(pointer: fine)').matches &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -414,10 +493,16 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
       Math.abs(tilt.v - lastTilt) > 1e-4 ||
       Math.abs(par.x - pointer.x) > 1e-4 ||
       Math.abs(par.y - pointer.y) > 1e-4;
-    if (!dirty && !moving) return false;
+    waited += dt;
+    // its own slow movement needs no more than 30 frames a second
+    const alive = life.v !== lastLife && waited > 0.03;
+    if (!dirty && !moving && !alive) return false;
+    if (dirty) applyBeacons();
     dirty = false;
+    waited = 0;
     lastTilt = tilt.v;
-    applyBeacons();
+    lastLife = life.v;
+    placeCars();
     placeCamera();
     renderer.render(scene, camera);
     placeLabels();
@@ -431,18 +516,16 @@ export function createMaquette(opts: MaquetteOpts): Maquette {
     canvas,
     renderer,
     beacons,
+    labelled: LABELLED_3D,
     tilt,
+    life,
     pointer,
     requestRender: () => {
       dirty = true;
     },
     frame,
     resize,
-    labelPoints: () => {
-      placeCamera();
-      applyBeacons();
-      return labelPoints();
-    },
+    labelPoints,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
     dispose: () => {
       scene.traverse((obj) => {

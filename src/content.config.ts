@@ -39,6 +39,9 @@ const roles = defineCollection({
     summary: some.max(200),
     reportsTo: some.optional(),
     compensation: some.optional(),
+    duration: some.optional(),
+    openings: some.optional(),
+    experience: some.optional(),
   }),
 });
 

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import careers from '../../content/careers.json' with { type: 'json' };
-import { isOpen, roleDescription, roleFacts, type RoleData } from '../../src/lib/careers';
+import { isOpen, roleAsks, roleDescription, roleFacts, type RoleData } from '../../src/lib/careers';
 
 // Release 2 §3.2, §3.3: a role's closing day, its facts and its description.
 test.beforeEach(() => {
@@ -36,6 +36,31 @@ test('compensation and reports-to appear only when the role has them; pay is mar
     ...always,
     { label: l.reportsTo, value: 'Raj' },
     { label: l.compensation, value: '₹15,000 a month', pay: true },
+  ]);
+});
+
+test('duration, openings and experience stand before the date', () => {
+  const l = careers.role.factLabels;
+  const more = { duration: '6 weeks', openings: '2', experience: 'Freshers' };
+  expect(roleFacts({ ...role, ...more }).map((f) => f.label)).toEqual([
+    l.team,
+    l.type,
+    l.location,
+    l.duration,
+    l.openings,
+    l.experience,
+    l.posted,
+  ]);
+});
+
+test('the form asks for studies on an internship, and for the unpaid box only without pay', () => {
+  const intern: RoleData = { ...role, type: 'Internship' };
+  expect(roleAsks(role)).toEqual([]);
+  expect(roleAsks(intern)).toEqual(['student']);
+  expect(roleAsks({ ...intern, compensation: 'Fixed stipend' })).toEqual(['student']);
+  expect(roleAsks({ ...intern, compensation: 'Unpaid academic internship' })).toEqual([
+    'student',
+    'unpaid',
   ]);
 });
 

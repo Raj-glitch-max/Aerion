@@ -5,6 +5,7 @@
  */
 import Button from '../ui/Button.astro';
 import type { Role } from '../../data/roles';
+import { unpaid } from '../../lib/careers';
 import careers from '@content/careers.json' with { type: 'json' };
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
   openHref: string;
 }
 const { roles, openHref } = Astro.props;
-const { empty, viewLabel } = careers.roles;
+const { empty, status, viewLabel } = careers.roles;
 ---
 
 {roles.length ? (
@@ -21,16 +22,17 @@ const { empty, viewLabel } = careers.roles;
     {roles.map(({ id, data }) => (
       <li data-reveal="row">
         <a class="car-row" href={`/careers/${id}`}>
-          <h3 class="car-row-t" data-vt-frame={`role:${id}`}>
-            {data.title}
-          </h3>
+          <span class="car-row-main">
+            <h3 class="car-row-t" data-vt-frame={`role:${id}`}>
+              {data.title}
+            </h3>
+            <span class="car-row-s">{data.summary}</span>
+          </span>
           <span class="mono car-row-m">
-            {[data.team, data.type, data.location].map((f, i) => (
-              <>
-                {i > 0 && <span aria-hidden="true"> · </span>}
-                <span>{f}</span>
-              </>
-            ))}
+            <span class="car-open">{status}</span>
+            {[data.team, data.type, data.location, data.duration, unpaid(data)].map(
+              (f) => f && <span>{f}</span>,
+            )}
           </span>
           <span class="car-row-go">
             {viewLabel}

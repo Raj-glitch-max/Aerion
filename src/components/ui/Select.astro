@@ -9,6 +9,8 @@ type Props = {
   id?: string;
   options: string[];
   selected?: string;
+  /** an empty first choice, for a field nobody should send without looking at it */
+  placeholder?: string;
   helper?: string;
   error?: string;
   class?: string;
@@ -19,6 +21,7 @@ const {
   id = `f-${name}`,
   options,
   selected,
+  placeholder,
   helper,
   error,
   class: cls,
@@ -41,6 +44,7 @@ const errId = `${id}-err`;
       aria-invalid={error ? 'true' : undefined}
       {...rest}
     >
+      {placeholder && <option value="">{placeholder}</option>}
       {options.map((o) => (
         <option value={o} selected={o === selected}>
           {o}

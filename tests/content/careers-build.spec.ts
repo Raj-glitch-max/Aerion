@@ -63,8 +63,15 @@ test('each role page is complete, and no other page claims a job', () => {
   }
 });
 
-test('the Worker takes applications for exactly the published roles', () => {
+test('the Worker takes applications for exactly the published roles, with the rules of their forms', () => {
   expect(Object.keys(ROLES).sort()).toEqual(published);
+  for (const [slug, { asks }] of Object.entries(ROLES)) {
+    const html = readBuilt(`${DIST}/careers/${slug}.html`);
+    const [job] = jobPostings(html);
+    expect(asks.includes('student'), slug).toBe(job?.['employmentType'] === 'INTERN');
+    const pay = /data-pay[^>]*>([^<]+)/.exec(html)?.[1]?.trim() ?? '';
+    expect(asks.includes('unpaid'), slug).toBe(/^Unpaid/.test(pay));
+  }
 });
 
 test('sitemap and llms.txt name the careers pages, never the confirmation', () => {

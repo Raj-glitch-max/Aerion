@@ -21,4 +21,6 @@ export type IconName =
   | 'calendar-x'
   | 'ban'
   | 'copy'
-  | 'calendar';
+  | 'calendar'
+  | 'pause'
+  | 'play';
